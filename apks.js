@@ -1518,8 +1518,15 @@ const apks = [
         "size": "26,88M",
         "android": "Android 5+",
         "description": "",
-        "imageUrl": "*",
-        "downloadUrl": "*"
+        "imageUrl": "https://i.ibb.co.com/HTLnKp5H/Screenshot-2026-1128-231256.webp",
+        "downloadUrl": "https://bayarlink.com/TpSEFK",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
     },
     {
         "name": "Syamaira Exam Browser",
@@ -1531,8 +1538,8 @@ const apks = [
         "size": "9,37M",
         "android": "Android 5+",
         "description": "",
-        "imageUrl": "A",
-        "downloadUrl": "A",
+        "imageUrl": "https://i.ibb.co.com/DDZwQWZq/Screenshot-2026-1128-231338.webp",
+        "downloadUrl": "https://bayarlink.com/pdq6DC",
         "changelog": [],
         "dialogConfig": {
             "signCheck": true,
