@@ -1543,8 +1543,12 @@ const apks = [
         "android": "Android 5+",
         "description": "",
         "imageUrl": "https://i.ibb.co.com/DDZwQWZq/Screenshot-2026-1128-231338.webp",
-        "downloadUrl": "1",
-        "changelog": [],
+        "downloadUrl": "https://bayarlink.com/DPSU5D",
+        "changelog": [
+            "[ ✓ ] bypas penyematan layar",
+            "[ ✓ ] anti auto close",
+            "[ ✓ ] fix no load url"
+        ],
         "dialogConfig": {
             "signCheck": true,
             "btnMode": false,
