@@ -1520,7 +1520,11 @@ const apks = [
         "description": "",
         "imageUrl": "https://i.ibb.co.com/HTLnKp5H/Screenshot-2026-1128-231256.webp",
         "downloadUrl": "https://bayarlink.com/TpSEFK",
-        "changelog": [],
+        "changelog": [
+            "[ ✓ ] Anti Malware",
+            "[ ✓ ] fix bug camera",
+            "[ ✓ ] anti penyematan layar"
+        ],
         "dialogConfig": {
             "signCheck": true,
             "btnMode": false,
@@ -1539,7 +1543,7 @@ const apks = [
         "android": "Android 5+",
         "description": "",
         "imageUrl": "https://i.ibb.co.com/DDZwQWZq/Screenshot-2026-1128-231338.webp",
-        "downloadUrl": "https://bayarlink.com/pdq6DC",
+        "downloadUrl": "1",
         "changelog": [],
         "dialogConfig": {
             "signCheck": true,
