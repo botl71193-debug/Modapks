@@ -1555,5 +1555,18 @@ const apks = [
             "crashLog": false,
             "forceCloseOnUpdate": true
         }
+    },
+    {
+        "name": "M",
+        "version": "43",
+        "versionName": "43",
+        "versionCode": 247,
+        "packageName": "com.azzahra.ubkonline",
+        "category": "Aplikasi Mod",
+        "size": "",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "A",
+        "downloadUrl": "A"
     }
 ];
