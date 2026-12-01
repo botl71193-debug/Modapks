@@ -1568,5 +1568,18 @@ const apks = [
         "description": "",
         "imageUrl": "A",
         "downloadUrl": "A"
+    },
+    {
+        "name": "EBC",
+        "version": "4.2",
+        "versionName": "4.2",
+        "versionCode": 36,
+        "packageName": "com.exambrowser.client",
+        "category": "Aplikasi Mod",
+        "size": "21,35M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
     }
 ];
