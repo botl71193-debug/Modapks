@@ -96,15 +96,15 @@ const premiumUsers = [
 const apks = [
     {
         "name": "Floatee",
-        "version": "v4.0",
+        "version": "4.3.1",
         "category": "Tools",
         "size": "62,42M",
-        "android": "",
+        "android": "Android 5+",
         "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
         "imageUrl": "https://i.ibb.co.com/8D6979r3/Screenshot-2026-0618-164550.webp",
         "downloadUrl": "https://move2link.co/a497e3e",
         "packageName": "com.maika.floatee",
-        "versionName": "v4.0",
+        "versionName": "4.3.1",
         "versionCode": 278,
         "changelog": [
             "[ ✓ ] Unlock PRO+",
