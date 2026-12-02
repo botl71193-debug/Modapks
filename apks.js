@@ -95,6 +95,29 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Floatee",
+        "version": "v4.0",
+        "category": "Tools",
+        "size": "62,42M",
+        "android": "",
+        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
+        "imageUrl": "https://i.ibb.co.com/8D6979r3/Screenshot-2026-0618-164550.webp",
+        "downloadUrl": "https://move2link.co/a497e3e",
+        "packageName": "com.maika.floatee",
+        "versionName": "v4.0",
+        "versionCode": 278,
+        "changelog": [
+            "[ ✓ ] Unlock PRO+",
+            "[ ✓ ] Kuota & Time Lifetime"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "YuMoon+",
         "version": "2.1.0",
         "versionName": "2.1.0",
@@ -1143,16 +1166,6 @@ const apks = [
         "description": "Platform nonton donghua terupdate dengan streaming harian lengkap. Update episode terbaru setiap hari, sub Indo, kualitas HD 720p/1080p, streaming langsung di Telegram, akses semua series populer: Immortality Season, Battle Through the Heavens, Soul Land, 100.000 Years Refining Qi, Tales of Herding God, dan banyak donghua China lainnya",
         "imageUrl": "https://i.ibb.co.com/994nQn6Z/icon.webp",
         "downloadUrl": "https://link.adsafelink.com/jL3Hh"
-    },
-    {
-        "name": "Floatee",
-        "version": "v4.0",
-        "category": "Tools",
-        "size": "68,55M",
-        "android": "Android 6.0+",
-        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
-        "imageUrl": "https://i.ibb.co.com/8D6979r3/Screenshot-2026-0618-164550.webp",
-        "downloadUrl": "https://link.adsafelink.com/G3gps"
     },
     {
         "name": "MetroList",
