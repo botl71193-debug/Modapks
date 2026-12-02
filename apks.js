@@ -1584,15 +1584,22 @@ const apks = [
     },
     {
         "name": "EBC",
-        "version": "4.2",
-        "versionName": "4.2",
-        "versionCode": 36,
-        "packageName": "com.exambrowser.client",
+        "version": "1",
+        "versionName": "1",
+        "versionCode": 1,
+        "packageName": "com.cbt.exam.browser",
         "category": "Aplikasi Mod",
         "size": "21,35M",
         "android": "Android 5+",
         "description": "",
         "imageUrl": "*",
-        "downloadUrl": "*"
+        "downloadUrl": "*",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
     }
 ];
