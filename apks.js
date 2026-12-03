@@ -95,6 +95,30 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Dongha",
+        "version": "1.7.11",
+        "versionName": "1.7.11",
+        "versionCode": 6659,
+        "packageName": "com.epemini.dongha",
+        "category": "Streaming",
+        "size": "83,50M",
+        "android": "Android 8+",
+        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
+        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
+        "downloadUrl": "https://move2link.co/fbf6d5c",
+        "changelog": [
+            "[ + ] Premium lifetime unlocked",
+            "[ + ] No ads",
+            "[ + ] Unlock all fitur Premium"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Floatee",
         "version": "4.3.1",
         "category": "Tools",
@@ -131,30 +155,6 @@ const apks = [
         "downloadUrl": "https://move2link.co/ef4e1f5",
         "changelog": [
             "Aplikasi hiburan all-in-one untuk streaming anime, donghua, dan drama, mendengarkan musik, membaca komik, serta mengakses konten 18+. Aplikasi ini menggabungkan beberapa jenis konten hiburan dalam satu aplikasi Android."
-        ],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Dongha",
-        "version": "1.7.2",
-        "versionName": "1.7.2",
-        "versionCode": 6637,
-        "packageName": "com.epemini.dongha",
-        "category": "Streaming",
-        "size": "84,87M",
-        "android": "Android 8+",
-        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
-        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
-        "downloadUrl": "https://adlinksumo.com/2lwV4tXV",
-        "changelog": [
-            "[ + ] Premium lifetime unlocked",
-            "[ + ] No ads",
-            "[ + ] Unlock all fitur Premium"
         ],
         "dialogConfig": {
             "signCheck": true,
