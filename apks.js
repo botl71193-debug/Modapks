@@ -1601,5 +1601,18 @@ const apks = [
             "crashLog": false,
             "forceCloseOnUpdate": true
         }
+    },
+    {
+        "name": "Magic Tuner",
+        "version": "8.2.2-r260829 free",
+        "versionName": "8.2.2-r260829 free",
+        "versionCode": 99,
+        "packageName": "com.levv.gametuner",
+        "category": "Aplikasi Mod",
+        "size": "9,73M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "A",
+        "downloadUrl": "A"
     }
 ];
