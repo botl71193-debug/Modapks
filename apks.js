@@ -95,6 +95,19 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "PIJAR",
+        "version": "2.0.6",
+        "versionName": "2.0.6",
+        "versionCode": 200019,
+        "packageName": "com.telkom.pijar.siswa",
+        "category": "Aplikasi Mod",
+        "size": "9,11M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
         "name": "Dongha",
         "version": "1.7.11",
         "versionName": "1.7.11",
