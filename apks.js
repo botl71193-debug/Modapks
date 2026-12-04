@@ -1,1101 +1,1456 @@
-// =============== FIREBASE CONFIG ===============
-const FIREBASE_URL = "https://mmkmodz-6a617-default-rtdb.firebaseio.com";
-let apkVisits = {};
-
-// Fetch data kunjungan saat aplikasi dimuat
-async function fetchVisits() {
-    try {
-        const res = await fetch(FIREBASE_URL + "/apk_visits.json");
-        const data = await res.json();
-        if (data) apkVisits = data;
-        renderGridCards();
-    } catch (e) {
-        console.log("Gagal load visits", e);
-    }
-}
-
-// Fungsi menambah hitungan kunjungan
-function incrementVisit(key) {
-    if(!key) return;
-    let current = apkVisits[key] || 0;
-    apkVisits[key] = current + 1;
-    
-    fetch(FIREBASE_URL + `/apk_visits/${key}.json`, {
-        method: 'PUT',
-        body: JSON.stringify(apkVisits[key])
-    }).catch(e => console.log("Gagal update visit", e));
-}
-
-const rahasiaHTML = `
-<div class="navbar">
-  <div class="navbar-left"><button class="menu-toggle" onclick="handleSidebarDisplay()">☰</button></div>
-  <div class="logo-box"><img class="logo" src="https://diverse-aqua-iq7wghij.edgeone.app/M.png" alt="MMK"><span class="main-title">MMK | MODS</span></div>
-  <div class="navbar-right">
-    <div id="devUndoRedoControls" style="display: none; gap: 8px; margin-right: 15px; align-items: center;">
-      <button class="dev-action-badge-btn edit-btn" style="width: 32px; height: 32px; font-weight: bold;" title="Undo" onclick="undoDeveloperAction()">←</button>
-      <button class="dev-action-badge-btn edit-btn" style="width: 32px; height: 32px; font-weight: bold;" title="Redo" onclick="redoDeveloperAction()">→</button>
-    </div>
-    <button class="search-trigger-btn" onclick="handleSearchToggle()">🔍</button>
-    <div class="search-popover" id="searchPopover"><input type="text" id="searchInput" placeholder="Cari Mod Game..." onkeyup="executeApkSearch()"></div>
-  </div>
-</div>
-
-<div class="sidebar" id="sidebarMenu">
-  <span class="sidebar-close" onclick="handleSidebarDisplay()">×</span>
-  <div class="sidebar-brand-area">
-    <img class="sidebar-community-logo" src="https://diverse-aqua-iq7wghij.edgeone.app/M.png" alt="MMK">
-    <div class="sidebar-brand-title">MMK | MODS</div>
-    <div id="userSignBadge" class="sidebar-sign-text">Guest Mode</div>
-    <div id="userDeviceId" class="sidebar-device-id" onclick="copyDeviceId()" title="Tap untuk copy">--------</div>
-  </div>
-  <div class="cyber-auth-container" style="margin-bottom: 22px;"><button id="authTriggerBtn" class="cyber-auth-btn" onclick="handleAuthModalDisplay()">⚙️ Sign In</button></div>
-  <div id="devRoleSwitcher" style="display:none; margin-bottom: 22px; padding: 10px; border: 1px dashed rgba(244,63,94,0.3); border-radius: 10px; background: rgba(244,63,94,0.05);">
-    <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:8px; text-align:center;">Ganti Role Cepat</div>
-    <div style="display:flex; gap:6px;">
-      <button class="action-trigger-btn" style="flex:1; font-size:0.7rem; padding:6px 4px;" onclick="switchRoleDirect('GUEST')">Guest</button>
-      <button class="action-trigger-btn" style="flex:1; font-size:0.7rem; padding:6px 4px; border-color:#a855f7; background:rgba(168,85,247,0.1);" onclick="switchRoleDirect('EXECUTIVE')">Executive</button>
-      <button class="action-trigger-btn" style="flex:1; font-size:0.7rem; padding:6px 4px; border-color:var(--dev-color); background:rgba(244,63,94,0.1);" onclick="switchRoleDirect('DEVELOPER')">Developer</button>
-    </div>
-  </div>
-  <div class="sidebar-label">𝙆𝙖𝙩𝙚𝙜𝙤𝙧𝙞 𝘼𝙥𝙡𝙞𝙠𝙖𝙨𝙞</div>
-  <ul class="sidebar-menu-list">
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('all')">𝐀𝐥𝐥 𝐀𝐩𝐩𝐬</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Aplikasi Mod')">𝐀𝐩𝐥𝐢𝐤𝐚𝐬𝐢 𝐌𝐨𝐝</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Games Mod')">𝐆𝐚𝐦𝐞𝐬 𝐌𝐨𝐝</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Streaming')">𝐒𝐭𝐫𝐞𝐚𝐦𝐢𝐧𝐠</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Music')">𝐌𝐮𝐬𝐢𝐜</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Tools')">𝐓𝐨𝐨𝐥𝐬</div></li>
-    <li><div class="sidebar-item-btn" onclick="applyCategoryFilter('Editor')">𝐄𝐝𝐢𝐭𝐨𝐫</div></li>
-  </ul>
-  <div class="sidebar-divider"></div>
-  <div class="sidebar-label">Interaksi Komunitas</div>
-  <ul class="sidebar-menu-list"><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestModModal()">Request Mod Aplikasi</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="shareRequestLink()">🔗 Bagikan Link Request</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestStatusModal()">📋 Status Request</div></li></ul>
-  
-  <div class="sidebar-divider dev-only-block"></div>
-  <div class="sidebar-label dev-only-block" style="color: var(--dev-color);">Dev Full Database Tool</div>
-  <ul class="sidebar-menu-list dev-only-block">
-    <li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openDevRequestListModal()">📬 Daftar Request Mod</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: #fbbf24; background: rgba(251,191,36,0.1);" onclick="openThemeEditor()">🎨 Dialog Theme</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: #3b82f6; background: rgba(59,130,246,0.12);" onclick="openDialogConfigPanel()">⚙️ Configuration Dialog</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.05);" onclick="exportCurrentApksFile('apksOnly')">💾 Ekspor apks.js</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.05);" onclick="document.getElementById('importApksFile').click()">📥 Impor apks.js</div></li>
-    <li style="margin-top: 10px;"><div class="sidebar-item-btn" style="border-color: #a855f7; background: rgba(168,85,247,0.1);" onclick="openAddExecutiveMemberModal()">👑 Add Executive Member</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: #a855f7; background: rgba(168,85,247,0.1);" onclick="openListMemberModal()">📋 List Member</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: #eab308; background: rgba(234,179,8,0.1);" onclick="exportUserDB()">📤 Ekspor DB User</div></li>
-    <li><div class="sidebar-item-btn" style="border-color: #eab308; background: rgba(234,179,8,0.1);" onclick="document.getElementById('importUserDBFile').click()">📥 Impor DB User</div></li>
-    <li style="margin-top: 10px;"><div class="sidebar-item-btn" style="border-color: #f59e0b; background: rgba(245,158,11,0.1);" onclick="openClearCloneModal()">🧹 Clear Clone</div></li>
-  </ul>
-  <input type="file" id="importApksFile" accept=".js" style="display:none" onchange="processImportApks(this)">
-  <input type="file" id="importUserDBFile" accept=".js,.json" style="display:none" onchange="importUserDB(this)">
-  <div class="sidebar-divider"></div>
-  <div class="sidebar-label">𝕁𝕆𝕀ℕ 𝕄𝕐 ℂ𝕆𝕄𝕄𝕌ℕ𝕀𝕋𝕐</div>
-  <ul class="sidebar-menu-list">
-    <li><a class="sidebar-item-btn" href="https://chat.whatsapp.com/LDzlBOXR3I12Rb79oy5TFJ" target="_blank">MrKhenz - Official</a></li>
-    <li><a class="sidebar-item-btn" href="https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42" target="_blank">MMK | Saluran 1</a></li>
-    <li><a class="sidebar-item-btn" href="https://whatsapp.com/channel/0029Vb7i2omLNSa3VM8Chc1A" target="_blank">MMK | Saluran 2</a></li>
-  </ul>
-</div>
-
-<div class="overlay-mask" id="globalOverlay" onclick="closeActiveOverlays()"></div>
-
-<div class="modal-box" id="authGateModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 10px; color:#fff;">🛡️ SIGN IN</h3>
-  <div id="loginFormState"><input type="password" id="devKeyInput" style="background:#020205; border:1px solid var(--border); border-radius:8px; padding:12px; color:#fff; width:100%; margin-bottom:15px; text-align:center; letter-spacing:4px; outline:none;" placeholder=" ✎﹏﹏﹏﹏﹏﹏﹏﹏﹏﹏ "><button class="download-action-btn" onclick="processAuthVerification()">VERIFIKASI AKSES</button></div>
-  <div id="logoutFormState" style="display:none; text-align:center;"><p id="authActiveModeText" style="color:var(--accent); margin-bottom:20px; font-size:0.9rem; font-weight:bold;"></p><button class="download-action-btn" style="background:#ef4444" onclick="processAuthLogout()">LOGOUT</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="devRequestListModal" style="max-height:85vh;overflow-y:auto;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.3); padding-bottom: 10px;">📬 Daftar Request Mod (Server)</h3>
-  <div id="devRequestListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
-  <div class="form-btn-row" style="margin-top: 15px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">TUTUP</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="themeEditorModal" style="max-height:92vh;overflow-y:auto;width:95%;max-width:600px;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom:14px;color:#fbbf24;font-size:1.15rem;border-bottom:1px solid rgba(251,191,36,0.3);padding-bottom:10px;">🎨 Dialog Theme Editor</h3>
-  
-  <div id="themePreviewWrapper" style="background:#000;border-radius:12px;padding:10px;margin-bottom:14px;max-height:420px;overflow-y:auto;">
-    <div style="display:flex;gap:4px;margin-bottom:10px;position:sticky;top:0;background:#000;padding-bottom:8px;z-index:5;">
-      <button class="preview-state-btn active" data-pstate="mode1" onclick="changePreviewState('mode1')">Mode 1</button>
-      <button class="preview-state-btn" data-pstate="mode2" onclick="changePreviewState('mode2')">Mode 2</button>
-      <button class="preview-state-btn" data-pstate="mode3" onclick="changePreviewState('mode3')">Mode 3</button>
-      <button class="preview-state-btn" data-pstate="sigWarn" onclick="changePreviewState('sigWarn')">SigWarn</button>
-    </div>
-    <div id="themePreviewFrame" style="display:flex;justify-content:center;"></div>
-  </div>
-  
-  <div class="theme-tab-bar">
-    <button id="tabSimple" class="active" onclick="switchThemeTab('simple')">📝 Simpel</button>
-    <button id="tabStrings" onclick="switchThemeTab('strings')">🔤 Strings</button>
-    <button id="tabJson" onclick="switchThemeTab('json')">🔧 Advance</button>
-  </div>
-
-  <div id="themeSimpleTab">
-    <div class="theme-section-title">🎨 Branding</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>App Title</label><input type="text" id="thAppTitle" oninput="renderThemePreview(currentPreviewState)" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Logo URL</label><input type="text" id="thLogoUrl" oninput="renderThemePreview(currentPreviewState)" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-    <div class="theme-section-title">🔗 Links</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Join Channel URL</label><input type="text" id="thJoinUrl" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Download Official URL</label><input type="text" id="thDownloadUrl" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-    <div class="theme-section-title">🔤 Fonts</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Font Family (Main)</label><input type="text" id="thFontMain" placeholder="Inter" oninput="renderThemePreview(currentPreviewState)" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Google Fonts URL</label><input type="text" id="thGoogleFontsUrl" placeholder="https://fonts.googleapis.com/css2?..." style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;font-size:0.75rem;"></div>
-    
-    <div class="theme-section-title">🎨 Warna Dasar & Teks</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Background Utama</label><div class="color-input-row"><input type="color" id="thColorBg"><input type="text" id="thColorBgText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Background Card / Box</label><div class="color-input-row"><input type="color" id="thColorCard"><input type="text" id="thColorCardText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Card 2 (Elemen Kecil)</label><div class="color-input-row"><input type="color" id="thColorCard2"><input type="text" id="thColorCard2Text" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Surface (Elemen Dalam)</label><div class="color-input-row"><input type="color" id="thColorSurface"><input type="text" id="thColorSurfaceText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    
-    <div class="theme-section-title">📝 Teks & Garis (Border)</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Teks Utama (Putih)</label><div class="color-input-row"><input type="color" id="thColorText"><input type="text" id="thColorTextText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Teks Redup (Dim)</label><div class="color-input-row"><input type="color" id="thColorTextDim"><input type="text" id="thColorTextDimText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Teks Muted (Abu)</label><div class="color-input-row"><input type="color" id="thColorTextMuted"><input type="text" id="thColorTextMutedText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Garis / Border Biasa</label><div class="color-input-row"><input type="color" id="thColorBorder"><input type="text" id="thColorBorderText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Garis / Border Tebal</label><div class="color-input-row"><input type="color" id="thColorBorderStrong"><input type="text" id="thColorBorderStrongText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-
-    <div class="theme-section-title">✨ Warna Aksen (Tombol & Ikon)</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Accent (Primary)</label><div class="color-input-row"><input type="color" id="thColorAccent"><input type="text" id="thColorAccentText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Accent 2 (Gelap)</label><div class="color-input-row"><input type="color" id="thColorAccent2"><input type="text" id="thColorAccent2Text" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Danger (Merah)</label><div class="color-input-row"><input type="color" id="thColorDanger"><input type="text" id="thColorDangerText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Success (Hijau)</label><div class="color-input-row"><input type="color" id="thColorSuccess"><input type="text" id="thColorSuccessText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Warning (Kuning)</label><div class="color-input-row"><input type="color" id="thColorWarning"><input type="text" id="thColorWarningText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Hook (Ungu)</label><div class="color-input-row"><input type="color" id="thColorHook"><input type="text" id="thColorHookText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Gold (Premium)</label><div class="color-input-row"><input type="color" id="thColorGold"><input type="text" id="thColorGoldText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
-  </div>
-
-  <div id="themeStringsTab" style="display:none;">
-    <div class="theme-section-title">🔤 Global Display</div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Font Display</label><input type="text" id="thFontDisplay" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Font Mono</label><input type="text" id="thFontMono" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-
-    <details style="margin-top:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;">
-      <summary style="cursor:pointer;font-weight:700;color:#3b82f6;font-size:0.85rem;">📝 Mode 1 & 2 Strings</summary>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        <div class="form-group"><label>Loading Text</label><input type="text" id="thTxt_loadingText" class="txt-input"></div>
-        <div class="form-group"><label>Mode 1 Title</label><input type="text" id="thTxt_mode1Title" class="txt-input"></div>
-        <div class="form-group"><label>Mode 1 Message</label><input type="text" id="thTxt_mode1Message" class="txt-input"></div>
-        <div class="form-group"><label>Mode 1 Close Btn</label><input type="text" id="thTxt_mode1CloseBtn" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Status</label><input type="text" id="thTxt_mode2Status" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Changelog Title</label><input type="text" id="thTxt_mode2ChangelogTitle" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 More Apps</label><input type="text" id="thTxt_mode2MoreApps" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 More Btn</label><input type="text" id="thTxt_mode2MoreBtn" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Less Btn</label><input type="text" id="thTxt_mode2LessBtn" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Hook Btn</label><input type="text" id="thTxt_mode2HookBtn" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Join Btn</label><input type="text" id="thTxt_mode2JoinBtn" class="txt-input"></div>
-        <div class="form-group"><label>Mode 2 Close Btn</label><input type="text" id="thTxt_mode2CloseBtn" class="txt-input"></div>
-      </div>
-    </details>
-
-    <details style="margin-top:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;">
-      <summary style="cursor:pointer;font-weight:700;color:#f43f5e;font-size:0.85rem;">📝 Mode 3 Strings</summary>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        <div class="form-group"><label>Status</label><input type="text" id="thTxt_mode3Status" class="txt-input"></div>
-        <div class="form-group"><label>Banner Title</label><input type="text" id="thTxt_mode3BannerTitle" class="txt-input"></div>
-        <div class="form-group"><label>Banner Msg</label><input type="text" id="thTxt_mode3BannerMsg" class="txt-input"></div>
-        <div class="form-group"><label>Changelog Title</label><input type="text" id="thTxt_mode3ChangelogTitle" class="txt-input"></div>
-        <div class="form-group"><label>Update Btn</label><input type="text" id="thTxt_mode3UpdateBtn" class="txt-input"></div>
-        <div class="form-group"><label>Update V2 Btn</label><input type="text" id="thTxt_mode3UpdateV2Btn" class="txt-input"></div>
-        <div class="form-group"><label>More Apps</label><input type="text" id="thTxt_mode3MoreApps" class="txt-input"></div>
-        <div class="form-group"><label>Hook Btn</label><input type="text" id="thTxt_mode3HookBtn" class="txt-input"></div>
-        <div class="form-group"><label>Join Btn</label><input type="text" id="thTxt_mode3JoinBtn" class="txt-input"></div>
-        <div class="form-group"><label>Close FC Btn</label><input type="text" id="thTxt_mode3CloseFCBtn" class="txt-input"></div>
-        <div class="form-group"><label>Close Btn</label><input type="text" id="thTxt_mode3CloseBtn" class="txt-input"></div>
-      </div>
-    </details>
-
-    <details style="margin-top:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;">
-      <summary style="cursor:pointer;font-weight:700;color:#eab308;font-size:0.85rem;">📝 Security & Premium Strings</summary>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        <div class="form-group"><label>SigWarn Title</label><input type="text" id="thTxt_sigWarnTitle" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Subtitle</label><input type="text" id="thTxt_sigWarnSubtitle" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Status</label><input type="text" id="thTxt_sigWarnStatus" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Info Title</label><input type="text" id="thTxt_sigWarnInfoTitle" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Info Text</label><textarea id="thTxt_sigWarnInfoText" rows="2" class="txt-input"></textarea></div>
-        <div class="form-group"><label>SigWarn List 1</label><input type="text" id="thTxt_sigWarnList1" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn List 2</label><input type="text" id="thTxt_sigWarnList2" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn List 3</label><input type="text" id="thTxt_sigWarnList3" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Join Btn</label><input type="text" id="thTxt_sigWarnJoinBtn" class="txt-input"></div>
-        <div class="form-group"><label>SigWarn Download Btn</label><input type="text" id="thTxt_sigWarnDownloadBtn" class="txt-input"></div>
-        <div class="form-group"><label>Premium Title</label><input type="text" id="thTxt_premiumTitle" class="txt-input"></div>
-        <div class="form-group"><label>Premium Subtitle</label><input type="text" id="thTxt_premiumSubtitle" class="txt-input"></div>
-        <div class="form-group"><label>Premium Status</label><input type="text" id="thTxt_premiumStatus" class="txt-input"></div>
-        <div class="form-group"><label>Premium Info Title</label><input type="text" id="thTxt_premiumInfoTitle" class="txt-input"></div>
-        <div class="form-group"><label>Premium Info Text</label><textarea id="thTxt_premiumInfoText" rows="2" class="txt-input"></textarea></div>
-        <div class="form-group"><label>Premium Placeholder</label><input type="text" id="thTxt_premiumPlaceholder" class="txt-input"></div>
-        <div class="form-group"><label>Premium Cancel Btn</label><input type="text" id="thTxt_premiumCancelBtn" class="txt-input"></div>
-        <div class="form-group"><label>Premium Verify Btn</label><input type="text" id="thTxt_premiumVerifyBtn" class="txt-input"></div>
-      </div>
-    </details>
-
-    <details style="margin-top:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;">
-      <summary style="cursor:pointer;font-weight:700;color:#a855f7;font-size:0.85rem;">📝 Hook & Crash Strings</summary>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        <div class="form-group"><label>Hook Title</label><input type="text" id="thTxt_hookTitle" class="txt-input"></div>
-        <div class="form-group"><label>Hook Status</label><input type="text" id="thTxt_hookStatus" class="txt-input"></div>
-        <div class="form-group"><label>Hook Empty Title</label><input type="text" id="thTxt_hookEmptyTitle" class="txt-input"></div>
-        <div class="form-group"><label>Hook Empty Text</label><input type="text" id="thTxt_hookEmptyText" class="txt-input"></div>
-        <div class="form-group"><label>Hook Back Btn</label><input type="text" id="thTxt_hookBackBtn" class="txt-input"></div>
-        <div class="form-group"><label>Hook Save Btn</label><input type="text" id="thTxt_hookSaveBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash Title</label><input type="text" id="thTxt_crashTitle" class="txt-input"></div>
-        <div class="form-group"><label>Crash File Count</label><input type="text" id="thTxt_crashFileCount" class="txt-input"></div>
-        <div class="form-group"><label>Crash Empty Title</label><input type="text" id="thTxt_crashEmptyTitle" class="txt-input"></div>
-        <div class="form-group"><label>Crash Empty Text</label><input type="text" id="thTxt_crashEmptyText" class="txt-input"></div>
-        <div class="form-group"><label>Crash Back Btn</label><input type="text" id="thTxt_crashBackBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash Copy Btn</label><input type="text" id="thTxt_crashCopyBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash Clear Btn</label><input type="text" id="thTxt_crashClearBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash Close Btn</label><input type="text" id="thTxt_crashCloseBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash View Btn</label><input type="text" id="thTxt_crashViewBtn" class="txt-input"></div>
-        <div class="form-group"><label>Crash Status</label><input type="text" id="thTxt_crashStatus" class="txt-input"></div>
-      </div>
-    </details>
-  </div>
-
-  <div id="themeJsonTab" style="display:none;">
-    <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5;">Edit JSON lengkap. Gunakan <code style="background:rgba(0,0,0,0.5);padding:2px 6px;border-radius:4px;">{version}</code> untuk placeholder versi APK.</p>
-    <textarea id="themeJsonTextarea" rows="20" style="width:100%;font-family:'Courier New',monospace;font-size:0.72rem;color:#67e8f9;background:#010208;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px;line-height:1.4;"></textarea>
-    <button class="download-action-btn" style="margin-top:10px;background:#fbbf24;" onclick="resetThemeDefaults()">↺ Reset ke Default</button>
-  </div>
-  
-  <div class="form-btn-row" style="margin-top:20px;">
-    <button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button>
-    <button class="download-action-btn" style="background:#fbbf24;" onclick="saveThemeSettings()">💾 SIMPAN</button>
-  </div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="devApkFormModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 id="formModalTitle" style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(244,63,94,0.2); padding-bottom: 10px;">➕</h3>
-  <input type="hidden" id="formEditIndex" value="">
-  <div class="form-mobile-vertical-stack">
-    <div class="form-group" id="existingApkSelectorRow"><label style="color: var(--accent);">Salin Dari APK Yang Sudah Ada</label><select id="formExistingApkSelect" onchange="handleLoadExistingApkData()"><option value="">-- Buat Baru Dari Awal --</option></select></div>
-    <div class="form-group"><label>Nama APK</label><input type="text" id="formApkName"></div>
-    <div class="form-group"><label>Versi (tampil)</label><input type="text" id="formApkVersion" placeholder="2.5.4"></div>
-    <div class="form-group"><label>versionName</label><input type="text" id="formApkVersionName" placeholder="2.5.4 (opsional)"></div>
-    <div class="form-group"><label>versionCode (angka)</label><input type="number" id="formApkVersionCode" min="1" placeholder="25302"></div>
-    <div class="form-group"><label>packageName</label><input type="text" id="formApkPackageName" placeholder="com.example.app"></div>
-    <div class="form-group"><label>Changelog (satu baris per item)</label><textarea id="formApkChangelog" rows="2"></textarea></div>
-    <div class="form-group"><label>Link Arm64 (direct/premium)</label><input type="text" id="formApkLinkArm64"></div>
-    <div class="form-group"><label>Link Arm32 (direct/premium)</label><input type="text" id="formApkLinkArm32"></div>
-    <div class="form-group"><label>Kategori</label><select id="formApkCategory"><option value="Aplikasi Mod">Aplikasi Mod</option><option value="Games Mod">Games Mod</option><option value="Streaming">Streaming</option><option value="Music">Music</option><option value="Tools">Tools</option><option value="Editor">Editor</option></select></div>
-    <div class="form-group"><label>Ukuran Size</label><input type="text" id="formApkSize"></div>
-    <div class="form-group"><label>Sistem Android</label><select id="formApkAndroid"><option value="Android 5+">Android 5+</option><option value="Android 6+">Android 6+</option><option value="Android 7+">Android 7+</option><option value="Android 8+">Android 8+</option><option value="Android 9+">Android 9+</option><option value="Android 10+">Android 10+</option><option value="Android 11+">Android 11+</option><option value="Android 12+">Android 12+</option><option value="Android 13+">Android 13+</option><option value="Android 14+">Android 14+</option><option value="Android 15+">Android 15+</option></select></div>
-    <div class="form-group"><label>Deskripsi Fitur</label><textarea id="formApkDesc" rows="3"></textarea></div>
-    <div class="form-group"><label>URL Gambar / Ikon APK</label><div class="pena-upload-wrapper"><input type="text" id="formApkImg" placeholder="https://..."><button class="action-trigger-btn" style="background: rgba(14,165,233,0.15); border-color: #0ea5e9;" onclick="copyFieldValue('formApkImg')">📄 COPY</button><button class="action-trigger-btn" onclick="pasteFieldValue('formApkImg')">📋 PASTE</button></div></div>
-    <div class="form-group"><label>URL Download Shorturl (Update V1)</label><div class="pena-upload-wrapper"><input type="text" id="formApkLink" placeholder="https://adssafelink/..."><button class="action-trigger-btn" style="background: rgba(14,165,233,0.15); border-color: #0ea5e9;" onclick="copyFieldValue('formApkLink')">📄 COPY</button><button class="action-trigger-btn" style="background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="pasteFieldValue('formApkLink')">📋 PASTE</button></div></div>
-    <div class="form-group" style="margin-top: 10px; border-top: 1px dashed rgba(168,85,247,0.35); padding-top: 14px;">
-      <label style="color: #a855f7; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none;">
-        <span style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" id="formApkHookEnabled" onchange="onHookToggleChange()" style="width: 18px; height: 18px; cursor: pointer; accent-color: #a855f7;"><span>⚡ AKTIFKAN HOOK SYSTEM</span></span>
-        <span id="hookStatusBadge" style="font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: rgba(100,116,139,0.2); color: #64748b; border: 1px solid rgba(100,116,139,0.4);">NONAKTIF</span>
-      </label>
-    </div>
-    <div id="hookBuilderSection" style="display: none;">
-      <div class="form-group">
-        <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px;"><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="addHookRow()">+ TAMBAH HOOK</button><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(34,197,94,0.15); border-color: #22c55e;" onclick="addHookGroupRow()">+ ADD HOOK GROUP</button></div>
-        <div id="hookRowsContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        <div id="hookGroupRowsContainer" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
-        <input type="hidden" id="formApkHooks" value="[]">
-      </div>
-    </div>
-  </div>
-  <div class="form-btn-row"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">CANCEL</button><button class="download-action-btn" style="background:var(--dev-color);" onclick="saveApkFormSubmission()">UPLOAD</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="dialogConfigPanelModal" style="max-height:90vh;overflow-y:auto;width:95%;max-width:680px;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom:14px;color:#fff;font-size:1.15rem;border-bottom:1px solid rgba(59,130,246,0.3);padding-bottom:10px;">⚙️ Configuration Dialog</h3>
-  <div class="form-group" style="margin-bottom:14px;"><input type="text" id="dialogConfigSearch" placeholder="🔍 Cari APK..." oninput="renderDialogConfigList()" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-  <div id="dialogConfigList" style="display:flex;flex-direction:column;gap:10px;"></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="dialogConfigEditModal" style="max-height:92vh;overflow-y:auto;width:95%;max-width:560px;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <input type="hidden" id="dialogConfigEditIndex" value="">
-  <h3 style="margin-bottom:14px;color:#fff;font-size:1.15rem;border-bottom:1px solid rgba(59,130,246,0.3);padding-bottom:10px;">⚙️ Edit APK</h3>
-  
-  <div class="header stagger" style="margin-bottom:16px;">
-    <div class="apk-icon-frame" id="dialogConfigAppIcon" style="border-color:#3b82f6;"></div>
-    <div class="apk-main-info"><span class="apk-title" id="dialogConfigAppName">-</span><span class="apk-version" id="dialogConfigAppVersion">-</span><div class="apk-badge-row" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-            <span class="apk-badge" style="color:#3b82f6;border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.08);" id="dialogConfigAppPkg">-</span>
-            <!-- KONTROL API INLINE -->
-            <div class="dev-visit-control">
-                <button type="button" onclick="adjustDevVisits(-1)">&lt;</button>
-                <input type="number" id="dcVisitsInline" value="0">
-                <span>⎙</span>
-                <button type="button" onclick="adjustDevVisits(1)">&gt;</button>
-            </div>
-        </div></div>
-  </div>
-
-  <div class="config-section-divider">📝 Info Dasar</div>
-  <div class="form-group" style="margin-bottom:10px;"><label>Nama APK</label><input type="text" id="dcName" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>packageName</label><input type="text" id="dcPkg" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-  <div style="display:flex;gap:8px;margin-bottom:10px;"><div class="form-group" style="flex:1;"><label>Versi</label><input type="text" id="dcVersion" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div><div class="form-group" style="flex:1;"><label>versionCode</label><input type="number" id="dcVersionCode" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"></div></div>
-  <div style="display:flex;gap:8px;margin-bottom:10px;"><div class="form-group" style="flex:1;"><label>Kategori</label><select id="dcCategory" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"><option value="Aplikasi Mod">Aplikasi Mod</option><option value="Games Mod">Games Mod</option><option value="Streaming">Streaming</option><option value="Music">Music</option><option value="Tools">Tools</option><option value="Editor">Editor</option></select></div><div class="form-group" style="flex:1;"><label>Size</label><input type="text" id="dcSize" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;" placeholder="48 MB"></div></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>Sistem Android</label><select id="dcAndroid" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;"><option value="Android 5+">Android 5+</option><option value="Android 6+">Android 6+</option><option value="Android 7+">Android 7+</option><option value="Android 8+">Android 8+</option><option value="Android 9+">Android 9+</option><option value="Android 10+">Android 10+</option><option value="Android 11+">Android 11+</option><option value="Android 12+">Android 12+</option><option value="Android 13+">Android 13+</option><option value="Android 14+">Android 14+</option><option value="Android 15+">Android 15+</option></select></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>Deskripsi</label><textarea id="dcDesc" rows="2" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;"></textarea></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>URL Gambar</label><input type="text" id="dcImage" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-  
-  <div class="config-section-divider">🔗 Link Download</div>
-  <div class="form-group" style="margin-bottom:10px;"><label>🔄 Update V1 (Shorturl)</label><input type="text" id="dcShortUrl" placeholder="https://adssafelink/..." style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>👑 Update V2 Direct Arm64</label><input type="text" id="dcArm64" style="background:#020205;border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-  <div class="form-group" style="margin-bottom:10px;"><label>👑 Update V2 Direct Arm32</label><input type="text" id="dcArm32" style="background:#020205;border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div>
-  
-  <div class="config-section-divider">📄 Changelog</div>
-  <div class="form-group" style="margin-bottom:10px;"><textarea id="dcChangelog" rows="4" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;"></textarea></div>
-  
-  <div class="config-section-divider">🔧 Toggle Fitur Dialog</div>
-  <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Sign Check</div><div class="modal-toggle-desc">Verifikasi signature SHA1</div></div><div class="toggle-pair" data-key="signCheck"><button type="button" class="toggle-btn" onclick="setToggle('signCheck', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('signCheck', true, this)">✓</button></div></div>
-  <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">BTN Mode</div><div class="modal-toggle-desc">Tester bar debug</div></div><div class="toggle-pair" data-key="btnMode"><button type="button" class="toggle-btn" onclick="setToggle('btnMode', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('btnMode', true, this)">✓</button></div></div>
-  <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Crash Log</div><div class="modal-toggle-desc">Tombol crash viewer</div></div><div class="toggle-pair" data-key="crashLog"><button type="button" class="toggle-btn" onclick="setToggle('crashLog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('crashLog', true, this)">✓</button></div></div>
-  <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Force Close on Update</div><div class="modal-toggle-desc">Tutup(FC) vs Tutup biasa</div></div><div class="toggle-pair" data-key="forceCloseOnUpdate"><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', true, this)">✓</button></div></div>
-
-  <!-- MENU HOOK BARU DI SINI -->
-  <div class="config-section-divider">⚡ Hook System</div>
-  <div class="modal-toggle-row" style="padding: 10px 14px; margin-bottom: 12px;">
-    <div class="modal-toggle-label"><div class="modal-toggle-title" style="color:#a855f7;">Aktifkan Hook</div><div class="modal-toggle-desc">Sistem modifikasi runtime</div></div>
-    <div style="flex-shrink:0;"><input type="checkbox" id="dcHookEnabled" onchange="onDcHookToggleChange()" style="width: 22px; height: 22px; cursor: pointer; accent-color: #a855f7;"></div>
-  </div>
-  <div id="dcHookBuilderSection" style="display: none; margin-bottom: 15px;">
-    <div class="form-group">
-      <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px;"><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="addDcHookRow()">+ TAMBAH HOOK</button><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(34,197,94,0.15); border-color: #22c55e;" onclick="addDcHookGroupRow()">+ ADD HOOK GROUP</button></div>
-      <div id="dcHookRowsContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      <div id="dcHookGroupRowsContainer" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
-    </div>
-  </div>
-
-  <div class="config-section-divider">🛠️ Aksi</div>
-  <div style="display:flex;flex-direction:column;gap:8px;"><button class="download-action-btn" style="background:#0ea5e9;" onclick="openReorderFromConfig()">🔀 Pindah Urutan</button><button class="download-action-btn" style="background:var(--danger);" onclick="deleteApkFromConfig()">🗑️ Hapus APK</button></div>
-  <div class="form-btn-row" style="margin-top:20px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:var(--accent);" onclick="saveDialogConfigSettings()">💾 SIMPAN SEMUA</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="addExecutiveMemberModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(168,85,247,0.3); padding-bottom: 10px;">👑 Add Executive Member</h3>
-  <div class="form-mobile-vertical-stack">
-    <div class="form-group"><label>User ID / HWID (8 digit)</label><input type="text" id="execMemberId" placeholder="contoh: 48293716" maxlength="8"><button type="button" class="action-trigger-btn" style="margin-top:6px;padding:6px 10px;font-size:0.75rem;background:rgba(14,165,233,0.15);border-color:#0ea5e9;" onclick="fillMyDeviceId()">🆔 Pakai Device ID Saya</button></div>
-    <div class="form-group"><label>Role</label><select id="execMemberRole"><option value="EXECUTIVE">Executive</option><option value="DEVELOPER">Developer</option></select></div>
-  </div>
-  <div class="form-btn-row" style="margin-top: 15px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:var(--exec-color);" onclick="submitAddExecutiveMember()">TAMBAH</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="listMemberModal" style="max-height:85vh;overflow-y:auto;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(168,85,247,0.3); padding-bottom: 10px;">📋 Daftar Member</h3>
-  <div id="listMemberContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="requestStatusModal" style="max-height:85vh;overflow-y:auto;">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">📋 STATUS REQUEST</h3>
-  <div id="requestStatusList" style="display:flex;flex-direction:column;gap:8px;"></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="requestModModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">💡 FORMULIR REQUEST MOD</h3>
-  <div class="form-mobile-vertical-stack"><div class="form-group"><label>Nama Aplikasi / Game *</label><input type="text" id="reqAppName"></div><div class="form-group"><label>Versi</label><input type="text" id="reqAppVersion"></div><div class="form-group"><label>Link Play Store *</label><input type="text" id="reqAppPlaystore"></div><div class="form-group"><label>Keterangan Fitur</label><textarea id="reqAppFeatures" rows="3"></textarea></div><div class="form-group"><label>No. WhatsApp * (wajib)</label><input type="tel" id="reqAppWa" placeholder="08xxxxxxxxxx"></div></div>
-  <div class="form-btn-row" style="margin-top: 15px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:#0ea5e9;" onclick="submitUserModRequest()">KIRIM REQUEST 🚀</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="devReorderModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">🔄 PINDAH POSISI APK</h3>
-  <input type="hidden" id="reorderCurrentIndex" value="">
-  <p id="reorderApkNameDisplay" style="color:var(--accent); margin-bottom:15px; font-weight:bold; font-size:1.1rem; text-align:center;"></p>
-  <div class="form-group"><label>Pindah ke Nomor Urut Berapa? (1 - <span id="reorderMaxPos"></span>)</label><input type="number" id="reorderTargetPos" min="1" style="text-align:center; font-weight:bold; font-size:1.2rem;"></div>
-  <div class="form-btn-row"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:#0ea5e9;" onclick="executeReorder()">PINDAHKAN 🚀</button></div>
-</div>
-
-<div class="modal-box dev-panel-modal" id="devDatabaseExportModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 id="exportModalMainTitle" style="margin-bottom: 5px; color:#fff;">📂 SALIN DATABASE</h3>
-  <p id="exportModalSubDescription" style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 15px;">Salin seluruh teks kode di bawah ini.</p>
-  <div class="form-group"><textarea id="exportTextareaContainer" rows="12" style="font-family:'Courier New',monospace; font-size:0.78rem; color:#67e8f9; background:#010208;" readonly onclick="this.select()"></textarea></div>
-  <button class="download-action-btn" style="background:var(--accent);" onclick="copyExportedTextToClipboard()">📋 KLIK SALIN SEMUA KODE</button>
-</div>
-
-<div class="modal-box dev-panel-modal" id="clearCloneModal">
-  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
-  <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(245,158,11,0.25); padding-bottom: 10px;">🧹 CLEAR CLONE APK</h3>
-  <div id="clearCloneListContainer" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;"></div>
-  <div class="form-btn-row"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:#f59e0b;" onclick="executeClearClone()">LANJUTKAN 🧹</button></div>
-</div>
-
-<div class="container" id="mainContainer">
-  <div class="welcome-header"><p>Premium Modded Applications Database</p><button class="download-action-btn dev-only-block" style="max-width:250px; background: var(--dev-color);" onclick="openAddApkFormModal()">➕ TAMBAH DATA APK BARU</button></div>
-  <div class="apk-grid" id="apkDisplayGrid"></div>
-  <div id="loadMoreContainer" style="text-align: center; margin-top: 25px; display: none;"></div>
-  <div class="no-results-alert" id="searchEmptyAlert">❌ Berkas Mod tidak ditemukan.</div>
-  <div class="footer-notice"><p style="color:var(--text-muted); font-size:0.85rem;">Platform Architecture Crafted By <strong>Khenzo</strong></p><div class="notice-danger-card"></div></div>
-</div>
-
-<div class="floating-profile-trigger" onclick="handleModderProfileModal()">👤</div>
-`;
-
-document.body.insertAdjacentHTML('afterbegin', rahasiaHTML);
-
-/* ============ CONSTANTS ============ */
-const TOKEN_EXECUTIVE = "-..- . -.-. ..- - .. ...-";
-const TOKEN_DEVELOPER = "**";
-const DEVICE_ID_KEY = 'mmk_device_id';
-const THEME_KEY = 'mmk_dialog_theme';
-
-/* ============ DEFAULT THEME ============ */
-const DEFAULT_THEME = {
-    appTitle: "UPDATE FULL CONTROLLER", logoUrl: "https://i.ibb.co.com/fdKWDJJT/image.webp",
-    joinUrl: "https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42", downloadUrl: "https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42",
-    fontMain: "Inter", googleFontsUrl: "https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap",
-    colorBg: "#000000", colorCard: "#000000", colorCard2: "#0d1520", colorSurface: "#111827",
-    colorBorder: "rgba(255,255,255,0.08)", colorBorderStrong: "rgba(255,255,255,0.15)",
-    colorText: "#f1f5f9", colorTextDim: "#94a3b8", colorTextMuted: "#64748b",
-    colorAccent: "#3b82f6", colorAccent2: "#2563eb", colorDanger: "#f43f5e", colorDanger2: "#be123c", colorSuccess: "#10b981", colorWarning: "#f59e0b", colorHook: "#a855f7", colorGold: "#eab308",
-    fontDisplay: "Space Grotesk", fontMono: "JetBrains Mono",
-    text: {
-        loadingText: "Memeriksa pembaruan...", mode1Title: "Tidak Terdaftar", mode1Message: "Aplikasi tidak ditemukan dalam database pembaruan.", mode1CloseBtn: "Tutup (FC)",
-        mode2Status: "Latest", mode2ChangelogTitle: "Changelog", mode2MoreApps: "More Apps", mode2MoreBtn: "More", mode2LessBtn: "Less", mode2HookBtn: "Hook", mode2JoinBtn: "Join", mode2CloseBtn: "Tutup",
-        mode3Status: "Update", mode3BannerTitle: "Update Tersedia", mode3BannerMsg: "Versi {version} siap diunduh", mode3ChangelogTitle: "Yang Baru", mode3UpdateBtn: "Update ke {version}", mode3UpdateV2Btn: "👑 Update V2 (Direct)", mode3MoreApps: "More Apps", mode3HookBtn: "Hook", mode3JoinBtn: "Join", mode3CloseFCBtn: "Tutup (FC)", mode3CloseBtn: "Tutup",
-        sigWarnTitle: "Security Warning", sigWarnSubtitle: "Invalid App Signature", sigWarnStatus: "Locked", sigWarnInfoTitle: "Signature Mismatch", sigWarnInfoText: "Aplikasi ini tidak cocok dengan rilis resmi MMK | MODS. Perangkat Anda mungkin berisiko.", sigWarnList1: "Hentikan penggunaan sekarang", sigWarnList2: "Hapus aplikasi ini dari perangkat", sigWarnList3: "Unduh versi resmi dari channel", sigWarnJoinBtn: "Join", sigWarnDownloadBtn: "Download Official",
-        premiumTitle: "Premium Access", premiumSubtitle: "Verifikasi ID Premium", premiumStatus: "Locked", premiumInfoTitle: "Masukkan Device ID", premiumInfoText: "8 digit ID yang terdaftar di database premium untuk akses link download langsung (tanpa shorturl)", premiumPlaceholder: "12345678", premiumCancelBtn: "Batal", premiumVerifyBtn: "👑 Verifikasi",
-        hookTitle: "Hook Configurator", hookStatus: "Active", hookEmptyTitle: "Tidak Ada Hook", hookEmptyText: "APK ini belum punya konfigurasi hook.", hookBackBtn: "Kembali", hookSaveBtn: "Simpan",
-        crashTitle: "Crash Logs", crashFileCount: "file ditemukan", crashEmptyTitle: "Tidak ada crash", crashEmptyText: "Tidak ditemukan file crash log di perangkat ini.", crashBackBtn: "Kembali", crashCopyBtn: "Copy", crashClearBtn: "Hapus", crashCloseBtn: "Tutup", crashViewBtn: "Lihat", crashStatus: "Debug"
+const dialogTheme = {
+    "appTitle": "UPDATE FULL CONTROLLER",
+    "logoUrl": "https://i.ibb.co.com/3gvtsqN/Screenshot-2026-1031-175241.webp",
+    "joinUrl": "https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42",
+    "downloadUrl": "https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42",
+    "fontMain": "Inter",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap",
+    "colorBg": "#000000",
+    "colorCard": "#000000",
+    "colorCard2": "#0d1520",
+    "colorSurface": "#111827",
+    "colorBorder": "rgba(255,255,255,0.08)",
+    "colorBorderStrong": "rgba(255,255,255,0.15)",
+    "colorText": "#f1f5f9",
+    "colorTextDim": "#94a3b8",
+    "colorTextMuted": "#64748b",
+    "colorAccent": "#000000",
+    "colorAccent2": "#000000",
+    "colorDanger": "#ff0000",
+    "colorDanger2": "#be123c",
+    "colorSuccess": "#66ff66",
+    "colorWarning": "#f59e0b",
+    "colorHook": "#ffffff",
+    "colorGold": "#000000",
+    "fontDisplay": "Space Grotesk",
+    "fontMono": "JetBrains Mono",
+    "text": {
+        "loadingText": "𝐌𝐞𝐦𝐞𝐫𝐢𝐤𝐬𝐚 𝐩𝐞𝐦𝐛𝐚𝐫𝐮𝐚𝐧...",
+        "mode1Title": "Tidak Terdaftar",
+        "mode1Message": "Aplikasi tidak ditemukan dalam database pembaruan.",
+        "mode1CloseBtn": "𝑪𝒍𝒐𝒔𝒆𝒅",
+        "mode2Status": "Latest",
+        "mode2ChangelogTitle": "Changelog",
+        "mode2MoreApps": "𝑴𝒐𝒓𝒆 𝑨𝒑𝒑𝒔",
+        "mode2MoreBtn": "𝑴𝒐𝒓𝒆",
+        "mode2LessBtn": "𝑳𝒆𝒔𝒔",
+        "mode2HookBtn": "Hook",
+        "mode2JoinBtn": "𝑱𝒐𝒊𝒏",
+        "mode2CloseBtn": "𝑪𝒍𝒐𝒔𝒆𝒅",
+        "mode3Status": "Update",
+        "mode3BannerTitle": "Update Tersedia",
+        "mode3BannerMsg": "Versi {version} siap diunduh",
+        "mode3ChangelogTitle": "Yang Baru",
+        "mode3UpdateBtn": "Update ke {version}",
+        "mode3UpdateV2Btn": "Update V2 (Direct)",
+        "mode3MoreApps": "More Apps",
+        "mode3HookBtn": "Hook",
+        "mode3JoinBtn": "Join",
+        "mode3CloseFCBtn": "𝑪𝒍𝒐𝒔𝒆𝒅",
+        "mode3CloseBtn": "𝑪𝒍𝒐𝒔𝒆𝒅",
+        "sigWarnTitle": "Security Warning",
+        "sigWarnSubtitle": "Invalid App Signature",
+        "sigWarnStatus": "Locked",
+        "sigWarnInfoTitle": "Signature Mismatch",
+        "sigWarnInfoText": "Aplikasi ini tidak cocok dengan rilis resmi MMK | MODS. Perangkat Anda mungkin berisiko.",
+        "sigWarnList1": "Hentikan penggunaan sekarang",
+        "sigWarnList2": "Hapus aplikasi ini dari perangkat",
+        "sigWarnList3": "Unduh versi resmi dari channel",
+        "sigWarnJoinBtn": "Join",
+        "sigWarnDownloadBtn": "Download Official",
+        "premiumTitle": "Premium Access",
+        "premiumSubtitle": "Verifikasi ID Premium",
+        "premiumStatus": "Locked",
+        "premiumInfoTitle": "Masukkan Device ID",
+        "premiumInfoText": "8 digit ID yang terdaftar di database premium untuk akses link download langsung (tanpa shorturl)",
+        "premiumPlaceholder": "12345678",
+        "premiumCancelBtn": "Batal",
+        "premiumVerifyBtn": "Verifikasi",
+        "hookTitle": "Hook Configurator",
+        "hookStatus": "Active",
+        "hookEmptyTitle": "Tidak Ada Hook",
+        "hookEmptyText": "APK ini belum punya konfigurasi hook.",
+        "hookBackBtn": "Kembali",
+        "hookSaveBtn": "Simpan",
+        "crashTitle": "Crash Logs",
+        "crashFileCount": "file ditemukan",
+        "crashEmptyTitle": "Tidak ada crash",
+        "crashEmptyText": "Tidak ditemukan file crash log di perangkat ini.",
+        "crashBackBtn": "Kembali",
+        "crashCopyBtn": "Copy",
+        "crashClearBtn": "Hapus",
+        "crashCloseBtn": "𝑪𝒍𝒐𝒔𝒆𝒅",
+        "crashViewBtn": "Lihat",
+        "crashStatus": "Debug"
     }
 };
 
-const TEXT_KEYS = ['loadingText', 'mode1Title', 'mode1Message', 'mode1CloseBtn', 'mode2Status', 'mode2ChangelogTitle', 'mode2MoreApps', 'mode2MoreBtn', 'mode2LessBtn', 'mode2HookBtn', 'mode2JoinBtn', 'mode2CloseBtn', 'mode3Status', 'mode3BannerTitle', 'mode3BannerMsg', 'mode3ChangelogTitle', 'mode3UpdateBtn', 'mode3UpdateV2Btn', 'mode3MoreApps', 'mode3HookBtn', 'mode3JoinBtn', 'mode3CloseFCBtn', 'mode3CloseBtn', 'sigWarnTitle', 'sigWarnSubtitle', 'sigWarnStatus', 'sigWarnInfoTitle', 'sigWarnInfoText', 'sigWarnList1', 'sigWarnList2', 'sigWarnList3', 'sigWarnJoinBtn', 'sigWarnDownloadBtn', 'premiumTitle', 'premiumSubtitle', 'premiumStatus', 'premiumInfoTitle', 'premiumInfoText', 'premiumPlaceholder', 'premiumCancelBtn', 'premiumVerifyBtn', 'hookTitle', 'hookStatus', 'hookEmptyTitle', 'hookEmptyText', 'hookBackBtn', 'hookSaveBtn', 'crashTitle', 'crashFileCount', 'crashEmptyTitle', 'crashEmptyText', 'crashBackBtn', 'crashCopyBtn', 'crashClearBtn', 'crashCloseBtn', 'crashViewBtn', 'crashStatus'];
+const premiumUsers = [
+    {
+        "id": "88193341",
+        "role": "EXECUTIVE",
+        "date": "28/10/2026, 15.09.55"
+    }
+];
 
-/* ============ STATE ============ */
-let internalApksData = [], apksHistory = [], currentHistoryIndex = -1, pendingCloneRemovals = [];
-let currentPage = 1; const itemsPerPage = 8; 
-let hookRowsData = [];
-let hookGroupRowsData = [];
-let dcHookGroupRowsData = []; 
-let dcHookRowsData = [];
-let currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME));
-let currentPreviewState = 'mode2';
-const HOOK_TYPES = [{v:'Z',label:'Z'},{v:'B',label:'B'},{v:'S',label:'S'},{v:'I',label:'I'},{v:'J',label:'J'},{v:'F',label:'F'},{v:'D',label:'D'},{v:'Ljava/lang/String;',label:'String'}];
-const DEFAULT_DIALOG_CONFIG = { signCheck: true, btnMode: false, crashLog: false, forceCloseOnUpdate: true };
-
-/* ============ FUNCTIONS ============ */
-function ensureDeviceId() { let id = localStorage.getItem(DEVICE_ID_KEY); if (!id || id.length !== 8 || !/^\d{8}$/.test(id)) { id = String(Math.floor(10000000 + Math.random() * 90000000)); localStorage.setItem(DEVICE_ID_KEY, id); } return id; }
-function displayDeviceId() { const el = document.getElementById('userDeviceId'); if (el) { const id = ensureDeviceId(); el.textContent = id; el.setAttribute('data-id', id); } }
-function copyDeviceId() { const el = document.getElementById('userDeviceId'); if (!el) return; const id = el.getAttribute('data-id') || ensureDeviceId(); if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(id).then(() => showCopySuccess(el)).catch(() => fallbackCopyId(el, id)); } else fallbackCopyId(el, id); }
-function fallbackCopyId(el, text) { try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showCopySuccess(el); } catch (e) { alert('ID: ' + text); } }
-function showCopySuccess(el) { el.classList.add('copied'); const old = el.textContent; el.textContent = '✓ Copied!'; setTimeout(() => { el.classList.remove('copied'); el.textContent = old; }, 1200); }
-function fillMyDeviceId() { const id = ensureDeviceId(); const input = document.getElementById('execMemberId'); if (input) { input.value = id; input.style.borderColor = '#10b981'; setTimeout(() => { input.style.borderColor = ''; }, 1500); } }
-
-function pushHistoryState() { if (currentHistoryIndex < apksHistory.length - 1) apksHistory = apksHistory.slice(0, currentHistoryIndex + 1); apksHistory.push(JSON.parse(JSON.stringify(internalApksData))); currentHistoryIndex++; }
-function undoDeveloperAction() { if (currentHistoryIndex > 0) { currentHistoryIndex--; internalApksData = JSON.parse(JSON.stringify(apksHistory[currentHistoryIndex])); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); renderGridCards(); } }
-function redoDeveloperAction() { if (currentHistoryIndex < apksHistory.length - 1) { currentHistoryIndex++; internalApksData = JSON.parse(JSON.stringify(apksHistory[currentHistoryIndex])); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); renderGridCards(); } }
-
-function mergeTheme(custom) { const merged = JSON.parse(JSON.stringify(DEFAULT_THEME)); Object.keys(custom).forEach(k => { if (k === 'text' && typeof custom.text === 'object') { Object.keys(custom.text).forEach(tk => { merged.text[tk] = custom.text[tk]; }); } else if (custom[k] !== undefined) merged[k] = custom[k]; }); return merged; }
-
-function initializeCatalogueEngine() {
-    const grid = document.getElementById('apkDisplayGrid'); if (!grid) return;
-    const saved = localStorage.getItem('mmk_local_apks');
-    if (saved) internalApksData = JSON.parse(saved); else if (typeof apks !== 'undefined') internalApksData = apks; else internalApksData = [];
-    if (typeof premiumUsers !== 'undefined' && Array.isArray(premiumUsers)) localStorage.setItem('mmk_users', JSON.stringify(premiumUsers));
-    if (typeof dialogTheme !== 'undefined' && dialogTheme && typeof dialogTheme === 'object') { currentTheme = mergeTheme(dialogTheme); localStorage.setItem(THEME_KEY, JSON.stringify(currentTheme)); }
-    else { const savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme) try { currentTheme = mergeTheme(JSON.parse(savedTheme)); } catch(e) {} }
-    currentPage = 1; displayDeviceId(); renderGridCards(); apksHistory = []; currentHistoryIndex = -1; pushHistoryState();
-    
-    // Panggil fungsi fetch data kunjungan dari Firebase
-    fetchVisits();
-}
-
-/* ============ THEME PREVIEW ============ */
-function getThemeFromFormNow() {
-    const newTheme = JSON.parse(JSON.stringify(currentTheme));
-    const getVal = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-    newTheme.appTitle = getVal('thAppTitle') || 'Update Center'; newTheme.logoUrl = getVal('thLogoUrl'); newTheme.joinUrl = getVal('thJoinUrl'); newTheme.downloadUrl = getVal('thDownloadUrl'); newTheme.fontMain = getVal('thFontMain') || 'Inter'; newTheme.googleFontsUrl = getVal('thGoogleFontsUrl');
-    newTheme.colorBg = getVal('thColorBgText') || '#000000'; newTheme.colorCard = getVal('thColorCardText') || '#000000'; newTheme.colorCard2 = getVal('thColorCard2Text') || '#0d1520'; newTheme.colorSurface = getVal('thColorSurfaceText') || '#111827'; newTheme.colorBorder = getVal('thColorBorderText') || 'rgba(255,255,255,0.08)'; newTheme.colorBorderStrong = getVal('thColorBorderStrongText') || 'rgba(255,255,255,0.15)'; newTheme.colorText = getVal('thColorTextText') || '#f1f5f9'; newTheme.colorTextDim = getVal('thColorTextDimText') || '#94a3b8'; newTheme.colorTextMuted = getVal('thColorTextMutedText') || '#64748b';
-    newTheme.colorAccent = getVal('thColorAccentText') || '#3b82f6'; newTheme.colorAccent2 = getVal('thColorAccent2Text') || '#2563eb'; newTheme.colorDanger = getVal('thColorDangerText') || '#f43f5e'; newTheme.colorSuccess = getVal('thColorSuccessText') || '#10b981'; newTheme.colorWarning = getVal('thColorWarningText') || '#f59e0b'; newTheme.colorHook = getVal('thColorHookText') || '#a855f7'; newTheme.colorGold = getVal('thColorGoldText') || '#eab308';
-    newTheme.fontDisplay = getVal('thFontDisplay'); newTheme.fontMono = getVal('thFontMono');
-    if (!newTheme.text) newTheme.text = {}; TEXT_KEYS.forEach(k => { const el = document.getElementById('thTxt_' + k); if (el) newTheme.text[k] = el.value; });
-    return newTheme;
-}
-
-function changePreviewState(state) { currentPreviewState = state; document.querySelectorAll('.preview-state-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-pstate') === state)); renderThemePreview(state); }
-function renderThemePreview(state) {
-    const frame = document.getElementById('themePreviewFrame'); if (!frame) return; const theme = getThemeFromFormNow();
-    frame.style.setProperty('--bg', theme.colorBg); frame.style.setProperty('--card', theme.colorCard); frame.style.setProperty('--accent', theme.colorAccent); frame.style.setProperty('--danger', theme.colorDanger); frame.style.setProperty('--success', theme.colorSuccess); frame.style.setProperty('--warning', theme.colorWarning); frame.style.setProperty('--hook', theme.colorHook); frame.style.setProperty('--gold', theme.colorGold); frame.style.setProperty('--border', theme.colorBorder); frame.style.setProperty('--border-strong', theme.colorBorderStrong); frame.style.setProperty('--text', theme.colorText); frame.style.setProperty('--text-dim', theme.colorTextDim); frame.style.setProperty('--text-muted', theme.colorTextMuted);
-    frame.style.fontFamily = "'" + theme.fontMain + "', system-ui, sans-serif"; frame.innerHTML = buildPreviewCard(state, theme);
-}
-function buildPreviewCard(state, theme) {
-    const txt = theme.text || {}; const T = (k, fb) => (txt[k] || fb); const logoUrl = theme.logoUrl || 'https://i.ibb.co.com/fdKWDJJT/image.webp'; const appName = 'My App Premium', version = 'v2.5.4', oldVersion = 'v2.0.0', pkg = 'com.myapp.premium';
-    if (state === 'mode1') return `<div class="theme-prev-card yellow-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge warn">?</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta">${version} • ${pkg}</div></div><div class="theme-prev-pill warn">Unknown</div></div><div class="theme-prev-info-box"><div class="theme-prev-info-icon">⚠</div><div class="theme-prev-info-title">${T('mode1Title','Tidak Terdaftar')}</div><div class="theme-prev-info-desc">${T('mode1Message','Aplikasi tidak ditemukan dalam database pembaruan.')}</div></div><button class="theme-prev-btn danger" style="width:100%;">${T('mode1CloseBtn','Tutup (FC)')}</button></div>`;
-    if (state === 'mode2') return `<div class="theme-prev-card green-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge success">✓</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta">${version} • ${pkg}</div></div><div class="theme-prev-pill success">${T('mode2Status','Latest')}</div></div><div class="theme-prev-section-title">${T('mode2ChangelogTitle','Changelog')}</div><div class="theme-prev-changelog"><div>Fix bug</div><div>New UI</div><div>Android 14 support</div></div><button class="theme-prev-more">${T('mode2MoreBtn','More')}</button><button class="theme-prev-moreapp">${T('mode2MoreApps','More Apps')}</button><div class="theme-prev-btnrow"><button class="theme-prev-btn hook">${T('mode2HookBtn','Hook')}</button><button class="theme-prev-btn ghost">${T('mode2JoinBtn','Join')}</button><button class="theme-prev-btn primary">${T('mode2CloseBtn','Tutup')}</button></div></div>`;
-    if (state === 'mode3') return `<div class="theme-prev-card red-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge danger">!</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta"><span class="dim">${oldVersion}</span> → <span class="success">${version}</span></div></div><div class="theme-prev-pill danger">${T('mode3Status','Update')}</div></div><div class="theme-prev-banner"><div class="theme-prev-banner-icon">⬇</div><div><div class="theme-prev-banner-title">${T('mode3BannerTitle','Update Tersedia')}</div><div class="theme-prev-banner-msg">${T('mode3BannerMsg','Versi {version} siap diunduh').replace(/\{version\}/g, version)}</div></div></div><button class="theme-prev-btn primary" style="width:100%;">${T('mode3UpdateBtn','Update ke {version}').replace(/\{version\}/g, version)}</button><button class="theme-prev-btn gold" style="width:100%;margin-top:8px;">${T('mode3UpdateV2Btn','Update V2 (Direct)')}</button><div class="theme-prev-btnrow" style="margin-top:8px;"><button class="theme-prev-btn hook">${T('mode3HookBtn','Hook')}</button><button class="theme-prev-btn ghost">${T('mode3JoinBtn','Join')}</button><button class="theme-prev-btn danger">${T('mode3CloseFCBtn','Tutup (FC)')}</button></div></div>`;
-    if (state === 'sigWarn') return `<div class="theme-prev-card red-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><div class="theme-prev-icon-big">⚠</div><div class="theme-prev-badge danger">!</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${T('sigWarnTitle','Security Warning')}</div><div class="theme-prev-meta danger">${T('sigWarnSubtitle','Invalid App Signature')}</div></div><div class="theme-prev-pill danger">${T('sigWarnStatus','Locked')}</div></div><div class="theme-prev-info-box danger-border"><div class="theme-prev-info-icon danger">⚠</div><div class="theme-prev-info-title danger">${T('sigWarnInfoTitle','Signature Mismatch')}</div><div class="theme-prev-info-desc">${T('sigWarnInfoText','Aplikasi ini tidak cocok dengan rilis resmi.')}</div></div><div class="theme-prev-btnrow"><button class="theme-prev-btn ghost">${T('sigWarnJoinBtn','Join')}</button><button class="theme-prev-btn primary">${T('sigWarnDownloadBtn','Download Official')}</button></div></div>`;
-    return '';
-}
-
-let currentThemeTab = 'simple';
-function switchThemeTab(tab) { currentThemeTab = tab; document.getElementById('themeSimpleTab').style.display = tab === 'simple' ? 'block' : 'none'; document.getElementById('themeStringsTab').style.display = tab === 'strings' ? 'block' : 'none'; document.getElementById('themeJsonTab').style.display = tab === 'json' ? 'block' : 'none'; document.getElementById('tabSimple').classList.toggle('active', tab === 'simple'); document.getElementById('tabStrings').classList.toggle('active', tab === 'strings'); document.getElementById('tabJson').classList.toggle('active', tab === 'json'); if (tab === 'json') document.getElementById('themeJsonTextarea').value = JSON.stringify(currentTheme, null, 4); }
-function openThemeEditor() {
-    closeActiveOverlays(); const t = currentTheme;
-    document.getElementById('thAppTitle').value = t.appTitle || ''; document.getElementById('thLogoUrl').value = t.logoUrl || ''; document.getElementById('thJoinUrl').value = t.joinUrl || ''; document.getElementById('thDownloadUrl').value = t.downloadUrl || ''; document.getElementById('thFontMain').value = t.fontMain || ''; document.getElementById('thGoogleFontsUrl').value = t.googleFontsUrl || '';
-    setColorPair('thColorBg', t.colorBg); setColorPair('thColorCard', t.colorCard); setColorPair('thColorCard2', t.colorCard2); setColorPair('thColorSurface', t.colorSurface); setColorPair('thColorBorder', t.colorBorder); setColorPair('thColorBorderStrong', t.colorBorderStrong); setColorPair('thColorText', t.colorText); setColorPair('thColorTextDim', t.colorTextDim); setColorPair('thColorTextMuted', t.colorTextMuted); setColorPair('thColorAccent', t.colorAccent); setColorPair('thColorAccent2', t.colorAccent2); setColorPair('thColorDanger', t.colorDanger); setColorPair('thColorSuccess', t.colorSuccess); setColorPair('thColorWarning', t.colorWarning); setColorPair('thColorHook', t.colorHook); setColorPair('thColorGold', t.colorGold);
-    document.getElementById('thFontDisplay').value = t.fontDisplay || ''; document.getElementById('thFontMono').value = t.fontMono || '';
-    TEXT_KEYS.forEach(k => { const el = document.getElementById('thTxt_' + k); if (el) el.value = (t.text && t.text[k] !== undefined) ? t.text[k] : ''; });
-    document.getElementById('themeJsonTextarea').value = JSON.stringify(t, null, 4); switchThemeTab('simple'); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('themeEditorModal').classList.add('active'); setTimeout(() => { renderThemePreview(currentPreviewState); }, 80);
-}
-function setColorPair(idPrefix, value) { const hex = normalizeHex(value || '#000000'); const colorEl = document.getElementById(idPrefix); const textEl = document.getElementById(idPrefix + 'Text'); if (colorEl) colorEl.value = hex; if (textEl) textEl.value = value || hex; if (colorEl) colorEl.oninput = () => { if (textEl) textEl.value = colorEl.value; renderThemePreview(currentPreviewState); }; if (textEl) textEl.oninput = () => { const v = normalizeHex(textEl.value); if (v && colorEl) colorEl.value = v; renderThemePreview(currentPreviewState); }; }
-function normalizeHex(v) { if (!v) return '#000000'; v = String(v).trim(); if (v.match(/^#[0-9a-fA-F]{6}$/)) return v; if (v.match(/^[0-9a-fA-F]{6}$/)) return '#' + v; return '#000000'; }
-function saveThemeSettings() { let newTheme; if (currentThemeTab === 'json') { try { newTheme = JSON.parse(document.getElementById('themeJsonTextarea').value); } catch(err) { alert('❌ JSON tidak valid: ' + err.message); return; } } else { newTheme = getThemeFromFormNow(); } currentTheme = mergeTheme(newTheme); localStorage.setItem(THEME_KEY, JSON.stringify(currentTheme)); alert('✅ Theme tersimpan.'); closeActiveOverlays(); }
-function resetThemeDefaults() { if (!confirm('Reset semua ke default?')) return; currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME)); document.getElementById('themeJsonTextarea').value = JSON.stringify(currentTheme, null, 4); alert('✅ Di-reset. Tap SIMPAN untuk apply.'); }
-
-/* ============ GRID & BADGES ============ */
-function countHooks(item) { return (Array.isArray(item.hooks) ? item.hooks.length : 0) + (Array.isArray(item.hookGroups) ? item.hookGroups.reduce((a, g) => a + ((g && Array.isArray(g.targets)) ? g.targets.length : 0), 0) : 0); }
-function buildBadgeRow(item) { 
-    const hb = (countHooks(item) > 0 && item.hookEnabled !== false) ? `<span class="apk-badge" style="background:rgba(168,85,247,0.15);border-color:#a855f7;color:#a855f7;">⚡ ${countHooks(item)}</span>` : ''; 
-    const cb = (item.dialogConfig) ? `<span class="apk-badge" style="background:rgba(59,130,246,0.15);border-color:#3b82f6;color:#3b82f6;">⚙️ Cfg</span>` : ''; 
-    const key = (item.packageName || item.name).replace(/\./g, '_');
-    const visits = apkVisits[key] || 0;
-    const vb = `<span class="apk-badge" style="background:rgba(245,158,11,0.15);border-color:#f59e0b;color:#f59e0b;">⎙ ${visits}</span>`;
-    return `<span class="apk-badge">💾 ${item.size||'0 MB'}</span><span class="apk-badge">🤖 ${item.android||'5.0+'}</span><span class="apk-badge">📁 ${item.category||'General'}</span>${vb}${hb}${cb}`; 
-}
-function getCardDefaultIcon(item) { if (item.category === 'Streaming') return '🎬'; if (item.category === 'Games Mod') return '🎮'; if (item.category === 'Music') return '🎵'; if (item.category === 'Tools') return '🛠️'; return '📱'; }
-function renderGridCards() {
-    const grid = document.getElementById('apkDisplayGrid'), pag = document.getElementById('loadMoreContainer'), al = document.getElementById('searchEmptyAlert'); if (!grid) return; grid.innerHTML = ''; if (currentPage === 1) buildPinnedRequestCards(grid);
-    if (internalApksData.length === 0) { if(al) al.style.display = 'block'; if(pag) pag.style.display = 'none'; return; } else if(al) al.style.display = 'none';
-    const totalPages = Math.ceil(internalApksData.length / itemsPerPage); if (currentPage > totalPages) currentPage = totalPages || 1;
-    const start = (currentPage - 1) * itemsPerPage; const slice = internalApksData.slice(start, start + itemsPerPage);
-    slice.forEach((item, rel) => {
-        const idx = start + rel; 
-        const pkgKey = (item.packageName || item.name || '').replace(/\./g, '_');
-        const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', item.category); card.setAttribute('data-target-droid', item.android);
-        card.innerHTML = `<div class="apk-top-flex"><div class="apk-icon-frame"><img src="${item.imageUrl||''}" onerror="this.style.display='none';this.parentElement.innerHTML='${getCardDefaultIcon(item)}';"></div><div class="apk-main-info"><span class="apk-title">${item.name||'No Name'}</span><span class="apk-version">${item.version||''}</span><div class="apk-badge-row">${buildBadgeRow(item)}</div></div></div><div class="apk-desc-area">${item.description||'Tidak ada deskripsi.'}</div><div class="card-action-row"><a href="${item.downloadUrl||'#'}" target="_blank" onclick="incrementVisit('${pkgKey}')" class="download-action-btn"> UNDUH </a><button class="share-action-btn" onclick="shareApkCard(${idx})">🔗</button></div>`;
-        if ((localStorage.getItem('mmk_sys_role') || 'GUEST') !== 'GUEST') {
-            card.style.position = 'relative';
-            const tf = card.querySelector('.apk-top-flex'); if (tf) tf.style.paddingRight = '38px';
-            const gb = document.createElement('button'); gb.type = 'button'; gb.className = 'card-gear-btn'; gb.title = 'Configuration'; gb.textContent = '\u2699\uFE0F';
-            gb.style.cssText = 'position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(59,130,246,0.5);background:rgba(59,130,246,0.15);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;';
-            gb.onclick = function (e) { e.stopPropagation(); openCardConfig(idx); };
-            card.appendChild(gb);
+const apks = [
+    {
+        "name": "Dongha",
+        "version": "1.6.2",
+        "versionName": "1.6.2",
+        "versionCode": 6627,
+        "packageName": "com.epemini.dongha",
+        "category": "Streaming",
+        "size": "61,33M",
+        "android": "Android 8+",
+        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
+        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
+        "downloadUrl": "https://adlinksumo.com/5ck9oER",
+        "changelog": [
+            "[ + ] Premium lifetime unlocked",
+            "[ + ] No ads",
+            "[ + ] Unlock all fitur Premium"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
         }
-        grid.appendChild(card);
-    });
-    if (pag) { if (totalPages > 1) { pag.style.display = 'block'; let html = '<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">'; for (let i=1;i<=totalPages;i++) { const a = i===currentPage; html += `<button style="${a?'background:#0ea5e9;color:#fff;border-color:#0ea5e9;':'background:rgba(14,165,233,0.15);color:#0ea5e9;border-color:rgba(14,165,233,0.4);'}font-weight:bold;padding:6px 12px;border-radius:6px;border-width:1px;border-style:solid;cursor:pointer;" onclick="changePage(${i})">${i}</button>`; } pag.innerHTML = html + '</div>'; } else pag.style.display = 'none'; }
-}
-
-/* ============ ADMIN LOGIN (FIREBASE AUTHENTICATION) ============ */
-// Isi dengan "Web API Key" dari Firebase Console > Project settings > General
-const FIREBASE_API_KEY = "ISI_WEB_API_KEY_FIREBASE";
-const FB_AUTH_KEY = 'mmk_fb_admin_auth';
-function fbReadAuth() { try { return JSON.parse(localStorage.getItem(FB_AUTH_KEY) || 'null'); } catch (e) { return null; } }
-function fbIsSignedIn() { const a = fbReadAuth(); return !!(a && a.refreshToken); }
-function fbSaveAuth(d) {
-    const old = fbReadAuth() || {};
-    localStorage.setItem(FB_AUTH_KEY, JSON.stringify({
-        idToken: d.idToken || d.id_token, refreshToken: d.refreshToken || d.refresh_token,
-        email: d.email || old.email || '', expiresAt: Date.now() + ((parseInt(d.expiresIn || d.expires_in, 10) || 3600) * 1000)
-    }));
-}
-function fbSignOut() { localStorage.removeItem(FB_AUTH_KEY); }
-function fbSignOutAndRefresh() { fbSignOut(); fetchAndRenderRequests(); }
-function fbAuthErrorText(d) {
-    const m = (d && d.error && d.error.message) || '';
-    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) return 'Email atau password salah.';
-    if (/TOO_MANY_ATTEMPTS/.test(m)) return 'Terlalu banyak percobaan. Coba lagi beberapa menit.';
-    if (/USER_DISABLED/.test(m)) return 'Akun dinonaktifkan.';
-    if (/API_KEY/.test(m)) return 'FIREBASE_API_KEY salah.';
-    return 'Login gagal' + (m ? ' (' + m + ')' : '.');
-}
-async function fbSignIn(email, password) {
-    if (FIREBASE_API_KEY.indexOf('ISI_') === 0) throw new Error('FIREBASE_API_KEY belum diisi di script.js');
-    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FIREBASE_API_KEY, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(fbAuthErrorText(d));
-    fbSaveAuth(d);
-}
-async function fbGetToken() {
-    const a = fbReadAuth(); if (!a) return null;
-    if (a.idToken && Date.now() < a.expiresAt - 60000) return a.idToken;
-    const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY, {
-        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
-    });
-    const d = await r.json();
-    if (!r.ok) { fbSignOut(); return null; }
-    fbSaveAuth(d);
-    return (fbReadAuth() || {}).idToken || null;
-}
-// Fetch ke Realtime Database sebagai admin (membawa token login)
-async function adminDb(path, opts) {
-    const t = await fbGetToken();
-    if (!t) throw new Error('Belum login admin');
-    return fetch(FIREBASE_URL + path + (path.indexOf('?') > -1 ? '&' : '?') + 'auth=' + encodeURIComponent(t), opts);
-}
-function renderAdminLogin(container, msg) {
-    container.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;">' +
-        '<p style="color:#cbd5e1;font-size:0.85rem;text-align:center;">🔐 Login admin untuk melihat request &amp; mengubah status</p>' +
-        '<div class="form-group"><label>Email Admin</label><input type="email" id="fbAdminEmail" autocomplete="username"></div>' +
-        '<div class="form-group"><label>Password</label><input type="password" id="fbAdminPass" autocomplete="current-password"></div>' +
-        '<div id="fbAdminErr" style="color:#f87171;font-size:0.78rem;min-height:1em;text-align:center;">' + escHtmlReq(msg || '') + '</div>' +
-        '<button class="download-action-btn" id="fbAdminBtn" style="background:#0ea5e9;border:0;cursor:pointer;">MASUK</button></div>';
-    const btn = document.getElementById('fbAdminBtn');
-    btn.onclick = async function () {
-        const em = document.getElementById('fbAdminEmail').value.trim(), pw = document.getElementById('fbAdminPass').value;
-        const err = document.getElementById('fbAdminErr');
-        if (!em || !pw) { err.textContent = 'Isi email dan password.'; return; }
-        btn.disabled = true; btn.textContent = 'Masuk...';
-        try { await fbSignIn(em, pw); fetchAndRenderRequests(); }
-        catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'MASUK'; }
-    };
-}
-
-/* ============ DEV REQUEST LIST (FIREBASE) ============ */
-function openDevRequestListModal() {
-    closeActiveOverlays();
-    document.getElementById('globalOverlay').classList.add('active');
-    document.getElementById('devRequestListModal').classList.add('active');
-    fetchAndRenderRequests();
-}
-
-function fetchAndRenderRequests() {
-    const container = document.getElementById('devRequestListContainer');
-    if (!fbIsSignedIn()) { renderAdminLogin(container); return; }
-    container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Memuat data dari server...</p>';
-    
-    adminDb("/app_requests.json")
-    .then(res => {
-        if (res.status === 401 || res.status === 403) { fbSignOut(); renderAdminLogin(container, 'Akun ini tidak punya akses admin.'); throw new Error('__auth'); }
-        return res.json();
-    })
-    .then(data => {
-        container.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:#94a3b8;margin-bottom:4px;"><span>🔐 ' + escHtmlReq((fbReadAuth() || {}).email || 'Admin') + '</span><button onclick="fbSignOutAndRefresh()" style="background:none;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:3px 10px;font-size:0.7rem;cursor:pointer;">Keluar</button></div>';
-        if(!data) { container.insertAdjacentHTML('beforeend', '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada request dari user.</p>'); return; }
-        
-        const sortedKeys = Object.keys(data).sort((a,b) => (data[b].timestamp||0) - (data[a].timestamp||0));
-        
-        sortedKeys.forEach(key => {
-            const req = data[key];
-            window._reqCache = window._reqCache || {}; window._reqCache[key] = req;
-            const div = document.createElement('div');
-            div.style.cssText = 'background:rgba(14,165,233,0.05);padding:12px;border-radius:8px;border:1px solid rgba(14,165,233,0.2);';
-            div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                <div>
-                    <strong style="color:#fff;font-size:0.95rem;">${escHtmlReq(req.name)}</strong>${req.version ? ' <span style="font-size:0.75rem;color:#94a3b8;">v' + escHtmlReq(req.version) + '</span>' : ''}<br>
-                    <a href="${safeHttpUrl(req.playstoreUrl)}" target="_blank" rel="noopener" style="font-size:0.8rem;color:#0ea5e9;text-decoration:none;display:inline-block;margin-top:4px;">🔗 Buka Link Source</a><br>
-                    ${req.features ? '<span style="font-size:0.78rem;color:#cbd5e1;display:block;margin-top:4px;white-space:pre-wrap;">✨ ' + escHtmlReq(req.features) + '</span>' : ''}
-                    ${req.whatsapp ? '<a href="https://wa.me/' + escHtmlReq(String(req.whatsapp).replace(/\D/g,'')) + '" target="_blank" rel="noopener" style="font-size:0.8rem;color:#22c55e;text-decoration:none;display:inline-block;margin-top:4px;">💬 WA: ' + escHtmlReq(req.whatsapp) + '</a><br>' : ''}
-                    <span style="font-size:0.7rem;color:#64748b;display:inline-block;margin-top:4px;">🕒 ${req.date}</span>
-                </div>
-                <button onclick="deleteRequest('${key}')" class="action-trigger-btn" style="padding:4px 10px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;color:#ef4444;">🗑️</button>
-            </div>`;
-            const stRow = document.createElement('div');
-            stRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;';
-            const cur = req.status || '';
-            stRow.innerHTML = '<span style="font-size:0.72rem;color:#94a3b8;width:100%;">Status: <b style="color:' + (REQUEST_STATUS_META[cur] ? REQUEST_STATUS_META[cur].color : '#94a3b8') + '">' + (REQUEST_STATUS_META[cur] ? REQUEST_STATUS_META[cur].label : 'Menunggu') + '</b></span>' +
-                ['proses','disetujui','ditolak'].map(function (st) { const m = REQUEST_STATUS_META[st]; const on = cur === st; return '<button onclick="setRequestStatus(\'' + key + '\',\'' + st + '\')" style="flex:1;min-width:84px;padding:7px 8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;border:1px solid ' + m.color + ';background:' + (on ? m.color : 'transparent') + ';color:' + (on ? '#fff' : m.color) + ';">' + m.icon + ' ' + m.label + '</button>'; }).join('');
-            div.appendChild(stRow);
-            container.appendChild(div);
-        });
-    }).catch(e => {
-        if (e && e.message === '__auth') return;
-        container.innerHTML = '<p style="text-align:center;color:var(--danger);padding:20px;">' + escHtmlReq(e && e.message === 'Belum login admin' ? 'Sesi login habis. Silakan login lagi.' : 'Gagal memuat data. Cek koneksi internet.') + '</p>';
-        if (e && e.message === 'Belum login admin') setTimeout(function () { renderAdminLogin(container); }, 1200);
-    });
-}
-
-function deleteRequest(key) {
-    if(!confirm('Hapus request ini dari database?')) return;
-    Promise.all([adminDb(`/app_requests/${key}.json`, { method: 'DELETE' }), adminDb(`/request_status/${key}.json`, { method: 'DELETE' })])
-    .then(rs => { if (rs.some(r => !r.ok)) throw new Error('Firebase menolak (cek login/rules)'); fetchAndRenderRequests(); loadPublicRequestStatus(); })
-    .catch(e => alert('❌ Gagal menghapus: ' + e.message));
-}
-
-/* ============ REQUEST MOD SUBMIT ============ */
-function normalizeWaNumber(raw) { let d = String(raw || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('0') === 0) d = '62' + d.slice(1); else if (d.indexOf('8') === 0) d = '62' + d; return (d.length >= 10 && d.length <= 15) ? d : ''; }
-function escHtmlReq(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function safeHttpUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? escHtmlReq(u) : '#'; }
-const REQUEST_STATUS_META = {
-    proses:    { label: 'Proses',    icon: '⏳', color: '#f59e0b' },
-    disetujui: { label: 'Disetujui', icon: '✅', color: '#22c55e' },
-    ditolak:   { label: 'Ditolak',   icon: '❌', color: '#ef4444' }
-};
-let publicRequests = [];
-function loadPublicRequestStatus() {
-    return fetch(FIREBASE_URL + '/request_status.json').then(r => r.json()).then(data => {
-        publicRequests = Object.keys(data || {}).map(k => Object.assign({ key: k }, data[k]))
-            .filter(r => r && REQUEST_STATUS_META[r.status])
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        if (typeof renderGridCards === 'function' && document.getElementById('apkDisplayGrid')) renderGridCards();
-        const box = document.getElementById('requestStatusList'); if (box && box.offsetParent !== null) renderRequestStatusList();
-    }).catch(function () {});
-}
-function renderRequestStatusList() {
-    const box = document.getElementById('requestStatusList'); if (!box) return;
-    if (!publicRequests.length) { box.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada status request.</p>'; return; }
-    box.innerHTML = publicRequests.map(function (r) {
-        const m = REQUEST_STATUS_META[r.status];
-        return '<div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid ' + m.color + '55;">' +
-            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong style="color:#fff;font-size:0.95rem;">' + escHtmlReq(r.name) + (r.version ? ' <span style="font-size:0.75rem;color:#94a3b8;">v' + escHtmlReq(r.version) + '</span>' : '') + '</strong>' +
-            '<span style="font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:' + m.color + '26;color:' + m.color + ';border:1px solid ' + m.color + ';white-space:nowrap;">' + m.icon + ' ' + m.label + '</span></div>' +
-            (r.features ? '<div style="font-size:0.78rem;color:#a1a1aa;margin-top:6px;white-space:pre-wrap;">' + escHtmlReq(r.features) + '</div>' : '') +
-            '<div style="font-size:0.68rem;color:#64748b;margin-top:6px;">🕒 ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString('id-ID') : '') + '</div></div>';
-    }).join('');
-}
-function openRequestStatusModal() {
-    closeActiveOverlays();
-    document.getElementById('globalOverlay').classList.add('active');
-    document.getElementById('requestStatusModal').classList.add('active');
-    renderRequestStatusList();
-    loadPublicRequestStatus();
-}
-function setRequestStatus(key, status) {
-    const req = (window._reqCache || {})[key]; if (!req || !REQUEST_STATUS_META[status]) return;
-    const now = Date.now();
-    // Salinan publik TANPA nomor WhatsApp
-    const pub = { name: req.name || '', version: req.version || '', features: req.features || '', playstoreUrl: req.playstoreUrl || '', status: status, updatedAt: now };
-    Promise.all([
-        adminDb(`/app_requests/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: status, statusAt: now }) }),
-        adminDb(`/request_status/${key}.json`, { method: 'PUT', body: JSON.stringify(pub) })
-    ]).then(function (rs) {
-        if (rs.some(function (r) { return !r.ok; })) throw new Error('Firebase menolak (cek rules)');
-        fetchAndRenderRequests(); loadPublicRequestStatus();
-    }).catch(function (e) { alert('❌ Gagal mengubah status: ' + e.message); });
-}
-function buildPinnedRequestCards(grid) {
-    const have = new Set((internalApksData || []).map(a => String(a.name || '').toLowerCase().trim()));
-    publicRequests.filter(r => r.status === 'disetujui' && !have.has(String(r.name || '').toLowerCase().trim())).forEach(function (r) {
-        const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', 'Request'); card.style.borderColor = '#22c55e66';
-        card.innerHTML = '<div class="apk-top-flex"><div class="apk-icon-frame">✅</div><div class="apk-main-info"><span class="apk-title">' + escHtmlReq(r.name) + '</span><span class="apk-version">' + escHtmlReq(r.version || '') + '</span><div class="apk-badge-row"><span class="apk-badge" style="background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e;">✅ Disetujui</span><span class="apk-badge">📬 Request</span></div></div></div>' +
-            '<div class="apk-desc-area">' + escHtmlReq(r.features || 'Request disetujui, segera tersedia.') + '</div>' +
-            '<div class="card-action-row"><a href="' + safeHttpUrl(r.playstoreUrl) + '" target="_blank" rel="noopener" class="download-action-btn"> PLAY STORE </a></div>';
-        grid.appendChild(card);
-    });
-}
-function shareRequestLink() { const url = window.location.origin + window.location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/') + 'request.html'; if (navigator.share) { navigator.share({ title: 'Request Mod Aplikasi | MMK MODS', text: 'Mau request mod aplikasi? Isi formulirnya di sini:\n' + url }).catch(function(){}); return; } navigator.clipboard.writeText(url).then(function(){ alert('🔗 Link request disalin:\n' + url); }).catch(function(){ prompt('Salin link:', url); }); }
-function openRequestModModal() { closeActiveOverlays(); document.getElementById('reqAppName').value = ''; document.getElementById('reqAppPlaystore').value = ''; ['reqAppVersion','reqAppFeatures','reqAppWa'].forEach(function(id){ document.getElementById(id).value = ''; }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('requestModModal').classList.add('active'); }
-function submitUserModRequest() { 
-    const n = document.getElementById('reqAppName').value.trim(), p = document.getElementById('reqAppPlaystore').value.trim();
-    const ver = document.getElementById('reqAppVersion').value.trim(), feat = document.getElementById('reqAppFeatures').value.trim();
-    const wa = normalizeWaNumber(document.getElementById('reqAppWa').value);
-    if (!n || !p) { alert('Isi nama & link!'); return; }
-    if (!wa) { alert('No. WhatsApp wajib diisi dengan benar (contoh 08123456789).'); return; }
-    
-    const btn = document.querySelector('#requestModModal .download-action-btn[onclick="submitUserModRequest()"]');
-    const oldText = btn.innerHTML;
-    btn.innerHTML = 'Mengirim...';
-    btn.disabled = true;
-
-    const payload = {
-        name: n,
-        version: ver,
-        playstoreUrl: p,
-        features: feat,
-        whatsapp: wa,
-        date: new Date().toLocaleString('id-ID'),
-        timestamp: Date.now()
-    };
-
-    fetch(FIREBASE_URL + "/app_requests.json", {
-        method: 'POST',
-        body: JSON.stringify(payload)
-    }).then(res => {
-        if(res.ok) {
-            alert('✅ Request berhasil dikirim ke Developer!');
-            closeActiveOverlays();
-        } else {
-            alert('❌ Gagal mengirim request.');
+    },
+    {
+        "name": "Zayon",
+        "version": "1.0.7",
+        "versionName": "1.0.7",
+        "versionCode": 15,
+        "packageName": "com.zayon.optimize",
+        "category": "Tools",
+        "size": "25,13M",
+        "android": "Android 5+",
+        "description": "Game booster Android untuk memantau FPS dan suhu, mengatur refresh rate, batas FPS, resolusi, serta warna secara khusus untuk setiap game. Aplikasi ini juga menyediakan tombol floating untuk memblokir notifikasi, membersihkan RAM, mengecek ping, menampilkan crosshair, mengambil screenshot, dan menguji kualitas touchscreen.",
+        "imageUrl": "https://i.ibb.co.com/tPKknQx0/Screenshot-2026-1102-181024.webp",
+        "downloadUrl": "https://move2link.co/Z1a0y7on",
+        "changelog": [
+            "[ ✓ ] Premium Lifetime",
+            "[ ✓ ] Lvl Max",
+            "[ ✓ ] Fix isue Jaringan",
+            "[ ✓ ] Unlimited Token/Balance",
+            "[ ✓ ] Bypas Update"
+        ],
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
         }
-    }).catch(err => {
-        alert('❌ Error koneksi: ' + err);
-    }).finally(() => {
-        btn.innerHTML = oldText;
-        btn.disabled = false;
-    });
-}
-
-function openCardConfig(idx) { closeActiveOverlays(); document.getElementById('globalOverlay').classList.add('active'); openDialogConfigEdit(idx); }
-function changePage(p) { currentPage = p; renderGridCards(); document.getElementById('mainContainer').scrollIntoView({behavior:'smooth'}); }
-
-/* ============ DIALOG CONFIG & HOOK ============ */
-function getDialogConfig(item) { if (!item || !item.dialogConfig) return {...DEFAULT_DIALOG_CONFIG}; return { signCheck: item.dialogConfig.signCheck !== false, btnMode: item.dialogConfig.btnMode === true, crashLog: item.dialogConfig.crashLog === true, forceCloseOnUpdate: item.dialogConfig.forceCloseOnUpdate !== false }; }
-function openDialogConfigPanel() { closeActiveOverlays(); document.getElementById('dialogConfigSearch').value = ''; renderDialogConfigList(); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('dialogConfigPanelModal').classList.add('active'); }
-function renderDialogConfigList() {
-    const container = document.getElementById('dialogConfigList'); if (!container) return;
-    const q = (document.getElementById('dialogConfigSearch').value || '').toLowerCase();
-    container.innerHTML = '';
-    const list = internalApksData.map((item, index) => ({item, index})).filter(x => !q || (x.item.name||'').toLowerCase().includes(q) || (x.item.packageName||'').toLowerCase().includes(q));
-    if (list.length === 0) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Tidak ada APK ditemukan.</p>'; return; }
-    list.forEach(({item, index}) => {
-        const icon = item.imageUrl ? `<img src="${item.imageUrl}" onerror="this.style.display='none';this.parentElement.textContent='📱'">` : '📱';
-        const row = document.createElement('div'); row.className = 'config-app-row-h'; row.setAttribute('onclick', `openDialogConfigEdit(${index})`);
-        row.innerHTML = `<div class="config-app-icon">${icon}</div><div class="config-app-info"><div class="config-app-name">${item.name||'No Name'}</div><div class="config-app-meta">v${item.version||'?'} · Kode: ${item.versionCode||'?'} · ${item.packageName||'-'}</div></div><button class="config-app-settings-btn">⚙️</button>`;
-        container.appendChild(row);
-    });
-}
-function setToggle(key, value, btnEl) { const pair = btnEl.closest('.toggle-pair'); if (!pair) return; const btns = pair.querySelectorAll('.toggle-btn'); btns[0].classList.remove('active-off','active-on'); btns[1].classList.remove('active-off','active-on'); if (value) { btns[0].classList.add('active-off'); btns[1].classList.add('active-on'); } else btns[0].classList.add('active-off'); pair.setAttribute('data-value', value ? 'true' : 'false'); }
-
-function onDcHookToggleChange() {
-    const en = document.getElementById('dcHookEnabled').checked;
-    document.getElementById('dcHookBuilderSection').style.display = en ? 'block' : 'none';
-}
-function renderDcHookRows() {
-    const c = document.getElementById('dcHookRowsContainer'); if (!c) return; c.innerHTML = '';
-    if (dcHookRowsData.length === 0) { c.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:10px;border:1px dashed rgba(255,255,255,0.1);border-radius:8px;">Belum ada hook.</div>'; return; }
-    dcHookRowsData.forEach((h, i) => {
-        const r = document.createElement('div'); r.style.cssText = 'background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.25);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;';
-        const opts = HOOK_TYPES.map(t => `<option value="${t.v}" ${h.type===t.v?'selected':''}>${t.label}</option>`).join('');
-        r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#a855f7;font-size:0.78rem;">Hook #${i+1}</strong><button type="button" onclick="removeDcHookRow(${i})" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#ef4444;padding:2px 8px;border-radius:5px;font-size:0.72rem;cursor:pointer;">🗑️</button></div>
-        <input type="text" placeholder="Nama Fitur" value="${escapeHtml(h.fitur)}" oninput="updateDcHookField(${i},'fitur',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;">
-        <input type="text" placeholder="Class" value="${escapeHtml(h.className)}" oninput="updateDcHookField(${i},'className',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;font-family:monospace;">
-        <input type="text" placeholder="Method (isVip / isVip()Z) atau nama Field" value="${escapeHtml(h.methodName)}" oninput="updateDcHookField(${i},'methodName',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;font-family:monospace;"><select onchange="updateDcHookField(${i},'kind',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;"><option value="method" ${(h.kind||'method')==='method'?'selected':''}>Jenis: Method (override return)</option><option value="field" ${h.kind==='field'?'selected':''}>Jenis: Field (iget / sget)</option><option value="invoke" ${h.kind==='invoke'?'selected':''}>Jenis: Invoke (invoke-* + move-result)</option></select>
-        <select onchange="updateDcHookField(${i},'type',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;">${opts}</select>
-        <input type="text" placeholder="Default value" value="${escapeHtml(h.defaultValue)}" oninput="updateDcHookField(${i},'defaultValue',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;">`;
-        c.appendChild(r);
-    });
-}
-function addDcHookRow(d) { d = d || {}; dcHookRowsData.push({ fitur: d.fitur||'', className: d.className||'', methodName: d.methodName||'', type: d.type||'Z', kind: d.kind||'method', defaultValue: d.defaultValue!=null?String(d.defaultValue):'' }); renderDcHookRows(); }
-function removeDcHookRow(i) { dcHookRowsData.splice(i,1); renderDcHookRows(); }
-function updateDcHookField(i, f, v) { if (dcHookRowsData[i]) dcHookRowsData[i][f] = v; }
-
-function openDialogConfigEdit(index) {
-    const item = internalApksData[index]; if (!item) return;
-    const cfg = getDialogConfig(item);
-    document.getElementById('dialogConfigEditIndex').value = index;
-    document.getElementById('dialogConfigAppName').textContent = item.name || 'No Name';
-    document.getElementById('dialogConfigAppVersion').textContent = 'v' + (item.version || '?');
-    document.getElementById('dialogConfigAppPkg').textContent = item.packageName || '-';
-    const iconFrame = document.getElementById('dialogConfigAppIcon');
-    iconFrame.innerHTML = item.imageUrl ? `<img src="${item.imageUrl}" onerror="this.style.display='none';this.parentElement.textContent='📱'">` : '📱';
-    document.getElementById('dcName').value = item.name || ''; document.getElementById('dcPkg').value = item.packageName || ''; document.getElementById('dcVersion').value = item.version || ''; document.getElementById('dcVersionCode').value = item.versionCode != null ? item.versionCode : ''; document.getElementById('dcCategory').value = item.category || 'Aplikasi Mod'; document.getElementById('dcSize').value = item.size || ''; document.getElementById('dcAndroid').value = item.android || 'Android 5+'; document.getElementById('dcDesc').value = item.description || ''; document.getElementById('dcImage').value = item.imageUrl || ''; document.getElementById('dcShortUrl').value = item.downloadUrl || '';
-    const links = item.links || {}; document.getElementById('dcArm64').value = links.Arm64 || links.arm64 || ''; document.getElementById('dcArm32').value = links.Arm32 || links.arm32 || '';
-    const cl = item.changelog; document.getElementById('dcChangelog').value = Array.isArray(cl) ? cl.join('\n') : (cl || '');
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(key => { const pair = document.querySelector(`.toggle-pair[data-key="${key}"]`); if (!pair) return; const btns = pair.querySelectorAll('.toggle-btn'); const on = !!cfg[key]; btns[0].classList.remove('active-off','active-on'); btns[1].classList.remove('active-off','active-on'); if (on) { btns[0].classList.add('active-off'); btns[1].classList.add('active-on'); } else btns[0].classList.add('active-off'); pair.setAttribute('data-value', on ? 'true' : 'false'); });
-    
-    // Setup Hook in Config
-    document.getElementById('dcHookEnabled').checked = !!item.hookEnabled;
-    dcHookRowsData = item.hooks ? JSON.parse(JSON.stringify(item.hooks)) : [];
-    dcHookGroupRowsData = Array.isArray(item.hookGroups) ? item.hookGroups.map(x => newHookGroup(x)) : [];
-    renderDcHookGroupRows();
-    onDcHookToggleChange();
-    renderDcHookRows();
-
-    // --- LOAD API KE INPUT INLINE ---
-    const pkgKeyForVisit = (item.packageName || item.name).replace(/\./g, '_');
-    const visitsEl = document.getElementById('dcVisitsInline');
-    if (visitsEl) {
-        visitsEl.value = apkVisits[pkgKeyForVisit] || 0;
+    },
+    {
+        "name": "TrueCaller",
+        "version": "26.43.5",
+        "versionName": "26.43.5",
+        "versionCode": 2643005,
+        "packageName": "com.truecaller",
+        "category": "Aplikasi Mod",
+        "size": "96,48M",
+        "android": "Android 5+",
+        "description": "Aplikasi identifikasi penelepon dan pemblokir panggilan spam. Truecaller membantu mengenali nomor tidak dikenal, memblokir telemarketer, robocall, penipuan, dan nomor yang tidak diinginkan. Aplikasi ini juga menyediakan pencarian nomor terbalik, perlindungan SMS penipuan, riwayat panggilan dengan identitas penelepon, serta fitur perekaman panggilan.",
+        "imageUrl": "https://i.ibb.co.com/v8Sr072/Screenshot-2026-1111-200210.webp",
+        "downloadUrl": "https://adlinksumo.com/wne6W",
+        "changelog": [
+            "[ ✓ ] Premium GOLD Unlocked"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "ShinigamI",
+        "version": "1.0.5",
+        "versionName": "1.0.5",
+        "versionCode": 105,
+        "packageName": "com.azbaktech.maxcall",
+        "category": "Aplikasi Mod",
+        "size": "10,48M",
+        "android": "Android 5+",
+        "description": "Aplikasi baca komik Bahasa Indonesia untuk manga, manhwa, manhua, dan komik lokal. Katalog komik update harian, bookmark, baca online gratis, dan tersedia juga versi web/PWA untuk dibuka lewat browser.",
+        "imageUrl": "https://i.ibb.co.com/qMSpp0bQ/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/KexqQa",
+        "changelog": [
+            "[ + ] Xp Point 9999+",
+            "[ + ] Lvl 9999+",
+            "[ + ] Read Chap 9999+",
+            "[ + ] VIP unlocked"
+        ],
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": false
+        }
+    },
+    {
+        "name": "Anibiplay",
+        "version": "1.5.2",
+        "versionName": "1.5.2",
+        "versionCode": 52,
+        "packageName": "com.hxcorp.anibiplay",
+        "category": "Streaming",
+        "size": "31,10M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming anime dan donghua dengan subtitle Indonesia. Menyediakan koleksi yang terus diperbarui, server cepat dan stabil, fitur download untuk ditonton offline, riwayat tontonan, daftar favorit, notifikasi episode baru, pencarian anime, serta antarmuka sederhana.",
+        "imageUrl": "https://i.ibb.co.com/1t01FnJM/Screenshot-2026-1101-194648.webp",
+        "downloadUrl": "https://adlinksumo.com/spnBkwC",
+        "changelog": [
+            "[ ✓ ] Unlocked Feature Premium",
+            "[ ✓ ] No ads",
+            "[ ✓ ] set Lvl"
+        ],
+        "hooks": [
+            {
+                "fitur": "UserDto.d",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "d",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.N",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "N",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.e",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "e",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.O",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "O",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.h",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "h",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.i",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "i",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserDto.A",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "A",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserDto.B",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "B",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserDto.f",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "f",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserDto.g",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "g",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserDto.E",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "E",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserDto.t",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "t",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserDto.K",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "K",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserDto.b",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
+                "methodName": "b",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProfileDto.b",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "b",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserProfileDto.c",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "c",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserProfileDto.i0",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "i0",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserProfileDto.h0",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "h0",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "UserProfileDto.d",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "d",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserProfileDto.e",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "e",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserProfileDto.V",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "V",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserProfileDto.W",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "W",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "2099-12-31T23:59:59.000Z"
+            },
+            {
+                "fitur": "UserProfileDto.h",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "h",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProfileDto.S",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
+                "methodName": "S",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProfileXpDto.a",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "a",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProfileXpDto.w",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "w",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProfileXpDto.d",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "d",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProfileXpDto.m",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "m",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProfileXpDto.e",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "e",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProfileXpDto.n",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
+                "methodName": "n",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.b",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "b",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.j",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "j",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.c",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "c",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.h",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "h",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.d",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "d",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.k",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "k",
+                "type": "I",
+                "defaultValue": "999999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.e",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "e",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "UserProgressSyncXpDto.i",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
+                "methodName": "i",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "ClanMemberUserDto.f",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
+                "methodName": "f",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "ClanMemberUserDto.s",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
+                "methodName": "s",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "ClanMemberUserDto.d",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
+                "methodName": "d",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "ClanMemberUserDto.p",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
+                "methodName": "p",
+                "type": "I",
+                "defaultValue": "999"
+            },
+            {
+                "fitur": "AffinityLeaderboardUserDto.f",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityLeaderboardUserDto",
+                "methodName": "f",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "AffinityLeaderboardUserDto.o",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityLeaderboardUserDto",
+                "methodName": "o",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "AffinityPartnerDto.f",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityPartnerDto",
+                "methodName": "f",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "AffinityPartnerDto.s",
+                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityPartnerDto",
+                "methodName": "s",
+                "type": "Z",
+                "defaultValue": "true"
+            }
+        ],
+        "hookEnabled": false,
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Keyflow",
+        "version": "1.5.8",
+        "versionName": "1.5.8",
+        "versionCode": 38,
+        "packageName": "com.angkin.keyflow",
+        "category": "Tools",
+        "size": "30,51M",
+        "android": "Android 5+",
+        "description": "Editor video dan foto mobile berbasis layer dengan keyframe animation, kontrol easing curve, 3D camera, time remapping, speed ramping, motion blur, custom expressions, efek slow motion bergaya Twixtor, template aspect ratio kustom, serta fitur pengelolaan media dan proyek.",
+        "imageUrl": "https://i.ibb.co.com/mCsnbZVM/Screenshot-2026-1030-171756.webp",
+        "downloadUrl": "https://adlinksumo.com/mxpLI0",
+        "changelog": [
+            "[ ✓ ] Unlocked PRO"
+        ],
+        "hooks": [
+            {
+                "fitur": "PRO",
+                "className": "TG6Ll",
+                "methodName": "jqhLupq",
+                "type": "Z",
+                "defaultValue": "false"
+            }
+        ],
+        "hookEnabled": false,
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "NUX Launcher",
+        "version": "1.1.6",
+        "versionName": "1.1.6",
+        "versionCode": 17,
+        "packageName": "com.israadev.nuxlauncher",
+        "category": "Aplikasi Mod",
+        "size": "255,73M",
+        "android": "Android 5+",
+        "description": "aplikasi Minecraft Launcher modern yang dirancang untuk menjalankan game Minecraft di platform Windows PC dan smartphone Android. Launcher ini memungkinkan pemain untuk menikmati gameplay dengan sinkronisasi data yang mulus antar perangkat (cross-play) serta kontrol layar sentuh yang presisi untuk pengguna HP.",
+        "imageUrl": "https://i.ibb.co.com/DH6vwtJD/Screenshot-2026-0927-125311.webp",
+        "downloadUrl": "https://adlinksumo.com/hDQ6rQE",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Lane",
+        "version": "1.4.7",
+        "category": "Music",
+        "size": "75,23M",
+        "android": "Android 5+",
+        "description": "Aplikasi alternatif pemutar musik Spotify dengan fitur Premium terbuka.",
+        "imageUrl": "https://i.ibb.co.com/6R4bXjvW/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/WMgdOky",
+        "packageName": "com.skiy.lane",
+        "versionName": "1.4.7",
+        "versionCode": 207,
+        "changelog": [
+            "[ + ] Premium Lifetime",
+            "[ + ] Support reso audio High",
+            "[ + ] Support Lyric"
+        ],
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": false
+        },
+        "hookEnabled": false,
+        "hooks": [
+            {
+                "fitur": "Premium",
+                "className": "com.skiy.lane.domain.model.PremiumActivatedEvent",
+                "methodName": "isPremium",
+                "type": "Z",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "Expired Premium",
+                "className": "com.skiy.lane.domain.model.PremiumActivatedEvent",
+                "methodName": "getPremiumExpiresIn",
+                "type": "J",
+                "defaultValue": "4102444800000"
+            },
+            {
+                "fitur": "Expired Premium ",
+                "className": "com.skiy.lane.domain.model.User",
+                "methodName": "getPremiumExpiresIn",
+                "type": "J",
+                "defaultValue": "4102444800000"
+            },
+            {
+                "fitur": "Expired Premium ",
+                "className": "com.skiy.lane.domain.model.UserInfo",
+                "methodName": "getPremiumExpiresIn",
+                "type": "J",
+                "defaultValue": "4102444800000"
+            },
+            {
+                "fitur": "Pkg name",
+                "className": "com.Cd.a4$WebAppInterface",
+                "methodName": "getPackageName",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": "com.skiy.lane"
+            }
+        ]
+    },
+    {
+        "name": "Duolingo",
+        "version": "5.141.12",
+        "versionName": "5.141.12",
+        "versionCode": 2348,
+        "packageName": "com.duolingo",
+        "category": "Aplikasi Mod",
+        "size": "52,57M",
+        "android": "Android 5+",
+        "description": "Aplikasi pembelajaran bahasa dengan pelajaran singkat dan interaktif. Duolingo menawarkan latihan membaca, menulis, mendengarkan, dan berbicara untuk lebih dari 40 bahasa, serta materi matematika, musik, dan catur.",
+        "imageUrl": "https://i.ibb.co.com/dJHdFfDS/Screenshot-2026-1102-094001.webp",
+        "downloadUrl": "https://adlinksumo.com/OXlyJvN",
+        "changelog": [
+            "[ ✓ ] Plus",
+            "[ ✓ ] Infinite Heart"
+        ],
+        "hooks": [
+            {
+                "fitur": "Plus",
+                "className": "com.duolingo.shop.Inventory",
+                "methodName": "isPlusSubscription",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "Inf Health",
+                "className": "re.f",
+                "methodName": "b",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "5"
+            }
+        ],
+        "hookEnabled": true
+    },
+    {
+        "name": "iLovePDF",
+        "version": "4.1.0",
+        "versionName": "4.1.0",
+        "versionCode": 4001000,
+        "packageName": "com.ilovepdf.www",
+        "category": "Tools",
+        "size": "213,54M",
+        "android": "Android 5+",
+        "description": "Alat PDF online dan aplikasi untuk merge, split, compress, convert, edit, sign, OCR, dan mengelola PDF dengan cepat. Tersedia untuk web, Android, iPhone,dan desktop.",
+        "imageUrl": "https://i.ibb.co.com/6RJ7N1Ws/Screenshot-2026-0913-141801.webp",
+        "downloadUrl": "https://adlinksumo.com/IFyzA78",
+        "changelog": [
+            "[ ✓ ] Unlocked Premium"
+        ],
+        "hooks": [
+            {
+                "fitur": "Premium",
+                "className": "com.android.ilovepdf.database.models.UserDBModel",
+                "methodName": "getPremium",
+                "type": "Z",
+                "defaultValue": "false"
+            }
+        ],
+        "hookEnabled": true,
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Efiko",
+        "version": "1.6.2",
+        "versionName": "1.6.2",
+        "versionCode": 31,
+        "packageName": "com.changpeng.instafilter",
+        "category": "Editor",
+        "size": "23,00M",
+        "android": "Android 5+",
+        "description": "Editor video & foto gratis dengan 400+ efek & filter aesthetic populer. Akses filter tahun 90-an glows & glitters, sparkle star, efek Glitch, gaya IG, dan filter estetika keren untuk foto dan video. Gratis tanpa biaya tambahan, editor terbaik untuk kebutuhan editing semua",
+        "imageUrl": "https://i.ibb.co.com/2YpGb10z/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/MQHPFu7",
+        "changelog": [
+            "[ + ] Unlock all Feature"
+        ]
+    },
+    {
+        "name": "GB WhatsApp",
+        "version": "2.26.97.78",
+        "versionName": "2.26.28.78",
+        "versionCode": 2147483647,
+        "packageName": "com.gbwhatsapp",
+        "category": "Aplikasi Mod",
+        "size": "125,00M",
+        "android": "Android 5+",
+        "description": "Aplikasi WhatsApp mod dengan fitur privasi tambahan, anti-ban, tema kustom, dual account, dan opsi login yang diperbaiki. Versi terbaru 2026 mendukung Android 5.1+",
+        "imageUrl": "https://i.ibb.co.com/DXqL3XN/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/HIbuX6XP"
+    },
+    {
+        "name": "KucingPremium",
+        "version": "2.5.3-build01",
+        "versionName": "2.5.3-build01",
+        "versionCode": 25301,
+        "packageName": "com.kcstream.cing",
+        "category": "Streaming",
+        "size": "29,87M",
+        "android": "Android 5+",
+        "description": "Aplikasi hiburan dan streaming film/anime premium mod terlengkap.",
+        "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/images.png",
+        "downloadUrl": "https://adlinksumo.com/Bx5ewd",
+        "changelog": [
+            "Bypas temper",
+            "No ads",
+            "Stream lancar",
+            "Free all video"
+        ]
+    },
+    {
+        "name": "TeraBox",
+        "version": "4.26.5",
+        "category": "Tools",
+        "size": "191,26M",
+        "android": "Android 5+",
+        "description": "Penyimpanan cloud gratis hingga 1TB (1024GB) dengan fitur backup otomatis foto & video, upload file besar hingga 20GB, akses cross-device, keamanan dokumen dengan face recognition.",
+        "imageUrl": "https://i.ibb.co.com/6RqqxRLb/Tera.webp",
+        "downloadUrl": "https://adlinksumo.com/eX06P30"
+    },
+    {
+        "name": "Xeno",
+        "version": "1.1",
+        "category": "Tools",
+        "size": "13,55M",
+        "android": "Android 5+",
+        "description": "Skin injection tool for ML games\n• premium unlock\n• No ads\n• unlock all skin",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/Xeno.png",
+        "downloadUrl": "https://link.adsafelink.com/uTUTIjne"
+    },
+    {
+        "name": "Motion Ninja",
+        "version": "4.1.6",
+        "category": "Editor",
+        "size": "321,17M",
+        "android": "Android 5+",
+        "description": "Editor video dan motion design dengan multi-layer editing, keyframe custom, 3D camera, smooth slow motion, motion blur, glow, chroma key, AI background eraser, transisi kreatif, dan ekspor 1080p/4K",
+        "imageUrl": "https://i.ibb.co.com/zhK4PKnz/Screenshot-2026-0923-174715.webp",
+        "downloadUrl": "https://adlinksumo.com/kTyy4tSv"
+    },
+    {
+        "name": "ManhwaID",
+        "version": "1.8.1",
+        "category": "Aplikasi Mod",
+        "size": "14,97M",
+        "android": "Android 8+",
+        "description": "Aplikasi baca komik dan manga terlengkap dalam Bahasa Indonesia dengan ribuan judul manga, manhwa, dan manhua favorit. Update chapter terbaru setiap hari, offline mode, koleksi lengkap, brush reading experience terbaik untuk penggemar komik Indonesia",
+        "imageUrl": "https://i.ibb.co.com/dwwDqQJR/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/2PIB3b5Z"
+    },
+    {
+        "name": "NUX Launcher",
+        "version": "1.0.0",
+        "category": "Aplikasi Mod",
+        "size": "283,18M",
+        "android": "Android 5+",
+        "description": "aplikasi Minecraft Launcher modern yang dirancang untuk menjalankan game Minecraft di platform Windows PC dan smartphone Android. Launcher ini memungkinkan pemain untuk menikmati gameplay dengan sinkronisasi data yang mulus antar perangkat (cross-play) serta kontrol layar sentuh yang presisi untuk pengguna HP.",
+        "imageUrl": "https://i.ibb.co.com/DH6vwtJD/Screenshot-2026-0927-125311.webp",
+        "downloadUrl": "https://adlinksumo.com/y1Tbcpw"
+    },
+    {
+        "name": "AnimeNow",
+        "version": "1.0.7",
+        "category": "Streaming",
+        "size": "13,59M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming anime dengan subtitle ganda, nonton series, movie, dan episode TV anime. Menampilkan episode terbaru, pilihan subtitle terpisah, dan fokus ke anime Jepang.",
+        "imageUrl": "https://i.ibb.co.com/JwWm7fFW/Screenshot-2026-0925-125701.webp",
+        "downloadUrl": "https://adlinksumo.com/Ccc6aKYH"
+    },
+    {
+        "name": "DonghuaID",
+        "version": "1.0.8",
+        "category": "Streaming",
+        "size": "9,55M",
+        "android": "Android 5+",
+        "description": "Platform dan situs donghua sub Indo untuk streaming, download episode, serta update seri donghua populer. Tersedia juga komunitas Telegram, bot, dan halaman anime per judul",
+        "imageUrl": "https://i.ibb.co.com/n8DmdxpN/Screenshot-2026-0924-192635.webp",
+        "downloadUrl": "https://adlinksumo.com/AYb44m"
+    },
+    {
+        "name": "Joytify",
+        "version": "1.6.6",
+        "category": "Music",
+        "size": "19,53M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming musik modern tanpa batas dengan fitur premium unlocked. Strim lagu, explore playlist curated dari seluruh dunia, tanpa iklan, tanpa biaya tambahan, download musik offline, kualitas audio tinggi, dan pengalaman streaming musik optimal.",
+        "imageUrl": "https://i.ibb.co.com/fY4xyXPy/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/TwgcRU"
+    },
+    {
+        "name": "ibisPaint X",
+        "version": "14.1.1",
+        "category": "Tools",
+        "size": "149,57M",
+        "android": "Android 7+",
+        "description": "Aplikasi menggambar dan melukis digital lengkap untuk smartphone dan tablet. Mendukung lebih dari 105.000 brush, 29.000 material, 3.000 font, banyak filter, screentone, blending mode, stabilizer, fitur layer, vector tool, dan animasi.",
+        "imageUrl": "https://i.ibb.co.com/XdNg1C3/Screenshot-2026-0919-090542.webp",
+        "downloadUrl": "https://adlinksumo.com/SURKIm9"
+    },
+    {
+        "name": "KineMaster",
+        "version": "8.1.15.36566.GP",
+        "category": "Editor",
+        "size": "157,79M",
+        "android": "Android 5+",
+        "description": "Editor video mobile dengan alat AI dan fitur pro untuk membuat konten cepat. Edit film, vlog, Reels, Shorts dengan timeline tradisional, AI tools, template, chroma key profesional, audio controls, creative effects, ekspor HD tanpa watermark, 700 juta downloads, buat video kompleks cepat dengan fitur AI",
+        "imageUrl": "https://i.ibb.co.com/rR3ZnPGJ/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/wB4yM"
+    },
+    {
+        "name": "Meld",
+        "version": "0.8.9",
+        "category": "Music",
+        "size": "25,71M",
+        "android": "Android 5+",
+        "description": "Aplikasi musik open-source yang menggabungkan YouTube Music dan integrasi akun Spotify untuk rekomendasi yang dipersonalisasi, pencarian, homepage, lyrics, EQ, dan offline playback. tanpa iklan dan support unduhan.",
+        "imageUrl": "https://i.ibb.co.com/pBTs0Q6w/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/XAt4AMe"
+    },
+    {
+        "name": "Math AI",
+        "version": "1.0.b561",
+        "category": "Tools",
+        "size": "49,10M",
+        "android": "Android 5+",
+        "description": "Asisten akademik all-in-one untuk menyelesaikan soal matematika, menjawab pertanyaan umum, dan membantu penulisan. Bisa scan atau input soal, lalu menampilkan solusi langkah demi langkah; tersedia juga paket premium untuk contoh tanpa batas.",
+        "imageUrl": "https://i.ibb.co.com/m5My3yQt/Screenshot-2026-0907-121645.webp",
+        "downloadUrl": "https://adlinksumo.com/xAfQpL"
+    },
+    {
+        "name": "PicsKit",
+        "version": "2.7",
+        "category": "Editor",
+        "size": "87,98M",
+        "android": "Android 5+",
+        "description": "Editor foto berbasis layer dengan efek AI eraser, filter, glitch, neon, cutout, retouch, kolase, dan template desain kreatif untuk membuat editan bergaya profesional di Android.",
+        "imageUrl": "https://i.ibb.co.com/gFBj70pD/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/EPgJK"
+    },
+    {
+        "name": "BonusTv",
+        "version": "3.6.3",
+        "category": "Streaming",
+        "size": "178,37M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming drama pendek gratis dengan genre romance, suspense, fantasy, time-travel, dan mystery. Bisa nonton episode singkat",
+        "imageUrl": "https://i.ibb.co.com/zVFcSpHc/feather-rush-stripe.webp",
+        "downloadUrl": "https://adlinksumo.com/QLe6UP"
+    },
+    {
+        "name": "Passion Drama",
+        "version": "1.3.9",
+        "versionName": "1.3.9",
+        "versionCode": 1390,
+        "packageName": "com.passion.short.hotdrama",
+        "category": "Streaming",
+        "size": "150,90M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming drama dengan serial eksklusif setiap hari,涵盖 berbagai genre suspense, komedi, urban, dan sejarah. Tonton drama favorit kualitas 1080P HD dengan fitur download cepat.",
+        "imageUrl": "https://i.ibb.co.com/vvQptRxp/Passion-Drama.webp",
+        "downloadUrl": "https://adlinksumo.com/BiX2hOZ",
+        "hooks": [
+            {
+                "fitur": "Premium",
+                "className": "com.shortclip.drama.micro.databean.MemberDataBean",
+                "methodName": "isVip",
+                "type": "Z",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "IMG profil",
+                "className": "com.shortclip.drama.micro.databean.MemberDataBean",
+                "methodName": "getAvatarUrl",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "Gambar kamu"
+            },
+            {
+                "fitur": "Nickname",
+                "className": "com.shortclip.drama.micro.databean.MemberDataBean",
+                "methodName": "getName",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "Nama kamu"
+            },
+            {
+                "fitur": "Email",
+                "className": "com.shortclip.drama.micro.databean.MemberDataBean",
+                "methodName": "getEmail",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "Namakamu@gmail.com"
+            },
+            {
+                "fitur": "Id",
+                "className": "com.shortclip.drama.micro.databean.MemberDataBean",
+                "methodName": "getId",
+                "type": "Ljava/lang/String;",
+                "defaultValue": "123456789"
+            }
+        ],
+        "hookEnabled": true,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Donghua App",
+        "version": "2.4.3",
+        "category": "Streaming",
+        "size": "42,12M",
+        "android": "Android 5+",
+        "description": "Aplikasi mudah untuk menemukan semua Donghua favorit (anime Tiongkok) dengan 100% gratis. 3D Chinese anime, pencarian sekali klik dengan subtitle bahasa Inggris dan kualitas Full HD, interface mudah, update harian setiap hari, jadwal streaming Senin-Sabtu, streaming cepat, app ringan, tanpa biaya, exclusive app untuk anime 3D China",
+        "imageUrl": "https://i.ibb.co.com/Nd6ZtvQC/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/hiHzU"
+    },
+    {
+        "name": "FreeReals",
+        "version": "2.4.40",
+        "category": "Streaming",
+        "size": "94,01M",
+        "android": "",
+        "description": "Aplikasi streaming drama pendek dan mini-seri terlengkap sepenuhnya gratis. Nonton drama China, video pendek, klip drama mini dengan update harian, streaming HD tanpa iklan.",
+        "imageUrl": "https://i.ibb.co.com/Rp4hSXyg/Free-Reals.webp",
+        "downloadUrl": "https://adlinksumo.com/mmXl9H"
+    },
+    {
+        "name": "Music Downloader",
+        "version": "1.6",
+        "category": "Music",
+        "size": "20,62M",
+        "android": "Android 5+",
+        "description": "Download musik MP3 resolusi tinggi langsung dari berbagai platform musik.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/MusicDownloader.png",
+        "downloadUrl": "https://adlinksumo.com/ggeRN2"
+    },
+    {
+        "name": "CloneApp",
+        "version": "4.2.0",
+        "category": "Tools",
+        "size": "69,07M",
+        "android": "Android 7+",
+        "description": "Kloning aplikasi tanpa batas, support vip feature bypass device-id.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/CloneApp.png",
+        "downloadUrl": "https://adlinksumo.com/Q7Fs3KwZ"
+    },
+    {
+        "name": "MikuNime",
+        "version": "0.2.9",
+        "category": "Streaming",
+        "size": "32,91M",
+        "android": "Android 8+",
+        "description": "Streaming anime subtitle Indonesia dari komunitas MikuNime V5. Tersedia website, grup WhatsApp, dan kontak admin untuk update anime sub Indo.",
+        "imageUrl": "https://i.ibb.co.com/tp693jPy/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/VQP6"
+    },
+    {
+        "name": "Donghua Fun",
+        "version": "v2.0.11",
+        "category": "Streaming",
+        "size": "42 MB",
+        "android": "",
+        "description": "Aplikasi nonton anime 3D Tiongkok (Donghua) gratis dengan subtitle bahasa Inggris, update harian Full HD, pencarian instan sekali klik, kualitas streaming optimal untuk penggemar anime China.",
+        "imageUrl": "https://i.ibb.co.com/3y3694Kz/Dong-Fun.webp",
+        "downloadUrl": "https://adlinksumo.com/oOWSwcqX"
+    },
+    {
+        "name": "Proton VPN",
+        "version": "5.19.72.0",
+        "category": "Tools",
+        "size": "62,58M",
+        "android": "Android 5+",
+        "description": "Premium tanpa berlangganan",
+        "imageUrl": "https://i.ibb.co.com/CKwsRpNT/icon.webp",
+        "downloadUrl": "https://link.adsafelink.com/b3ws33g"
+    },
+    {
+        "name": "Youshort",
+        "version": "2.0.56",
+        "category": "Streaming",
+        "size": "81,72M",
+        "android": "Android 5.0+",
+        "description": "Nonton berbagai video pendek premium dan drama singkat menarik unlocked tanpa batas.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/youshort.png",
+        "downloadUrl": "https://safefileku.com/download/IeAHOoxPHM2w4l58"
+    },
+    {
+        "name": "Remini",
+        "version": "3.7.1377.202522873",
+        "category": "Editor",
+        "size": "184,45M",
+        "android": "Android 6.0+",
+        "description": "Penjernih foto AI pro unlocked, kuota edit tanpa batas, kualitas ultra HD.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/remini.png",
+        "downloadUrl": "https://link.adsafelink.com/k3h1UuD"
+    },
+    {
+        "name": "KineMaster",
+        "version": "8.1.15.36566.GP",
+        "category": "Aplikasi Mod",
+        "size": "157,74M",
+        "android": "Android 5+",
+        "description": "Editor video mobile dengan alat AI dan fitur pro untuk membuat konten cepat. Edit film, vlog, Reels, Shorts dengan timeline tradisional, AI tools, template, chroma key profesional, audio controls, creative effects, ekspor HD tanpa watermark, 700 juta downloads, buat video kompleks cepat dengan fitur AI",
+        "imageUrl": "https://i.ibb.co.com/rR3ZnPGJ/icon.webp",
+        "downloadUrl": "https://link.adsafelink.com/u2jP"
+    },
+    {
+        "name": "BeautyPlus",
+        "version": "V 7.40.1",
+        "category": "Editor",
+        "size": "405,02M",
+        "android": "Android 6.0+",
+        "description": "Editor foto & video AI dengan fitur premium unlocked, autopilot beauty, dan stiker eksklusif tanpa iklan.",
+        "imageUrl": "https://i.supaimg.com/1ac260ce-b26f-4f02-a315-4072e31459d4/1f57c4f2-fca5-4414-9788-e3824fa18c2e.png",
+        "downloadUrl": "https://link.adsafelink.com/XTaAY"
+    },
+    {
+        "name": "Reynime",
+        "version": "1.0.1",
+        "category": "Streaming",
+        "size": "85,73M",
+        "android": "Android 5+",
+        "description": "Platform nonton donghua terupdate dengan streaming harian lengkap. Update episode terbaru setiap hari, sub Indo, kualitas HD 720p/1080p, streaming langsung di Telegram, akses semua series populer: Immortality Season, Battle Through the Heavens, Soul Land, 100.000 Years Refining Qi, Tales of Herding God, dan banyak donghua China lainnya",
+        "imageUrl": "https://i.ibb.co.com/994nQn6Z/icon.webp",
+        "downloadUrl": "https://link.adsafelink.com/jL3Hh"
+    },
+    {
+        "name": "Floatee",
+        "version": "v4.0",
+        "category": "Tools",
+        "size": "68,55M",
+        "android": "Android 6.0+",
+        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
+        "imageUrl": "https://i.ibb.co.com/8D6979r3/Screenshot-2026-0618-164550.webp",
+        "downloadUrl": "https://link.adsafelink.com/G3gps"
+    },
+    {
+        "name": "MetroList",
+        "version": "13.6.0",
+        "category": "Music",
+        "size": "24,03M",
+        "android": "Android 5+",
+        "description": "Client YouTube Music open-source dan ad-free untuk Android. Strim musik tanpa iklan, tanpa subscription, download offline, background play, themes custom, dan pengalaman streaming musik uninterrupted tanpa noise. Alternatif streaming musik",
+        "imageUrl": "https://i.ibb.co.com/tp0WhZg4/icon.webp",
+        "downloadUrl": "https://link.adsafelink.com/Btdgah8"
+    },
+    {
+        "name": "MangaIndo",
+        "version": "2.1.2",
+        "category": "Aplikasi Mod",
+        "size": "64,07M",
+        "android": "Android 5+",
+        "description": "Aplikasi baca komik dan manga terlengkap dalam Bahasa Indonesia dengan ribuan judul manga, manhwa, dan manhua favorit. Update chapter terbaru setiap hari, offline mode, koleksi lengkap, brush reading experience terbaik untuk penggemar komik Indonesia",
+        "imageUrl": "https://i.ibb.co.com/mVj78Dfv/icon.webp",
+        "downloadUrl": "https://safefileku.com/download/JL186Wwrn8CdMxXN"
+    },
+    {
+        "name": "Frag Pro Shooter",
+        "version": "V 5.2.0",
+        "category": "Games Mod",
+        "size": "200 MB",
+        "android": "Android 5.0+",
+        "description": "Shooter multiplayer cepat dengan karakter unik, kemampuan khusus, dan pertarungan tim 4v4.",
+        "imageUrl": "https://i.ibb.co.com/MkJ1SxSZ/Frag-Pro.webp",
+        "downloadUrl": "https://www.mediafire.com/file/gk20lolq69agf41/Frag_Pro_Shooter_v5.2.0_Menu.zip/file"
+    },
+    {
+        "name": "Instant Mail",
+        "version": "8.0.0",
+        "category": "Aplikasi Mod",
+        "size": "123,98M",
+        "android": "Android 5+",
+        "description": "Membuat email dengan domain premium anda",
+        "imageUrl": "https://i.ibb.co.com/2YFqFnM2/icon.webp",
+        "downloadUrl": "https://safefileku.com/download/2eDOTysvseMpkioA"
+    },
+    {
+        "name": "Temp Mail",
+        "version": "4.09",
+        "category": "Aplikasi Mod",
+        "size": "30,34M",
+        "android": "Android 5+",
+        "description": "Generator Mail tanpa batas",
+        "imageUrl": "https://i.ibb.co.com/gZDNDC54/icon.webp",
+        "downloadUrl": "https://safefileku.com/download/TZlnDRTB6YEcGjWz"
+    },
+    {
+        "name": "DramaQueen",
+        "version": "V3.3.114",
+        "category": "Streaming",
+        "size": "47,98M",
+        "android": "Android 5.0+",
+        "description": "Akses eksklusif koleksi drakor premium dan variety show sub Indo ad-free.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/dramaqueen.png",
+        "downloadUrl": "https://safefileku.com/download/4KXtHJjeAGkqp9nW"
+    },
+    {
+        "name": "Cineflow",
+        "version": "v1.0.2",
+        "category": "Streaming",
+        "size": "18 MB",
+        "android": "Android 5.0+",
+        "description": "Streaming film & series premium unlocked tanpa iklan dengan kualitas full HD.",
+        "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/cineflow.png",
+        "downloadUrl": "https://link.adsafelink.com/Q2CBs7SX"
+    },
+    {
+        "name": "Dramora",
+        "version": "v2.1.0",
+        "category": "Streaming",
+        "size": "25 MB",
+        "android": "Android 5.5+",
+        "description": "Platform streaming drama terlengkap dengan fitur download offline sepuasnya.",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/Dramora.png",
+        "downloadUrl": "https://link.adsafelink.com/Pr9aGT"
+    },
+    {
+        "name": "DramaNova",
+        "version": "v1.3.16",
+        "category": "Streaming",
+        "size": "53,93M",
+        "android": "Android 5.0+",
+        "description": "Nonton drama Asia terlengkap, VIP server cepat unlocked tanpa login.",
+        "imageUrl": "https://i.ibb.co.com/qL615prw/Drama-Nova.webp",
+        "downloadUrl": "https://safefileku.com/download/lm0eDIvqp0kGXnqd"
+    },
+    {
+        "name": "InShot",
+        "version": "2.204.1534",
+        "category": "Editor",
+        "size": "74,00M",
+        "android": "Android 5+",
+        "description": "Editor video dan pembuat konten profesional yang mudah digunakan. Potong, gabungkan klip, tambah musik, efek, filter, teks, stickers, blur latar untuk TikTok, YouTube, Instagram, dan platform media sosial.",
+        "imageUrl": "https://i.ibb.co.com/PZkWF3f1/inshot.webp",
+        "downloadUrl": "https://safefileku.com/download/pXOTAcnOhueVNs9u"
+    },
+    {
+        "name": "My Drama",
+        "version": "1.68.0",
+        "category": "Streaming",
+        "size": "102,35M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming short drama & reel stories pemenang Webby Awards 2025 untuk Layanan Streaming Terbaik. Nonton film pendek eksklusif, serial mini, dan drama dari seluruh dunia dengan streaming HD mulus, rekomendasi pribadi, dan antarmuka intuitif.",
+        "imageUrl": "https://i.ibb.co.com/qFk9RKqt/My-Drama.webp",
+        "downloadUrl": "https://safefileku.com/download/BPy9Hr93gK8Gy1AC"
+    },
+    {
+        "name": "OtakuPlay",
+        "version": "v1.3.20",
+        "category": "Streaming",
+        "size": "14,84M",
+        "android": "Android 5.0+",
+        "description": "Aplikasi pemutar video multifungsi untuk menonton anime dan donghua dengan streaming dari URL eksternal atau penyimpanan lokal, pengalaman menonton fleksibel dan nyaman.",
+        "imageUrl": "https://i.ibb.co.com/dJQgQHrh/Otaku.webp",
+        "downloadUrl": "https://safefileku.com/download/FtJp2EXt8bgsQibq"
+    },
+    {
+        "name": "Instagram Pro",
+        "version": "V 423.0.0.47.66",
+        "category": "Aplikasi Mod",
+        "size": "149,06M",
+        "android": "Android 6.0+",
+        "description": "Download foto, video, story sekali klik, anti-view tersembunyi, feed ad-free.",
+        "imageUrl": "https://i.ibb.co.com/Ts8m7z4/igmod.webp",
+        "downloadUrl": "https://safefileku.com/download/QYIAydqGSp7qBzHJ"
+    },
+    {
+        "name": "BitTV",
+        "version": "v2.1.6-Zenith",
+        "category": "Streaming",
+        "size": "13 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/8gkxbZDJ/Bit-Tv.webp",
+        "downloadUrl": "https://www.mediafire.com/file/ed236807c2glmsl/BitTV_2.1.6-zenith.apk/file",
+        "description": "Aplikasi streaming TV digital gratis tanpa iklan dan tanpa langganan. Nonton saluran TV online lengkap berbagai genre: berita, hiburan, olahraga, dokumenter, drama, film, kartun, siaran langsung acara penting dengan kualitas tinggi tanpa buffering."
+    },
+    {
+        "name": "PVZ Funsion",
+        "version": "v3.7.1",
+        "category": "Games Mod",
+        "size": "494 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/1GqVCrML/Screenshot-2026-0614-085120.webp",
+        "downloadUrl": "https://safefileku.com/download/aFX1KkPk8OsPZCS2",
+        "description": "Game mod Plants vs Zombies Fusion versi fan modification dengan fitur hybrid plants yang powerful, unlimited suns, dan zombie baru yang lebih menantang. Gabungkan strategi dan aksi untuk melawan zombi."
+    },
+    {
+        "name": "Vidma",
+        "version": "v2.27.0",
+        "category": "Editor",
+        "size": "99 MB",
+        "android": "Android 6.0+",
+        "imageUrl": "https://i.ibb.co.com/yKLmtpL/Vidma.webp",
+        "downloadUrl": "https://safefileku.com/download/KUrbLNmg8YEMSAuF",
+        "description": "Editor video dan pembuat video musik yang mudah digunakan dengan berbagai pilihan musik, efek trending, dan tools editing lengkap untuk Instagram, TikTok, dan Facebook."
+    },
+    {
+        "name": "Crazy Popcorn",
+        "version": "v1.5.54",
+        "category": "Streaming",
+        "size": "55 MB",
+        "android": "Android 6.0+",
+        "imageUrl": "https://i.ibb.co.com/FkvRvvf1/crazy.webp",
+        "downloadUrl": "https://safefileku.com/download/F5lnxOMGjIYf6rAJ",
+        "description": "Aplikasi streaming drama pendek trending dengan update setiap minggu. Tonton film pendek & drama berkualitas tinggi, smart picks, quick & fun watch untuk semua genre."
+    },
+    {
+        "name": "Mighty Micros",
+        "version": "v1.0.1",
+        "category": "Games Mod",
+        "size": "105 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/pjpN3fDf/Screenshot-2026-0609-155659.webp",
+        "downloadUrl": "https://safefileku.com/download/sOxpMHkuIGAyRNE1",
+        "description": "Game balap LEGO DC universe versi MOD dengan resources unlimited, save editor, dan no ads. Balap superhero DC dengan kontrol sederhana aman untuk anak."
+    },
+    {
+        "name": "EasyCut",
+        "version": "v1.8.9.2023",
+        "category": "Editor",
+        "size": "61 MB",
+        "android": "Android 6.0+",
+        "imageUrl": "https://i.ibb.co.com/XfJScKd2/Easy-Cut.webp",
+        "downloadUrl": "https://safefileku.com/download/vkNl6F03OY2NfYey",
+        "description": "Aplikasi editor video & foto mudah dan powerful untuk edit, merge, buat video, vlog dengan template, filter, dan efek lengkap."
+    },
+    {
+        "name": "Minecraft Patch",
+        "version": "V1.26.23.1",
+        "category": "Games Mod",
+        "size": "156 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/gZFKwDMd/Minecraft-Bedrock-icon.webp",
+        "multiDownload": true,
+        "links": {
+            "Arm64": "https://www.mediafire.com/file/tlupd5quvwwccdh/1.26.23.Arm64.Capes_Patch.apk/file",
+            "Arm32": "https://www.mediafire.com/file/h2hy1mqyd0q7de2/12623_Arm32_Patch_Capes.apk/file"
+        },
+        "description": "Sandbox game legendaris versi modifikasi patch jubah (capes unlocked) dengan optimalisasi performa rendering."
+    },
+    {
+        "name": "My Supermarket Simulator 3D",
+        "version": "v1.32.2",
+        "category": "Games Mod",
+        "size": "236 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/LzZvvrsG/Supermarket-Simulator.webp",
+        "downloadUrl": "https://safefileku.com/download/v3E0T3jTXVYhE7db",
+        "description": "Game simulator supermarket 3D premium unlocked. Kelola toko, stok barang, layani pelanggan, dan kembangkan bisnis supermarketmu tanpa iklan."
+    },
+    {
+        "name": "Bus Simulator",
+        "version": "V 4.5",
+        "category": "Games Mod",
+        "size": "1 GB",
+        "android": "Android 5.0+",
+        "description": "Game simulasi mengendarai bus dengan peta dan rute realistis, kustomisasi kendaraan, dan mode karier.",
+        "imageUrl": "https://i.ibb.co.com/CsKKbjQS/Bussid.webp",
+        "downloadUrl": "https://www.mediafire.com/file/xiyqop8ijfgng9y/Bus+Simulator+Indonesia+v4.5.1+MOD+Premium.zip/file"
+    },
+    {
+        "name": "Beach Buggy Racing 2",
+        "version": "V 2026.05.21",
+        "category": "Games Mod",
+        "size": "200 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://i.ibb.co.com/WWJMXTFs/Beach-Buggy.webp",
+        "downloadUrl": "https://www.mediafire.com/file/qv6hjfup8z0nky0/(NO+PW)BB+Racing+2+Mod+Menu+v2026.05.21+Support+All+Fix+v3.zip/file",
+        "description": "Game balapan kart arcade dengan power-up gila, trek beragam, dan mode multiplayer."
+    },
+    {
+        "name": "Dark Aura",
+        "version": "v2.0.0",
+        "category": "Aplikasi Mod",
+        "size": "12 MB",
+        "android": "Android 7.0+",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/DarkAura.png",
+        "downloadUrl": "https://link.adsafelink.com/SYnCOLUp",
+        "description": "Kustomisasi tema super dark AMOLED dengan paket ikon premium aesthetic."
+    },
+    {
+        "name": "KomikBahagia",
+        "version": "v1.0",
+        "category": "Aplikasi Mod",
+        "size": "12 MB",
+        "android": "Android 5.0+",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/comikbahagia.png",
+        "downloadUrl": "#",
+        "description": "Baca ratusan manga, manhua, dan manhwa favorit tanpa koin/ad-free."
+    },
+    {
+        "name": "WPS Office",
+        "version": "v18.7.1",
+        "category": "Tools",
+        "size": "62 MB",
+        "android": "Android 7.0+",
+        "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/wps.png",
+        "downloadUrl": "https://link.adsafelink.com/aBAHAU4J",
+        "description": "Buka dan edit semua dokumen PDF ke Word, edit ppt premium unlocked gratis."
+    },
+    {
+        "name": "RcTest1",
+        "version": "1.0",
+        "versionName": "1.0",
+        "versionCode": 1,
+        "packageName": "com.exampel.app",
+        "category": "Aplikasi Mod",
+        "size": "",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/rcti.png",
+        "downloadUrl": "#",
+        "changelog": [
+            "[ + ] perbaikan bug1",
+            "[ + ] perbaikan bug2",
+            "[ + ] perbaikan bug3",
+            "[ + ] perbaikan bug4",
+            "[ + ] perbaikan bug5",
+            "[ + ] perbaikan bug6"
+        ],
+        "links": {
+            "Arm64": "https://chatgpt.com"
+        },
+        "multiDownload": true,
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": true,
+            "crashLog": true,
+            "forceCloseOnUpdate": false
+        },
+        "hookEnabled": true,
+        "hooks": [
+            {
+                "fitur": "Premium Status",
+                "className": "com.example.application.AccountManager",
+                "methodName": "isPremium",
+                "type": "Z",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "Expired Date",
+                "className": "com.example.application.AccountManager",
+                "methodName": "getPremiumExpire",
+                "type": "J",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "User Role",
+                "className": "com.example.application.AccountManager",
+                "methodName": "getRole",
+                "type": "Role",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "User Name",
+                "className": "com.example.application.AccountManager",
+                "methodName": "getName",
+                "type": "String",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "User Email",
+                "className": "com.example.application.AccountManager",
+                "methodName": "getEmail",
+                "type": "String",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "Login Status",
+                "className": "com.example.application.AccountManager",
+                "methodName": "isLoggedIn",
+                "type": "Z",
+                "defaultValue": "false"
+            }
+        ],
+        "hookGroups": [
+            {
+                "fitur": "Pkg name",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": "",
+                "targets": [
+                    {
+                        "className": "com.Cd.a4$WebAppInterface",
+                        "methodName": "getPackageName"
+                    }
+                ]
+            }
+        ]
     }
-    // --------------------------------
-
-    document.getElementById('dialogConfigPanelModal').classList.remove('active'); document.getElementById('dialogConfigEditModal').classList.add('active');
-}
-function saveDialogConfigSettings() {
-    const index = parseInt(document.getElementById('dialogConfigEditIndex').value, 10);
-    if (isNaN(index) || !internalApksData[index]) { alert('APK tidak valid'); return; }
-    const item = internalApksData[index];
-    
-    const name = document.getElementById('dcName').value.trim(); 
-    const pkg = document.getElementById('dcPkg').value.trim(); 
-    const version = document.getElementById('dcVersion').value.trim(); 
-    const vcRaw = document.getElementById('dcVersionCode').value.trim(); 
-    const vc = vcRaw === '' ? undefined : parseInt(vcRaw, 10);
-    
-    if (!name || !pkg || vcRaw === '' || isNaN(vc)) { alert('Nama, packageName, versionCode wajib!'); return; }
-    
-    item.name = name; item.packageName = pkg; item.version = version; item.versionName = version; item.versionCode = vc;
-    item.category = document.getElementById('dcCategory').value; 
-    item.size = document.getElementById('dcSize').value.trim(); 
-    item.android = document.getElementById('dcAndroid').value; 
-    item.description = document.getElementById('dcDesc').value.trim(); 
-    item.imageUrl = document.getElementById('dcImage').value.trim(); 
-    item.downloadUrl = document.getElementById('dcShortUrl').value.trim();
-    
-    const arm64 = document.getElementById('dcArm64').value.trim(); 
-    const arm32 = document.getElementById('dcArm32').value.trim();
-    const clRaw = document.getElementById('dcChangelog').value.trim(); 
-    item.changelog = clRaw ? clRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
-    
-    const cfg = {}; 
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(key => { 
-        const pair = document.querySelector(`.toggle-pair[data-key="${key}"]`); 
-        cfg[key] = pair && pair.getAttribute('data-value') === 'true'; 
-    }); 
-    item.dialogConfig = cfg;
-    
-    item.hookEnabled = document.getElementById('dcHookEnabled').checked;
-    item.hooks = dcHookRowsData.filter(h => h.fitur && h.className && h.methodName);
-    const dcg = cleanHookGroups(dcHookGroupRowsData); 
-    const dcOn = item.hookEnabled;
-    if (item.hooks.length === 0) delete item.hooks;
-    if (dcg.length > 0) item.hookGroups = dcg; else delete item.hookGroups;
-    if (!item.hooks && !item.hookGroups) delete item.hookEnabled; else item.hookEnabled = !!dcOn;
-
-    if (arm64 || arm32) { item.links = {}; if (arm64) item.links.Arm64 = arm64; if (arm32) item.links.Arm32 = arm32; item.multiDownload = true; } else { delete item.links; delete item.multiDownload; }
-
-    // ==========================================
-    // SIMPAN API (⎙) KE FIREBASE & MEMORI LOKAL
-    // ==========================================
-    const visitsInput = document.getElementById('dcVisitsInline');
-    if (visitsInput) {
-        const newVisits = parseInt(visitsInput.value, 10) || 0;
-        const pkgKeyToSave = (pkg || name).replace(/\./g, '_');
-        
-        // 1. Ubah angka di memori lokal agar langsung berubah saat di-render
-        apkVisits[pkgKeyToSave] = newVisits;
-        
-        // 2. Kirim ke Firebase
-        const visitReq = { method: 'PUT', body: String(newVisits) };
-        const visitPath = '/apk_visits/' + pkgKeyToSave + '.json';
-        (fbIsSignedIn() ? adminDb(visitPath, visitReq) : fetch(FIREBASE_URL + visitPath, visitReq)).then(res => {
-            if(!res.ok) { console.error('Gagal sync visit ke Firebase'); alert('⚠️ Angka ⎙ belum tersimpan ke server. Login admin dulu lewat 📬 Daftar Request Mod, lalu simpan lagi.'); }
-        }).catch(e => console.error('Error sync visit:', e));
-    }
-    // ==========================================
-
-    localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); 
-    pushHistoryState(); 
-    
-    // Render ulang grid agar angka ⎙ di luar langsung terupdate
-    renderGridCards(); 
-    
-    alert('✅ Tersimpan & API berhasil disinkronkan.'); 
-    closeActiveOverlays(); 
-    setTimeout(openDialogConfigPanel, 100);
-}
-function openReorderFromConfig() { const i = parseInt(document.getElementById('dialogConfigEditIndex').value, 10); if (!isNaN(i)) { closeActiveOverlays(); setTimeout(() => openReorderModal(i), 100); } }
-function deleteApkFromConfig() { const i = parseInt(document.getElementById('dialogConfigEditIndex').value, 10); if (isNaN(i) || !internalApksData[i]) return; if (!confirm(`Hapus "${internalApksData[i].name}"?`)) return; internalApksData.splice(i, 1); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); closeActiveOverlays(); renderGridCards(); alert('Aplikasi dihapus.'); }
-
-/* ============ USER DB & EXECUTIVE ============ */
-function openAddExecutiveMemberModal() { closeActiveOverlays(); document.getElementById('execMemberId').value = ''; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('addExecutiveMemberModal').classList.add('active'); }
-function submitAddExecutiveMember() { const id = document.getElementById('execMemberId').value.trim(); const role = document.getElementById('execMemberRole').value; if (!id) { alert('ID wajib!'); return; } if (!/^\d{8}$/.test(id)) { alert('ID harus 8 digit angka!'); return; } const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); if (users.find(u => u.id === id)) { alert('ID sudah terdaftar!'); return; } users.push({ id, role, date: new Date().toLocaleString('id-ID') }); localStorage.setItem('mmk_users', JSON.stringify(users)); alert('✅ Ditambahkan.'); closeActiveOverlays(); }
-function openListMemberModal() { closeActiveOverlays(); const c = document.getElementById('listMemberContainer'); const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); c.innerHTML = users.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada member.</p>' : ''; users.forEach(u => { const box = document.createElement('div'); box.style.cssText = 'background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.3);border-radius:8px;padding:10px 12px;'; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#fff;font-family:monospace;">${u.id}</strong><span class="apk-badge" style="background:rgba(168,85,247,0.1);border-color:#a855f7;color:#a855f7;">${u.role}</span></div><div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">${u.date}</div><div style="margin-top:6px;text-align:right;"><button class="action-trigger-btn" style="padding:2px 8px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;" onclick="deleteExecutiveMember('${u.id}')">Hapus</button></div>`; c.appendChild(box); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('listMemberModal').classList.add('active'); }
-function deleteExecutiveMember(id) { let users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); users = users.filter(u => u.id !== id); localStorage.setItem('mmk_users', JSON.stringify(users)); openListMemberModal(); }
-function exportUserDB() { closeActiveOverlays(); const tc = document.getElementById('exportTextareaContainer'); const mt = document.getElementById('exportModalMainTitle'); const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); mt.textContent = '👑 SALIN DB USER'; tc.value = 'const premiumUsers = ' + JSON.stringify(users, null, 4) + ';'; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devDatabaseExportModal').classList.add('active'); }
-function importUserDB(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { var fn = new Function(e.target.result + '\nreturn (typeof premiumUsers !== "undefined" ? premiumUsers : null);'); var result = fn(); if (Array.isArray(result)) { localStorage.setItem('mmk_users', JSON.stringify(result)); alert('✅ DB User diimpor: ' + result.length); closeActiveOverlays(); } else alert('❌ Tidak valid.'); } catch(err) { alert('❌ Gagal: ' + err.message); } input.value = ''; }; reader.readAsText(file); }
-
-/* ============ APK FORM & BULK IMPORT ============ */
-function openAddApkFormModal() { closeActiveOverlays(); document.getElementById('formModalTitle').textContent = 'Format Edit/Tambah App'; document.getElementById('formEditIndex').value = ''; ['formApkName','formApkVersion','formApkVersionName','formApkVersionCode','formApkPackageName','formApkChangelog','formApkSize','formApkDesc','formApkImg','formApkLink','formApkLinkArm64','formApkLinkArm32'].forEach(id => document.getElementById(id).value = ''); loadHooksIntoForm([], false); const row = document.getElementById('existingApkSelectorRow'), sel = document.getElementById('formExistingApkSelect'); row.style.setProperty('display','flex','important'); sel.innerHTML = '<option value="">-- Buat Baru Dari Awal --</option>'; internalApksData.forEach((item, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${item.name} (${item.version})`; sel.appendChild(o); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
-function handleLoadExistingApkData() { const si = document.getElementById('formExistingApkSelect').value; if (si === '') return; const t = internalApksData[parseInt(si)]; if (!t) return; document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); }
-function openEditApkFormModal(index) { closeActiveOverlays(); const t = internalApksData[index]; if (!t) return; document.getElementById('formModalTitle').textContent = '✏️ SUNTING DATA APK'; document.getElementById('formEditIndex').value = index; document.getElementById('existingApkSelectorRow').style.setProperty('display','none','important'); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
-function compareApkVersions(v1, v2) { if(!v1)v1='0'; if(!v2)v2='0'; const c1 = v1.replace(/[^0-9.]/g,'').split('.').map(Number); const c2 = v2.replace(/[^0-9.]/g,'').split('.').map(Number); const len = Math.max(c1.length, c2.length); for(let i=0;i<len;i++){ const a=c1[i]||0,b=c2[i]||0; if(a>b)return 1; if(a<b)return -1; } return 0; }
-function findApkClonesToRemove() { const groups = {}; internalApksData.forEach(i => { const k = (i.name||'').trim().toLowerCase(); if(!k)return; if(!groups[k])groups[k]=[]; groups[k].push(i); }); const rm = []; Object.values(groups).forEach(g => { if(g.length<2)return; let h=g[0]; g.forEach(i=>{if(compareApkVersions(i.version,h.version)>0)h=i;}); g.forEach(i=>{if(i!==h && compareApkVersions(i.version,h.version)<0)rm.push(i);}); }); return rm; }
-function openClearCloneModal() { closeActiveOverlays(); pendingCloneRemovals = findApkClonesToRemove(); const c = document.getElementById('clearCloneListContainer'); c.innerHTML = ''; if (pendingCloneRemovals.length === 0) c.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:10px;">✅ Tidak ada apk duplikat.</p>'; else pendingCloneRemovals.forEach(i => { const r = document.createElement('div'); r.style.cssText = 'background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 12px;font-size:0.85rem;color:#fff;'; r.innerHTML = `> <strong>${i.name}</strong> versi <span style="color:#f59e0b;">${i.version}</span>`; c.appendChild(r); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('clearCloneModal').classList.add('active'); }
-function executeClearClone() { if (pendingCloneRemovals.length === 0) { closeActiveOverlays(); return; } internalApksData = internalApksData.filter(i => !pendingCloneRemovals.includes(i)); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); const n = pendingCloneRemovals.length; pendingCloneRemovals = []; closeActiveOverlays(); renderGridCards(); alert(`✅ Berhasil hapus ${n} apk clone.`); }
-function saveApkFormSubmission() {
-    const name = document.getElementById('formApkName').value.trim(); const version = document.getElementById('formApkVersion').value.trim(); const versionName = document.getElementById('formApkVersionName').value.trim() || version; const vcRaw = document.getElementById('formApkVersionCode').value.trim(); const vc = vcRaw === '' ? undefined : parseInt(vcRaw, 10); const pkg = document.getElementById('formApkPackageName').value.trim(); const clRaw = document.getElementById('formApkChangelog').value.trim(); const cl = clRaw ? clRaw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean) : undefined; const cat = document.getElementById('formApkCategory').value; const size = document.getElementById('formApkSize').value.trim(); const android = document.getElementById('formApkAndroid').value; const desc = document.getElementById('formApkDesc').value.trim(); const img = document.getElementById('formApkImg').value.trim(); const dl = document.getElementById('formApkLink').value.trim(); const a64 = document.getElementById('formApkLinkArm64').value.trim(); const a32 = document.getElementById('formApkLinkArm32').value.trim(); const hookEnabled = document.getElementById('formApkHookEnabled').checked;
-    let hooks = []; try { hooks = JSON.parse(document.getElementById('formApkHooks').value || '[]'); } catch(_) { hooks = []; } hooks = hooks.filter(h => h.fitur && h.className && h.methodName);
-    if (!name || !dl) { alert('Nama & Link wajib!'); return; } if (!pkg) { alert('packageName wajib!'); return; } if (vcRaw === '' || isNaN(vc)) { alert('versionCode wajib!'); return; } if (hookEnabled && hooks.length === 0 && cleanHookGroups(hookGroupRowsData).length === 0) { alert('Hook aktif tapi kosong.'); return; }
-    const editIdx = document.getElementById('formEditIndex').value; const payload = { name, version, versionName, versionCode: vc, packageName: pkg, category: cat, size, android, description: desc, imageUrl: img, downloadUrl: dl };
-    if (cl && cl.length) payload.changelog = cl; if (a64 || a32) { payload.links = {}; if (a64) payload.links.Arm64 = a64; if (a32) payload.links.Arm32 = a32; payload.multiDownload = true; } { const hg = cleanHookGroups(hookGroupRowsData); if (hooks.length > 0 || hg.length > 0) { if (hooks.length > 0) payload.hooks = hooks; if (hg.length > 0) payload.hookGroups = hg; payload.hookEnabled = !!hookEnabled; } }
-    if (editIdx !== '') { const ex = internalApksData[parseInt(editIdx)]; if (ex && ex.dialogConfig) payload.dialogConfig = ex.dialogConfig; internalApksData[parseInt(editIdx)] = payload; } else { const exIdx = internalApksData.findIndex(a => a.name.trim().toLowerCase() === name.toLowerCase()); if (exIdx !== -1 && compareApkVersions(version, internalApksData[exIdx].version) > 0) internalApksData.splice(exIdx, 1); internalApksData.unshift(payload); }
-    localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); closeActiveOverlays(); renderGridCards();
-}
-
-/* ============ API EXPORT / IMPORT ============ */
-function processImportApks(input) { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { try { var text = e.target.result; var fn = new Function(text + '\nreturn {apks: (typeof apks !== "undefined" ? apks : null), premiumUsers: (typeof premiumUsers !== "undefined" ? premiumUsers : []), dialogTheme: (typeof dialogTheme !== "undefined" ? dialogTheme : null)};'); var result = fn(); if (Array.isArray(result.apks)) { internalApksData = result.apks; localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); if (Array.isArray(result.premiumUsers) && result.premiumUsers.length > 0) localStorage.setItem('mmk_users', JSON.stringify(result.premiumUsers)); if (result.dialogTheme && typeof result.dialogTheme === 'object') { currentTheme = mergeTheme(result.dialogTheme); localStorage.setItem(THEME_KEY, JSON.stringify(currentTheme)); } pushHistoryState(); renderGridCards(); alert('✅ Berhasil diimpor!'); closeActiveOverlays(); } else alert('❌ Format tidak valid.'); } catch(err) { alert('❌ Gagal: ' + err.message); } input.value = ''; }; r.readAsText(f); }
-function exportCurrentApksFile(mode) { closeActiveOverlays(); const tc = document.getElementById('exportTextareaContainer'), mt = document.getElementById('exportModalMainTitle'); if (!tc) return; if (mode === 'apksOnly') { const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); mt.textContent = '💾 EXPORT FULL DATABASE'; tc.value = 'const dialogTheme = ' + JSON.stringify(currentTheme, null, 4) + ';\n\nconst premiumUsers = ' + JSON.stringify(users, null, 4) + ';\n\nconst apks = ' + JSON.stringify(internalApksData, null, 4) + ';'; } document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devDatabaseExportModal').classList.add('active'); }
-function copyExportedTextToClipboard() { const tc = document.getElementById('exportTextareaContainer'); if (!tc) return; tc.select(); document.execCommand('copy'); alert('📋 Disalin!'); closeActiveOverlays(); }
-
-/* ============ REORDER ============ */
-function openReorderModal(index) { closeActiveOverlays(); const a = internalApksData[index]; if (!a) return; document.getElementById('reorderCurrentIndex').value = index; document.getElementById('reorderApkNameDisplay').textContent = a.name; document.getElementById('reorderMaxPos').textContent = internalApksData.length; document.getElementById('reorderTargetPos').value = index + 1; document.getElementById('reorderTargetPos').max = internalApksData.length; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devReorderModal').classList.add('active'); }
-function executeReorder() { const ci = parseInt(document.getElementById('reorderCurrentIndex').value); let tp = parseInt(document.getElementById('reorderTargetPos').value); if (isNaN(tp) || tp < 1 || tp > internalApksData.length) { alert('Posisi invalid!'); return; } const ti = tp - 1; if (ci === ti) { closeActiveOverlays(); return; } const item = internalApksData.splice(ci, 1)[0]; internalApksData.splice(ti, 0, item); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); closeActiveOverlays(); renderGridCards(); }
-
-/* ============ UTILS & UI ============ */
-function handleSidebarDisplay() { const sb = document.getElementById('sidebarMenu'), ov = document.getElementById('globalOverlay'); if (sb && ov) { sb.classList.toggle('active'); ov.classList.toggle('active'); } }
-function handleSearchToggle() { const c = document.getElementById('searchPopover'); if (!c) return; c.classList.toggle('active'); if (c.classList.contains('active')) document.getElementById('searchInput').focus(); }
-function syncSecurityAccessState() { const ar = localStorage.getItem('mmk_sys_role') || 'GUEST'; const badge = document.getElementById('userSignBadge'), btn = document.getElementById('authTriggerBtn'); const he = document.querySelectorAll('.hidden-exec-item'), db = document.querySelectorAll('.dev-only-block'); const ur = document.getElementById('devUndoRedoControls'), rs = document.getElementById('devRoleSwitcher'); if (rs) rs.style.display = localStorage.getItem('mmk_ever_dev') === 'true' ? 'block' : 'none'; if (ar === 'DEVELOPER') { if (badge) { badge.textContent = 'Developer Mode'; badge.className = 'sidebar-sign-text dev-badge'; } if (btn) { btn.innerHTML = '🔒 Logout'; btn.classList.add('active-control'); } he.forEach(e => e.style.setProperty('display','block','important')); db.forEach(e => e.style.setProperty('display','block','important')); if (ur) ur.style.setProperty('display','flex','important'); } else if (ar === 'EXECUTIVE') { if (badge) { badge.textContent = 'Executive Member'; badge.className = 'sidebar-sign-text exec-badge'; } if (btn) { btn.innerHTML = '🔒 Logout'; btn.classList.add('active-control'); } he.forEach(e => e.style.setProperty('display','block','important')); db.forEach(e => e.style.setProperty('display','none','important')); if (ur) ur.style.setProperty('display','none','important'); } else { if (badge) { badge.textContent = 'Guest Mode'; badge.className = 'sidebar-sign-text'; } if (btn) { btn.innerHTML = '⚙️ Sign In'; btn.classList.remove('active-control'); } he.forEach(e => e.style.setProperty('display','none','important')); db.forEach(e => e.style.setProperty('display','none','important')); if (ur) ur.style.setProperty('display','none','important'); } }
-function handleAuthModalDisplay() { closeActiveOverlays(); const ar = localStorage.getItem('mmk_sys_role') || 'GUEST'; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('authGateModal').classList.add('active'); if (ar !== 'GUEST') { document.getElementById('loginFormState').style.display = 'none'; document.getElementById('logoutFormState').style.display = 'block'; document.getElementById('authActiveModeText').textContent = `Status: [ ${ar} ]`; } else { document.getElementById('loginFormState').style.display = 'block'; document.getElementById('logoutFormState').style.display = 'none'; document.getElementById('devKeyInput').value = ''; } }
-function processAuthVerification() { const t = document.getElementById('devKeyInput').value.trim(); if (t === TOKEN_DEVELOPER) { localStorage.setItem('mmk_sys_role','DEVELOPER'); localStorage.setItem('mmk_ever_dev','true'); alert('🔐 Developer!'); location.reload(); } else if (t === TOKEN_EXECUTIVE) { localStorage.setItem('mmk_sys_role','EXECUTIVE'); alert('🔮 Executive!'); location.reload(); } else alert('❌ Token salah!'); }
-function switchRoleDirect(r) { if (localStorage.getItem('mmk_ever_dev') !== 'true') return; if (!['GUEST','EXECUTIVE','DEVELOPER'].includes(r)) return; localStorage.setItem('mmk_sys_role', r); location.reload(); }
-function processAuthLogout() { localStorage.setItem('mmk_sys_role','GUEST'); alert('Keluar.'); location.reload(); }
-async function copyFieldValue(id) { const e = document.getElementById(id); if (!e || !e.value) { alert('Kosong!'); return; } try { await navigator.clipboard.writeText(e.value); alert('Disalin!'); } catch(_) { e.select(); document.execCommand('copy'); alert('Disalin!'); } }
-async function pasteFieldValue(id) { const e = document.getElementById(id); if (!e) return; try { e.value = await navigator.clipboard.readText(); } catch(_) { alert('Gagal tempel.'); } }
-function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-/* ============ FORM APK HOOK LOGIC ============ */
-function onHookToggleChange() { const en = document.getElementById('formApkHookEnabled').checked; document.getElementById('hookBuilderSection').style.display = en ? 'block' : 'none'; const b = document.getElementById('hookStatusBadge'); if (en) { b.textContent = 'AKTIF'; b.style.background = 'rgba(168,85,247,0.2)'; b.style.color = '#a855f7'; b.style.borderColor = 'rgba(168,85,247,0.5)'; } else { b.textContent = 'NONAKTIF'; b.style.background = 'rgba(100,116,139,0.2)'; b.style.color = '#64748b'; b.style.borderColor = 'rgba(100,116,139,0.4)'; } }
-function setHookEnabled(e) { const c = document.getElementById('formApkHookEnabled'); if (c) c.checked = !!e; onHookToggleChange(); }
-function addHookRow(d) { d = d || {}; hookRowsData.push({ fitur: d.fitur||'', className: d.className||'', methodName: d.methodName||'', type: d.type||'Z', kind: d.kind||'method', defaultValue: d.defaultValue!=null?String(d.defaultValue):'' }); renderHookRows(); }
-function removeHookRow(i) { hookRowsData.splice(i,1); renderHookRows(); }
-function updateHookField(i, f, v) { if (hookRowsData[i]) { hookRowsData[i][f] = v; syncHookHiddenInput(); } }
-function renderHookRows() { const c = document.getElementById('hookRowsContainer'); if (!c) return; c.innerHTML = ''; if (hookRowsData.length === 0) { c.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:10px;border:1px dashed rgba(255,255,255,0.1);border-radius:8px;">Belum ada hook.</div>'; syncHookHiddenInput(); return; } hookRowsData.forEach((h, i) => { const r = document.createElement('div'); r.style.cssText = 'background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.25);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;'; const opts = HOOK_TYPES.map(t => `<option value="${t.v}" ${h.type===t.v?'selected':''}>${t.label}</option>`).join(''); r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#a855f7;font-size:0.78rem;">Hook #${i+1}</strong><button type="button" onclick="removeHookRow(${i})" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#ef4444;padding:2px 8px;border-radius:5px;font-size:0.72rem;cursor:pointer;">🗑️</button></div><input type="text" placeholder="Nama Fitur" value="${escapeHtml(h.fitur)}" oninput="updateHookField(${i},'fitur',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;"><input type="text" placeholder="Class" value="${escapeHtml(h.className)}" oninput="updateHookField(${i},'className',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;font-family:monospace;"><input type="text" placeholder="Method (isVip / isVip()Z) atau nama Field" value="${escapeHtml(h.methodName)}" oninput="updateHookField(${i},'methodName',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;font-family:monospace;"><select onchange="updateHookField(${i},'kind',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;"><option value="method" ${(h.kind||'method')==='method'?'selected':''}>Jenis: Method (override return)</option><option value="field" ${h.kind==='field'?'selected':''}>Jenis: Field (iget / sget)</option><option value="invoke" ${h.kind==='invoke'?'selected':''}>Jenis: Invoke (invoke-* + move-result)</option></select><select onchange="updateHookField(${i},'type',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;">${opts}</select><input type="text" placeholder="Default value" value="${escapeHtml(h.defaultValue)}" oninput="updateHookField(${i},'defaultValue',this.value)" style="background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;">`; c.appendChild(r); }); syncHookHiddenInput(); }
-function syncHookHiddenInput() { const e = document.getElementById('formApkHooks'); if (e) e.value = JSON.stringify(hookRowsData); }
-function loadHooksIntoForm(h, en, grp) { hookRowsData = Array.isArray(h) ? h.map(x => ({...x})) : []; renderHookRows(); hookGroupRowsData = Array.isArray(grp) ? grp.map(x => newHookGroup(x)) : []; renderHookGroupRows(); setHookEnabled(en === true); }
-
-/* ============ HOOK GROUP (type sama -> satu kontrol, banyak class/method) ============ */
-const HOOK_GROUP_EMPTY = '<div style="text-align:center;color:var(--text-muted);font-size:0.78rem;padding:8px;border:1px dashed rgba(34,197,94,0.25);border-radius:8px;">Belum ada hook group.</div>';
-function newHookGroup(d) {
-    d = d || {};
-    const tg = (Array.isArray(d.targets) ? d.targets : []).map(t => ({ className: (t && t.className) || '', methodName: (t && t.methodName) || '' }));
-    if (tg.length === 0) tg.push({ className: '', methodName: '' });
-    return { fitur: d.fitur || '', type: d.type || 'Z', kind: (d.kind === 'field' || d.kind === 'invoke') ? d.kind : 'method', defaultValue: d.defaultValue != null ? String(d.defaultValue) : '', targets: tg };
-}
-function cleanHookGroups(arr) {
-    return (Array.isArray(arr) ? arr : []).map(g => ({
-        fitur: String(g.fitur || '').trim(), type: g.type || 'Z', kind: (g.kind === 'field' || g.kind === 'invoke') ? g.kind : 'method',
-        defaultValue: g.defaultValue != null ? String(g.defaultValue) : '',
-        targets: (Array.isArray(g.targets) ? g.targets : []).map(t => ({ className: String(t.className || '').trim(), methodName: String(t.methodName || '').trim() })).filter(t => t.className && t.methodName)
-    })).filter(g => g.fitur && g.targets.length > 0);
-}
-function buildHookGroupCard(g, i, P) {
-    const inp = 'background:#020205;border:1px solid rgba(34,197,94,0.35);border-radius:6px;padding:7px 10px;color:#fff;font-size:0.82rem;width:100%;';
-    const opts = HOOK_TYPES.map(t => `<option value="${t.v}" ${g.type===t.v?'selected':''}>${t.label}</option>`).join('');
-    const kinds = [['method','Method (override return)'],['field','Field (iget / sget)'],['invoke','Invoke (invoke-* + move-result)']].map(k => `<option value="${k[0]}" ${g.kind===k[0]?'selected':''}>Jenis: ${k[1]}</option>`).join('');
-    const trg = g.targets.map((t, ti) => `<div style="border-top:1px solid rgba(34,197,94,0.25);padding-top:6px;display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;"><input type="text" placeholder="Class (com.app.Foo)" value="${escapeHtml(t.className)}" oninput="update${P}HookGroupTarget(${i},${ti},'className',this.value)" style="${inp}font-family:monospace;"><input type="text" placeholder="Method (isVip / isVip()Z) atau nama Field" value="${escapeHtml(t.methodName)}" oninput="update${P}HookGroupTarget(${i},${ti},'methodName',this.value)" style="${inp}font-family:monospace;"></div><button type="button" onclick="remove${P}HookGroupTarget(${i},${ti})" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#ef4444;padding:4px 8px;border-radius:5px;font-size:0.72rem;cursor:pointer;">\u2715</button></div>`).join('');
-    const r = document.createElement('div');
-    r.style.cssText = 'background:rgba(34,197,94,0.05);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;';
-    r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#22c55e;font-size:0.78rem;">Grup ${i+1}</strong><button type="button" onclick="remove${P}HookGroupRow(${i})" style="background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#ef4444;padding:2px 8px;border-radius:5px;font-size:0.72rem;cursor:pointer;">\u{1F5D1}\uFE0F</button></div>`
-      + `<select onchange="update${P}HookGroupField(${i},'type',this.value)" style="${inp}">${opts}</select>`
-      + `<select onchange="update${P}HookGroupField(${i},'kind',this.value)" style="${inp}">${kinds}</select>`
-      + `<input type="text" placeholder="Nama grup (tampil di menu), mis. premium" value="${escapeHtml(g.fitur)}" oninput="update${P}HookGroupField(${i},'fitur',this.value)" style="${inp}">`
-      + `<input type="text" placeholder="Default value" value="${escapeHtml(g.defaultValue)}" oninput="update${P}HookGroupField(${i},'defaultValue',this.value)" style="${inp}">`
-      + trg
-      + `<button type="button" onclick="add${P}HookGroupTarget(${i})" style="background:rgba(34,197,94,0.12);border:1px dashed #22c55e;color:#22c55e;padding:6px;border-radius:6px;font-size:0.74rem;cursor:pointer;">+ TAMBAH TARGET (class + method)</button>`
-      + `<div style="font-size:0.7rem;color:var(--text-muted);line-height:1.4;">Semua target dalam grup ini memakai type yang sama dan dikontrol satu toggle/input di menu.</div>`;
-    return r;
-}
-/* --- form APK --- */
-function addHookGroupRow(d) { hookGroupRowsData.push(newHookGroup(d)); renderHookGroupRows(); }
-function removeHookGroupRow(i) { hookGroupRowsData.splice(i, 1); renderHookGroupRows(); }
-function updateHookGroupField(i, f, v) { if (hookGroupRowsData[i]) hookGroupRowsData[i][f] = v; }
-function addHookGroupTarget(i) { if (hookGroupRowsData[i]) { hookGroupRowsData[i].targets.push({ className: '', methodName: '' }); renderHookGroupRows(); } }
-function removeHookGroupTarget(i, t) { const g = hookGroupRowsData[i]; if (!g) return; g.targets.splice(t, 1); if (g.targets.length === 0) g.targets.push({ className: '', methodName: '' }); renderHookGroupRows(); }
-function updateHookGroupTarget(i, t, f, v) { const g = hookGroupRowsData[i]; if (g && g.targets[t]) g.targets[t][f] = v; }
-function renderHookGroupRows() { const c = document.getElementById('hookGroupRowsContainer'); if (!c) return; c.innerHTML = ''; if (hookGroupRowsData.length === 0) { c.innerHTML = HOOK_GROUP_EMPTY; return; } hookGroupRowsData.forEach((g, i) => c.appendChild(buildHookGroupCard(g, i, ''))); }
-/* --- dialog config --- */
-function addDcHookGroupRow(d) { dcHookGroupRowsData.push(newHookGroup(d)); renderDcHookGroupRows(); }
-function removeDcHookGroupRow(i) { dcHookGroupRowsData.splice(i, 1); renderDcHookGroupRows(); }
-function updateDcHookGroupField(i, f, v) { if (dcHookGroupRowsData[i]) dcHookGroupRowsData[i][f] = v; }
-function addDcHookGroupTarget(i) { if (dcHookGroupRowsData[i]) { dcHookGroupRowsData[i].targets.push({ className: '', methodName: '' }); renderDcHookGroupRows(); } }
-function removeDcHookGroupTarget(i, t) { const g = dcHookGroupRowsData[i]; if (!g) return; g.targets.splice(t, 1); if (g.targets.length === 0) g.targets.push({ className: '', methodName: '' }); renderDcHookGroupRows(); }
-function updateDcHookGroupTarget(i, t, f, v) { const g = dcHookGroupRowsData[i]; if (g && g.targets[t]) g.targets[t][f] = v; }
-function renderDcHookGroupRows() { const c = document.getElementById('dcHookGroupRowsContainer'); if (!c) return; c.innerHTML = ''; if (dcHookGroupRowsData.length === 0) { c.innerHTML = HOOK_GROUP_EMPTY; return; } dcHookGroupRowsData.forEach((g, i) => c.appendChild(buildHookGroupCard(g, i, 'Dc'))); }
-
-function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal','requestStatusModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); }
-function applyCategoryFilter(cat) { const items = document.querySelectorAll('.apk-card'), al = document.getElementById('searchEmptyAlert'); let tm = 0; items.forEach(b => { if (cat === 'all' || b.getAttribute('data-target-cat') === cat) { b.classList.remove('hidden'); tm++; } else b.classList.add('hidden'); }); if (al) al.style.display = tm > 0 ? 'none' : 'block'; closeActiveOverlays(); }
-function executeApkSearch() { const q = document.getElementById('searchInput').value.toLowerCase(); const g = document.getElementById('apkDisplayGrid'), al = document.getElementById('searchEmptyAlert'), pc = document.getElementById('loadMoreContainer'); if (q.trim() === '') { renderGridCards(); return; } if (!g) return; g.innerHTML = ''; let s = false; internalApksData.forEach((item, i) => { if ((item.name||'').toLowerCase().includes(q)) { s = true; const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', item.category); card.setAttribute('data-target-droid', item.android); card.innerHTML = `<div class="apk-top-flex"><div class="apk-icon-frame"><img src="${item.imageUrl||''}" onerror="this.style.display='none';this.parentElement.innerHTML='${getCardDefaultIcon(item)}';"></div><div class="apk-main-info"><span class="apk-title">${item.name}</span><span class="apk-version">${item.version}</span><div class="apk-badge-row">${buildBadgeRow(item)}</div></div></div><div class="apk-desc-area">${item.description||''}</div><div class="card-action-row"><a href="${item.downloadUrl||'#'}" target="_blank" onclick="incrementVisit('${(item.packageName || item.name || '').replace(/\./g, '_')}')" class="download-action-btn">Download</a><button class="share-action-btn" onclick="shareApkCard(${i})">🔗</button></div>`; g.appendChild(card); } }); if (al) al.style.display = s ? 'none' : 'block'; if (pc) pc.style.display = 'none'; }
-async function shareApkCard(i) { const item = internalApksData[i]; if (!item) return; const slug = String(item.name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, ''); const url = `${window.location.origin}${window.location.pathname.replace(/index\.html$/,'').replace(/\/?$/, '/')}share/${slug}.html`; const text = url; if (navigator.share) { try { await navigator.share({ title: item.name, text }); } catch(_) {} return; } try { await navigator.clipboard.writeText(text); alert(`🔗 Info "${item.name}" disalin!`); } catch(_) { prompt('Salin:', text); } }
-function handleModderProfileModal() { alert('MMK Modder Engine\n\nLead Software Modificator\nEkosistem Aplikasi Android internal MMK Team.'); }
-
-window.addEventListener('DOMContentLoaded', () => { initializeCatalogueEngine(); syncSecurityAccessState(); loadPublicRequestStatus(); });
-
-// === FORCE_CLEAN_SIDEBAR ===
-// Script ini berjalan otomatis untuk menghapus semua warna di sidebar
-document.addEventListener('DOMContentLoaded', function() {
-    setInterval(() => {
-        document.querySelectorAll('.sidebar-item-btn').forEach(el => {
-            el.removeAttribute('style');
-        });
-    }, 500);
-});
-
-
-function adjustDevVisits(change) {
-    const input = document.getElementById('dcVisitsInline');
-    if(input) {
-        let val = parseInt(input.value) || 0;
-        val = Math.max(0, val + change); // Tidak boleh minus
-        input.value = val;
-    }
-}
+];
