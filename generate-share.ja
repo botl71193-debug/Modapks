@@ -19,6 +19,18 @@ const esc = s => String(s == null ? '' : s)
 const slugify = n => String(n || '').toLowerCase().trim()
   .replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '');
 const abs = u => !u ? DEFAULT_IMG : (/^https?:\/\//i.test(u) ? u : (u.startsWith('//') ? 'https:' + u : BASE + u.replace(/^\.?\//, '')));
+// Ikon bertipe data: (base64) tidak bisa dipakai preview -> simpan jadi file gambar
+function imgUrl(a, slug) {
+  const u = a.imageUrl || '';
+  const m = /^data:image\/(png|jpe?g|webp|gif);base64,(.+)$/i.exec(u);
+  if (m) {
+    const ext = m[1].toLowerCase().replace('jpeg', 'jpg');
+    fs.mkdirSync(path.join(__dirname, 'share', 'img'), { recursive: true });
+    fs.writeFileSync(path.join(__dirname, 'share', 'img', slug + '.' + ext), Buffer.from(m[2], 'base64'));
+    return BASE + 'share/img/' + slug + '.' + ext;
+  }
+  return abs(u);
+}
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
 fs.mkdirSync(path.join(__dirname, 'share'), { recursive: true });
@@ -26,9 +38,9 @@ let n = 0;
 for (const a of list) {
   const slug = slugify(a.name);
   if (!slug) continue;
-  const title = esc(a.name) + (a.version ? ' ' + esc(a.version) : '') + ' | MMK MODS';
+  const title = esc(a.name) + (a.version ? ' ' + esc(a.version) : '');
   const desc = esc(cut(a.description, 180) || DEFAULT_DESC);
-  const img = esc(abs(a.imageUrl));
+  const img = esc(BASE + 'share/img/' + slug + '.png');
   const url = esc(BASE + 'share/' + slug + '.html');
   const dl = esc(a.downloadUrl || '#');
   const html = `<!DOCTYPE html>
@@ -45,6 +57,8 @@ for (const a of list) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(a.name)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
@@ -63,7 +77,7 @@ body{padding:20px;display:flex;align-items:center;justify-content:center;min-hei
 <div class="share-page-card">
   <div class="apk-card">
     <div class="apk-top-flex">
-      <div class="apk-icon-frame"><img src="${img}" alt="${esc(a.name)}" onerror="this.style.display='none'"></div>
+      <div class="apk-icon-frame"><img src="${esc(abs(a.imageUrl))}" alt="${esc(a.name)}" onerror="this.style.display='none'"></div>
       <div class="apk-main-info">
         <span class="apk-title">${esc(a.name)}</span>
         <span class="apk-version">Versi ${esc(a.version || '1.0')}</span>
@@ -85,4 +99,8 @@ body{padding:20px;display:flex;align-items:center;justify-content:center;min-hei
   fs.writeFileSync(path.join(__dirname, 'share', slug + '.html'), html);
   n++;
 }
+fs.writeFileSync(path.join(__dirname, 'share', '_data.json'), JSON.stringify(list.map(a => ({
+  slug: slugify(a.name), name: a.name || '', version: a.version || '', description: a.description || '',
+  size: a.size || '', android: a.android || '', category: a.category || '', imageUrl: a.imageUrl || ''
+})).filter(a => a.slug)));
 console.log('Selesai: ' + n + ' halaman share dibuat di folder share/');
