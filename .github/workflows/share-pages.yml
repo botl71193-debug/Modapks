@@ -4,6 +4,7 @@ on:
     paths:
       - 'apks.js'
       - 'generate-share.js'
+      - 'make-cards.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,7 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
       - run: node generate-share.js
+      - run: python3 make-cards.py
       - name: Commit hasil
         run: |
           git config user.name "github-actions"
