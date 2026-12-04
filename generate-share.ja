@@ -1,0 +1,88 @@
+/**
+ * Generator halaman share statis (supaya preview WhatsApp/Telegram benar).
+ * Jalankan:  node generate-share.js
+ * Membaca apks.js -> membuat share/<slug>.html untuk tiap aplikasi.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const BASE = 'https://botl71193-debug.github.io/Modapks/';
+const DEFAULT_IMG = 'https://diverse-aqua-iq7wghij.edgeone.app/M.png';
+const DEFAULT_DESC = 'Ekosistem & Database Aplikasi Android Modded Premium dari MMK Team.';
+
+const src = fs.readFileSync(path.join(__dirname, 'apks.js'), 'utf8');
+const list = new Function(src + '\nreturn (typeof apks !== "undefined") ? apks : [];')();
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+  .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const slugify = n => String(n || '').toLowerCase().trim()
+  .replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '');
+const abs = u => !u ? DEFAULT_IMG : (/^https?:\/\//i.test(u) ? u : (u.startsWith('//') ? 'https:' + u : BASE + u.replace(/^\.?\//, '')));
+const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+
+fs.mkdirSync(path.join(__dirname, 'share'), { recursive: true });
+let n = 0;
+for (const a of list) {
+  const slug = slugify(a.name);
+  if (!slug) continue;
+  const title = esc(a.name) + (a.version ? ' ' + esc(a.version) : '') + ' | MMK MODS';
+  const desc = esc(cut(a.description, 180) || DEFAULT_DESC);
+  const img = esc(abs(a.imageUrl));
+  const url = esc(BASE + 'share/' + slug + '.html');
+  const dl = esc(a.downloadUrl || '#');
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MMK | MODS">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:alt" content="${esc(a.name)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="${img}">
+<link rel="stylesheet" href="../style.css">
+<style>
+body{padding:20px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.share-page-card{max-width:420px;width:100%}
+.apk-icon-frame{width:84px;height:84px}
+.apk-title{white-space:normal!important;font-size:1.3rem}
+.share-back-link{display:block;text-align:center;margin-top:14px;color:var(--text-dim);font-size:.82rem;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="share-page-card">
+  <div class="apk-card">
+    <div class="apk-top-flex">
+      <div class="apk-icon-frame"><img src="${img}" alt="${esc(a.name)}" onerror="this.style.display='none'"></div>
+      <div class="apk-main-info">
+        <span class="apk-title">${esc(a.name)}</span>
+        <span class="apk-version">Versi ${esc(a.version || '1.0')}</span>
+        <div class="apk-badge-row">
+          <span class="apk-badge">💾 ${esc(a.size || '0 MB')}</span>
+          <span class="apk-badge">🤖 ${esc(a.android || '5.0+')}</span>
+          <span class="apk-badge">📁 ${esc(a.category || 'General')}</span>
+        </div>
+      </div>
+    </div>
+    <div class="apk-desc-area">${esc(a.description || DEFAULT_DESC)}</div>
+    <a href="${dl}" target="_blank" rel="noopener" class="download-action-btn">⬇️ DOWNLOAD</a>
+  </div>
+  <a href="${BASE}" class="share-back-link">🔎 Lihat Aplikasi Lain di MMK MODS</a>
+</div>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(__dirname, 'share', slug + '.html'), html);
+  n++;
+}
+console.log('Selesai: ' + n + ' halaman share dibuat di folder share/');
