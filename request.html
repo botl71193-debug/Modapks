@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Request Mod Aplikasi | MMK MODS</title>
+<meta name="description" content="Mau request mod aplikasi atau game? Isi nama, versi, link Play Store, fitur yang diinginkan dan nomor WhatsApp kamu.">
+<link rel="canonical" href="https://botl71193-debug.github.io/Modapks/request.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MMK | MODS">
+<meta property="og:url" content="https://botl71193-debug.github.io/Modapks/request.html">
+<meta property="og:title" content="Request Mod Aplikasi | MMK MODS">
+<meta property="og:description" content="Isi formulir singkat untuk request mod aplikasi atau game favoritmu.">
+<meta property="og:image" content="https://diverse-aqua-iq7wghij.edgeone.app/M.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Request Mod Aplikasi | MMK MODS">
+<meta name="twitter:description" content="Isi formulir singkat untuk request mod aplikasi atau game favoritmu.">
+<meta name="twitter:image" content="https://diverse-aqua-iq7wghij.edgeone.app/M.png">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding:20px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.req-wrap{max-width:420px;width:100%}
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px}
+.brand img{width:28px;height:28px;border-radius:6px}
+.brand span{font-weight:900;letter-spacing:1.5px;color:#fff;font-size:.95rem}
+.req-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:18px}
+.req-card h1{font-size:1.15rem;color:#fff;margin-bottom:4px}
+.req-card p.sub{font-size:.8rem;color:var(--text-dim);margin-bottom:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.req-star{color:#f43f5e}
+.hint{font-size:.7rem;color:var(--text-muted)}
+.err{font-size:.75rem;color:#f87171;min-height:1em}
+#sendBtn{background:#0ea5e9;width:100%;margin-top:14px;border:0;cursor:pointer}
+#sendBtn:disabled{opacity:.6}
+.ok-box{text-align:center;padding:20px 6px;color:#e2e8f0}
+.ok-box b{display:block;font-size:1.1rem;margin-bottom:6px}
+.back{display:block;text-align:center;margin-top:14px;color:var(--text-dim);font-size:.82rem;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="req-wrap">
+  <div class="brand"><img src="https://diverse-aqua-iq7wghij.edgeone.app/M.png" alt="MMK MODS"><span>MMK | MODS</span></div>
+  <div class="req-card" id="card">
+    <h1>💡 Request Mod Aplikasi</h1>
+    <p class="sub">Isi data di bawah. Nomor WhatsApp wajib agar kami bisa menghubungi kamu.</p>
+    <div class="stack">
+      <div class="form-group"><label>Nama Aplikasi / Game <span class="req-star">*</span></label><input type="text" id="fName" maxlength="80" autocomplete="off"></div>
+      <div class="form-group"><label>Versi</label><input type="text" id="fVersion" maxlength="30" placeholder="contoh: 3.2.1 (kosongkan jika terbaru)" autocomplete="off"></div>
+      <div class="form-group"><label>Link Play Store <span class="req-star">*</span></label><input type="url" id="fLink" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." autocomplete="off"></div>
+      <div class="form-group"><label>Keterangan Fitur yang Diinginkan</label><textarea id="fFeat" rows="4" maxlength="600" placeholder="contoh: unlock premium, tanpa iklan, unlimited koin"></textarea></div>
+      <div class="form-group"><label>No. WhatsApp <span class="req-star">*</span></label><input type="tel" id="fWa" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" autocomplete="tel"><span class="hint">Hanya dipakai untuk menanyakan detail request kamu.</span></div>
+      <div class="err" id="err"></div>
+    </div>
+    <button class="download-action-btn" id="sendBtn" type="button">KIRIM REQUEST 🚀</button>
+  </div>
+  <a href="https://botl71193-debug.github.io/Modapks/" class="back">🔎 Lihat Aplikasi di MMK MODS</a>
+</div>
+<script>
+(function () {
+  var FIREBASE_URL = "https://mmkmodz-6a617-default-rtdb.firebaseio.com";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function normalizeWa(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+    else if (d.indexOf('8') === 0) d = '62' + d;
+    return (d.length >= 10 && d.length <= 15) ? d : '';
+  }
+  function validLink(u) {
+    try { var x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; }
+  }
+
+  // Bisa diisi otomatis lewat URL: request.html?name=...&version=...
+  var q = new URLSearchParams(location.search);
+  if (q.get('name')) $('fName').value = q.get('name');
+  if (q.get('version')) $('fVersion').value = q.get('version');
+  if (q.get('link')) $('fLink').value = q.get('link');
+
+  $('sendBtn').addEventListener('click', function () {
+    var name = $('fName').value.trim(), version = $('fVersion').value.trim(),
+        link = $('fLink').value.trim(), feat = $('fFeat').value.trim(),
+        wa = normalizeWa($('fWa').value), err = $('err');
+    err.textContent = '';
+    if (!name) { err.textContent = 'Nama aplikasi wajib diisi.'; return; }
+    if (!validLink(link)) { err.textContent = 'Isi link Play Store yang valid (diawali https://).'; return; }
+    if (!wa) { err.textContent = 'Nomor WhatsApp wajib diisi dengan benar (contoh 08123456789).'; return; }
+
+    var btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Mengirim...';
+    fetch(FIREBASE_URL + '/app_requests.json', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name, version: version, playstoreUrl: link, features: feat, whatsapp: wa,
+        date: new Date().toLocaleString('id-ID'), timestamp: Date.now()
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      $('card').innerHTML = '<div class="ok-box"><b>✅ Request terkirim!</b>Terima kasih. Kami akan menghubungi kamu lewat WhatsApp jika ada yang perlu ditanyakan.</div>';
+    }).catch(function () {
+      err.textContent = 'Gagal mengirim. Cek koneksi lalu coba lagi.';
+      btn.disabled = false; btn.textContent = 'KIRIM REQUEST 🚀';
+    });
+  });
+})();
+</script>
+</body>
+</html>
