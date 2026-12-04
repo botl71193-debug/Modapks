@@ -10,8 +10,27 @@ const BASE = 'https://botl71193-debug.github.io/Modapks/';
 const DEFAULT_IMG = 'https://diverse-aqua-iq7wghij.edgeone.app/M.png';
 const DEFAULT_DESC = 'Ekosistem & Database Aplikasi Android Modded Premium dari MMK Team.';
 
-const src = fs.readFileSync(path.join(__dirname, 'apks.js'), 'utf8');
-const list = new Function(src + '\nreturn (typeof apks !== "undefined") ? apks : [];')();
+const apksPath = path.join(__dirname, 'apks.js');
+if (!fs.existsSync(apksPath)) {
+  console.error('GAGAL: apks.js tidak ditemukan di folder utama repo (sejajar dengan generate-share.js).');
+  console.error('File di folder ini: ' + fs.readdirSync(__dirname).join(', '));
+  process.exit(1);
+}
+let list = [];
+try {
+  const src = fs.readFileSync(apksPath, 'utf8');
+  // apks.js dibuat untuk browser, jadi sediakan objek browser palsu agar tidak error
+  const store = {};
+  const fakeLS = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const win = {};
+  const run = new Function('window', 'localStorage', 'sessionStorage', 'document', 'navigator', 'self', 'globalThis',
+    src + '\nreturn (typeof apks !== "undefined") ? apks : (window.apks || []);');
+  list = run(win, fakeLS, fakeLS, {}, {}, win, win);
+  if (!Array.isArray(list)) throw new Error('isi variabel apks bukan array');
+} catch (e) {
+  console.error('GAGAL membaca apks.js: ' + e.message);
+  process.exit(1);
+}
 
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
