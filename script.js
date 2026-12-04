@@ -703,7 +703,7 @@ function submitUserModRequest() {
     const ver = document.getElementById('reqAppVersion').value.trim(), feat = document.getElementById('reqAppFeatures').value.trim();
     const wa = normalizeWaNumber(document.getElementById('reqAppWa').value);
     if (!n || !p) { alert('Isi nama & link!'); return; }
-    if (!wa) { alert('No. WhatsApp wajib diisi dengan benar (contoh 08123456789).'); return; }
+    if (!wa) { alert('No. WhatsApp wajib diisi dengan benar (contoh 08123456789). Mohon kerjasamanya no hp dimintakan untuk menanyakan terkait apk yang akan di mod.'); return; }
     
     const btn = document.querySelector('#requestModModal .download-action-btn[onclick="submitUserModRequest()"]');
     const oldText = btn.innerHTML;
