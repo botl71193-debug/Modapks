@@ -581,75 +581,6 @@ function renderGridCards() {
     if (pag) { if (totalPages > 1) { pag.style.display = 'block'; let html = '<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">'; for (let i=1;i<=totalPages;i++) { const a = i===currentPage; html += `<button style="${a?'background:#0ea5e9;color:#fff;border-color:#0ea5e9;':'background:rgba(14,165,233,0.15);color:#0ea5e9;border-color:rgba(14,165,233,0.4);'}font-weight:bold;padding:6px 12px;border-radius:6px;border-width:1px;border-style:solid;cursor:pointer;" onclick="changePage(${i})">${i}</button>`; } pag.innerHTML = html + '</div>'; } else pag.style.display = 'none'; }
 }
 
-/* ============ ADMIN LOGIN (FIREBASE AUTHENTICATION) ============ */
-// Isi dengan "Web API Key" dari Firebase Console > Project settings > General
-const FIREBASE_API_KEY = "AIzaSyArYhq5xLLVHXODPdrdm-GTDsxaaJqU7EY";
-const FB_AUTH_KEY = 'mmk_fb_admin_auth';
-function fbReadAuth() { try { return JSON.parse(localStorage.getItem(FB_AUTH_KEY) || 'null'); } catch (e) { return null; } }
-function fbIsSignedIn() { const a = fbReadAuth(); return !!(a && a.refreshToken); }
-function fbSaveAuth(d) {
-    const old = fbReadAuth() || {};
-    localStorage.setItem(FB_AUTH_KEY, JSON.stringify({
-        idToken: d.idToken || d.id_token, refreshToken: d.refreshToken || d.refresh_token,
-        email: d.email || old.email || '', expiresAt: Date.now() + ((parseInt(d.expiresIn || d.expires_in, 10) || 3600) * 1000)
-    }));
-}
-function fbSignOut() { localStorage.removeItem(FB_AUTH_KEY); }
-function fbSignOutAndRefresh() { fbSignOut(); fetchAndRenderRequests(); }
-function fbAuthErrorText(d) {
-    const m = (d && d.error && d.error.message) || '';
-    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) return 'Email atau password salah.';
-    if (/TOO_MANY_ATTEMPTS/.test(m)) return 'Terlalu banyak percobaan. Coba lagi beberapa menit.';
-    if (/USER_DISABLED/.test(m)) return 'Akun dinonaktifkan.';
-    if (/API_KEY/.test(m)) return 'FIREBASE_API_KEY salah.';
-    return 'Login gagal' + (m ? ' (' + m + ')' : '.');
-}
-async function fbSignIn(email, password) {
-    if (FIREBASE_API_KEY.indexOf('ISI_') === 0) throw new Error('FIREBASE_API_KEY belum diisi di script.js');
-    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FIREBASE_API_KEY, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(fbAuthErrorText(d));
-    fbSaveAuth(d);
-}
-async function fbGetToken() {
-    const a = fbReadAuth(); if (!a) return null;
-    if (a.idToken && Date.now() < a.expiresAt - 60000) return a.idToken;
-    const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY, {
-        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
-    });
-    const d = await r.json();
-    if (!r.ok) { fbSignOut(); return null; }
-    fbSaveAuth(d);
-    return (fbReadAuth() || {}).idToken || null;
-}
-// Fetch ke Realtime Database sebagai admin (membawa token login)
-async function adminDb(path, opts) {
-    const t = await fbGetToken();
-    if (!t) throw new Error('Belum login admin');
-    return fetch(FIREBASE_URL + path + (path.indexOf('?') > -1 ? '&' : '?') + 'auth=' + encodeURIComponent(t), opts);
-}
-function renderAdminLogin(container, msg) {
-    container.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;">' +
-        '<p style="color:#cbd5e1;font-size:0.85rem;text-align:center;">🔐 Login admin untuk melihat request &amp; mengubah status</p>' +
-        '<div class="form-group"><label>Email Admin</label><input type="email" id="fbAdminEmail" autocomplete="username"></div>' +
-        '<div class="form-group"><label>Password</label><input type="password" id="fbAdminPass" autocomplete="current-password"></div>' +
-        '<div id="fbAdminErr" style="color:#f87171;font-size:0.78rem;min-height:1em;text-align:center;">' + escHtmlReq(msg || '') + '</div>' +
-        '<button class="download-action-btn" id="fbAdminBtn" style="background:#0ea5e9;border:0;cursor:pointer;">MASUK</button></div>';
-    const btn = document.getElementById('fbAdminBtn');
-    btn.onclick = async function () {
-        const em = document.getElementById('fbAdminEmail').value.trim(), pw = document.getElementById('fbAdminPass').value;
-        const err = document.getElementById('fbAdminErr');
-        if (!em || !pw) { err.textContent = 'Isi email dan password.'; return; }
-        btn.disabled = true; btn.textContent = 'Masuk...';
-        try { await fbSignIn(em, pw); fetchAndRenderRequests(); }
-        catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'MASUK'; }
-    };
-}
-
 /* ============ DEV REQUEST LIST (FIREBASE) ============ */
 function openDevRequestListModal() {
     closeActiveOverlays();
@@ -660,17 +591,13 @@ function openDevRequestListModal() {
 
 function fetchAndRenderRequests() {
     const container = document.getElementById('devRequestListContainer');
-    if (!fbIsSignedIn()) { renderAdminLogin(container); return; }
     container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Memuat data dari server...</p>';
     
-    adminDb("/app_requests.json")
-    .then(res => {
-        if (res.status === 401 || res.status === 403) { fbSignOut(); renderAdminLogin(container, 'Akun ini tidak punya akses admin.'); throw new Error('__auth'); }
-        return res.json();
-    })
+    fetch(FIREBASE_URL + "/app_requests.json")
+    .then(res => res.json())
     .then(data => {
-        container.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:#94a3b8;margin-bottom:4px;"><span>🔐 ' + escHtmlReq((fbReadAuth() || {}).email || 'Admin') + '</span><button onclick="fbSignOutAndRefresh()" style="background:none;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:3px 10px;font-size:0.7rem;cursor:pointer;">Keluar</button></div>';
-        if(!data) { container.insertAdjacentHTML('beforeend', '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada request dari user.</p>'); return; }
+        container.innerHTML = '';
+        if(!data) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada request dari user.</p>'; return; }
         
         const sortedKeys = Object.keys(data).sort((a,b) => (data[b].timestamp||0) - (data[a].timestamp||0));
         
@@ -698,17 +625,14 @@ function fetchAndRenderRequests() {
             container.appendChild(div);
         });
     }).catch(e => {
-        if (e && e.message === '__auth') return;
-        container.innerHTML = '<p style="text-align:center;color:var(--danger);padding:20px;">' + escHtmlReq(e && e.message === 'Belum login admin' ? 'Sesi login habis. Silakan login lagi.' : 'Gagal memuat data. Cek koneksi internet.') + '</p>';
-        if (e && e.message === 'Belum login admin') setTimeout(function () { renderAdminLogin(container); }, 1200);
+        container.innerHTML = '<p style="text-align:center;color:var(--danger);padding:20px;">Gagal memuat data. Cek koneksi internet.</p>';
     });
 }
 
 function deleteRequest(key) {
     if(!confirm('Hapus request ini dari database?')) return;
-    Promise.all([adminDb(`/app_requests/${key}.json`, { method: 'DELETE' }), adminDb(`/request_status/${key}.json`, { method: 'DELETE' })])
-    .then(rs => { if (rs.some(r => !r.ok)) throw new Error('Firebase menolak (cek login/rules)'); fetchAndRenderRequests(); loadPublicRequestStatus(); })
-    .catch(e => alert('❌ Gagal menghapus: ' + e.message));
+    Promise.all([fetch(FIREBASE_URL + `/app_requests/${key}.json`, { method: 'DELETE' }), fetch(FIREBASE_URL + `/request_status/${key}.json`, { method: 'DELETE' })])
+    .then(() => { fetchAndRenderRequests(); loadPublicRequestStatus(); });
 }
 
 /* ============ REQUEST MOD SUBMIT ============ */
@@ -755,8 +679,8 @@ function setRequestStatus(key, status) {
     // Salinan publik TANPA nomor WhatsApp
     const pub = { name: req.name || '', version: req.version || '', features: req.features || '', playstoreUrl: req.playstoreUrl || '', status: status, updatedAt: now };
     Promise.all([
-        adminDb(`/app_requests/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: status, statusAt: now }) }),
-        adminDb(`/request_status/${key}.json`, { method: 'PUT', body: JSON.stringify(pub) })
+        fetch(FIREBASE_URL + `/app_requests/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: status, statusAt: now }) }),
+        fetch(FIREBASE_URL + `/request_status/${key}.json`, { method: 'PUT', body: JSON.stringify(pub) })
     ]).then(function (rs) {
         if (rs.some(function (r) { return !r.ok; })) throw new Error('Firebase menolak (cek rules)');
         fetchAndRenderRequests(); loadPublicRequestStatus();
@@ -945,10 +869,11 @@ function saveDialogConfigSettings() {
         apkVisits[pkgKeyToSave] = newVisits;
         
         // 2. Kirim ke Firebase
-        const visitReq = { method: 'PUT', body: String(newVisits) };
-        const visitPath = '/apk_visits/' + pkgKeyToSave + '.json';
-        (fbIsSignedIn() ? adminDb(visitPath, visitReq) : fetch(FIREBASE_URL + visitPath, visitReq)).then(res => {
-            if(!res.ok) { console.error('Gagal sync visit ke Firebase'); alert('⚠️ Angka ⎙ belum tersimpan ke server. Login admin dulu lewat 📬 Daftar Request Mod, lalu simpan lagi.'); }
+        fetch(FIREBASE_URL + '/apk_visits/' + pkgKeyToSave + '.json', {
+            method: 'PUT',
+            body: String(newVisits)
+        }).then(res => {
+            if(!res.ok) console.error('Gagal sync visit ke Firebase');
         }).catch(e => console.error('Error sync visit:', e));
     }
     // ==========================================
