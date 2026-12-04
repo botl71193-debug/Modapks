@@ -69,7 +69,7 @@ const rahasiaHTML = `
   </ul>
   <div class="sidebar-divider"></div>
   <div class="sidebar-label">Interaksi Komunitas</div>
-  <ul class="sidebar-menu-list"><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestModModal()">Request Mod Aplikasi</div></li></ul>
+  <ul class="sidebar-menu-list"><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestModModal()">Request Mod Aplikasi</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="shareRequestLink()">🔗 Bagikan Link Request</div></li></ul>
   
   <div class="sidebar-divider dev-only-block"></div>
   <div class="sidebar-label dev-only-block" style="color: var(--dev-color);">Dev Full Database Tool</div>
@@ -390,7 +390,7 @@ const rahasiaHTML = `
 <div class="modal-box dev-panel-modal" id="requestModModal">
   <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
   <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">💡 FORMULIR REQUEST MOD</h3>
-  <div class="form-mobile-vertical-stack"><div class="form-group"><label>Nama Aplikasi / Game</label><input type="text" id="reqAppName"></div><div class="form-group"><label>Link Play Store / Sumber Resmi</label><input type="text" id="reqAppPlaystore"></div></div>
+  <div class="form-mobile-vertical-stack"><div class="form-group"><label>Nama Aplikasi / Game *</label><input type="text" id="reqAppName"></div><div class="form-group"><label>Versi</label><input type="text" id="reqAppVersion"></div><div class="form-group"><label>Link Play Store *</label><input type="text" id="reqAppPlaystore"></div><div class="form-group"><label>Keterangan Fitur</label><textarea id="reqAppFeatures" rows="3"></textarea></div><div class="form-group"><label>No. WhatsApp * (wajib)</label><input type="tel" id="reqAppWa" placeholder="08xxxxxxxxxx"></div></div>
   <div class="form-btn-row" style="margin-top: 15px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:#0ea5e9;" onclick="submitUserModRequest()">KIRIM REQUEST 🚀</button></div>
 </div>
 
@@ -601,8 +601,10 @@ function fetchAndRenderRequests() {
             div.style.cssText = 'background:rgba(14,165,233,0.05);padding:12px;border-radius:8px;border:1px solid rgba(14,165,233,0.2);';
             div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;">
                 <div>
-                    <strong style="color:#fff;font-size:0.95rem;">${req.name}</strong><br>
-                    <a href="${req.playstoreUrl}" target="_blank" style="font-size:0.8rem;color:#0ea5e9;text-decoration:none;display:inline-block;margin-top:4px;">🔗 Buka Link Source</a><br>
+                    <strong style="color:#fff;font-size:0.95rem;">${escHtmlReq(req.name)}</strong>${req.version ? ' <span style="font-size:0.75rem;color:#94a3b8;">v' + escHtmlReq(req.version) + '</span>' : ''}<br>
+                    <a href="${safeHttpUrl(req.playstoreUrl)}" target="_blank" rel="noopener" style="font-size:0.8rem;color:#0ea5e9;text-decoration:none;display:inline-block;margin-top:4px;">🔗 Buka Link Source</a><br>
+                    ${req.features ? '<span style="font-size:0.78rem;color:#cbd5e1;display:block;margin-top:4px;white-space:pre-wrap;">✨ ' + escHtmlReq(req.features) + '</span>' : ''}
+                    ${req.whatsapp ? '<a href="https://wa.me/' + escHtmlReq(String(req.whatsapp).replace(/\D/g,'')) + '" target="_blank" rel="noopener" style="font-size:0.8rem;color:#22c55e;text-decoration:none;display:inline-block;margin-top:4px;">💬 WA: ' + escHtmlReq(req.whatsapp) + '</a><br>' : ''}
                     <span style="font-size:0.7rem;color:#64748b;display:inline-block;margin-top:4px;">🕒 ${req.date}</span>
                 </div>
                 <button onclick="deleteRequest('${key}')" class="action-trigger-btn" style="padding:4px 10px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;color:#ef4444;">🗑️</button>
@@ -621,10 +623,17 @@ function deleteRequest(key) {
 }
 
 /* ============ REQUEST MOD SUBMIT ============ */
-function openRequestModModal() { closeActiveOverlays(); document.getElementById('reqAppName').value = ''; document.getElementById('reqAppPlaystore').value = ''; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('requestModModal').classList.add('active'); }
+function normalizeWaNumber(raw) { let d = String(raw || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('0') === 0) d = '62' + d.slice(1); else if (d.indexOf('8') === 0) d = '62' + d; return (d.length >= 10 && d.length <= 15) ? d : ''; }
+function escHtmlReq(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function safeHttpUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? escHtmlReq(u) : '#'; }
+function shareRequestLink() { const url = window.location.origin + window.location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/') + 'request.html'; if (navigator.share) { navigator.share({ title: 'Request Mod Aplikasi | MMK MODS', text: 'Mau request mod aplikasi? Isi formulirnya di sini:\n' + url }).catch(function(){}); return; } navigator.clipboard.writeText(url).then(function(){ alert('🔗 Link request disalin:\n' + url); }).catch(function(){ prompt('Salin link:', url); }); }
+function openRequestModModal() { closeActiveOverlays(); document.getElementById('reqAppName').value = ''; document.getElementById('reqAppPlaystore').value = ''; ['reqAppVersion','reqAppFeatures','reqAppWa'].forEach(function(id){ document.getElementById(id).value = ''; }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('requestModModal').classList.add('active'); }
 function submitUserModRequest() { 
-    const n = document.getElementById('reqAppName').value.trim(), p = document.getElementById('reqAppPlaystore').value.trim(); 
-    if (!n || !p) { alert('Isi nama & link!'); return; } 
+    const n = document.getElementById('reqAppName').value.trim(), p = document.getElementById('reqAppPlaystore').value.trim();
+    const ver = document.getElementById('reqAppVersion').value.trim(), feat = document.getElementById('reqAppFeatures').value.trim();
+    const wa = normalizeWaNumber(document.getElementById('reqAppWa').value);
+    if (!n || !p) { alert('Isi nama & link!'); return; }
+    if (!wa) { alert('No. WhatsApp wajib diisi dengan benar (contoh 08123456789).'); return; }
     
     const btn = document.querySelector('#requestModModal .download-action-btn[onclick="submitUserModRequest()"]');
     const oldText = btn.innerHTML;
@@ -633,7 +642,10 @@ function submitUserModRequest() {
 
     const payload = {
         name: n,
+        version: ver,
         playstoreUrl: p,
+        features: feat,
+        whatsapp: wa,
         date: new Date().toLocaleString('id-ID'),
         timestamp: Date.now()
     };
@@ -918,29 +930,7 @@ function renderDcHookGroupRows() { const c = document.getElementById('dcHookGrou
 function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); }
 function applyCategoryFilter(cat) { const items = document.querySelectorAll('.apk-card'), al = document.getElementById('searchEmptyAlert'); let tm = 0; items.forEach(b => { if (cat === 'all' || b.getAttribute('data-target-cat') === cat) { b.classList.remove('hidden'); tm++; } else b.classList.add('hidden'); }); if (al) al.style.display = tm > 0 ? 'none' : 'block'; closeActiveOverlays(); }
 function executeApkSearch() { const q = document.getElementById('searchInput').value.toLowerCase(); const g = document.getElementById('apkDisplayGrid'), al = document.getElementById('searchEmptyAlert'), pc = document.getElementById('loadMoreContainer'); if (q.trim() === '') { renderGridCards(); return; } if (!g) return; g.innerHTML = ''; let s = false; internalApksData.forEach((item, i) => { if ((item.name||'').toLowerCase().includes(q)) { s = true; const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', item.category); card.setAttribute('data-target-droid', item.android); card.innerHTML = `<div class="apk-top-flex"><div class="apk-icon-frame"><img src="${item.imageUrl||''}" onerror="this.style.display='none';this.parentElement.innerHTML='${getCardDefaultIcon(item)}';"></div><div class="apk-main-info"><span class="apk-title">${item.name}</span><span class="apk-version">${item.version}</span><div class="apk-badge-row">${buildBadgeRow(item)}</div></div></div><div class="apk-desc-area">${item.description||''}</div><div class="card-action-row"><a href="${item.downloadUrl||'#'}" target="_blank" onclick="incrementVisit('${(item.packageName || item.name || '').replace(/\./g, '_')}')" class="download-action-btn">Download</a><button class="share-action-btn" onclick="shareApkCard(${i})">🔗</button></div>`; g.appendChild(card); } }); if (al) al.style.display = s ? 'none' : 'block'; if (pc) pc.style.display = 'none'; }
-async function shareApkCard(i) {
-    const item = internalApksData[i];
-    if (!item) return;
-    const basePath = window.location.pathname.replace(/index\.html$/i, '').replace(/\/$/, '');
-    const url = `${window.location.origin}${basePath}/sharing.html?app=${encodeURIComponent(item.name || '')}`;
-    const description = String(item.description || 'Lihat informasi aplikasi ini di MMK MODS.').trim();
-    const shareText = `${item.name || 'Aplikasi'} — ${item.version || 'Versi terbaru'}\n\n${description}\n\nMMK | MODS`;
-    if (navigator.share) {
-        try {
-            await navigator.share({ title: `${item.name || 'Aplikasi'} | MMK MODS`, text: shareText, url });
-            return;
-        } catch (err) {
-            if (err && err.name === 'AbortError') return;
-        }
-    }
-    const copyText = `${shareText}\n\nLink: ${url}`;
-    try {
-        await navigator.clipboard.writeText(copyText);
-        alert(`🔗 Link berbagi ${item.name || 'aplikasi'} berhasil disalin!`);
-    } catch (_) {
-        prompt('Salin link berbagi berikut:', copyText);
-    }
-}
+async function shareApkCard(i) { const item = internalApksData[i]; if (!item) return; const slug = String(item.name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, ''); const url = `${window.location.origin}${window.location.pathname.replace(/index\.html$/,'').replace(/\/?$/, '/')}share/${slug}.html`; const text = `*${item.name}*\n\`${item.version||'-'}\`\n\n${item.description||''}\n\nLink:\n> ${url}`.trim(); if (navigator.share) { try { await navigator.share({ title: item.name, text }); } catch(_) {} return; } try { await navigator.clipboard.writeText(text); alert(`🔗 Info "${item.name}" disalin!`); } catch(_) { prompt('Salin:', text); } }
 function handleModderProfileModal() { alert('MMK Modder Engine\n\nLead Software Modificator\nEkosistem Aplikasi Android internal MMK Team.'); }
 
 window.addEventListener('DOMContentLoaded', () => { initializeCatalogueEngine(); syncSecurityAccessState(); });
