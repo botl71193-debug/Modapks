@@ -69,7 +69,7 @@ const rahasiaHTML = `
   </ul>
   <div class="sidebar-divider"></div>
   <div class="sidebar-label">Interaksi Komunitas</div>
-  <ul class="sidebar-menu-list"><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestModModal()">Request Mod Aplikasi</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="shareRequestLink()">🔗 Bagikan Link Request</div></li></ul>
+  <ul class="sidebar-menu-list"><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestModModal()">Request Mod Aplikasi</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="shareRequestLink()">🔗 Bagikan Link Request</div></li><li><div class="sidebar-item-btn" style="border-color: #0ea5e9; background: rgba(14,165,233,0.1);" onclick="openRequestStatusModal()">📋 Status Request</div></li></ul>
   
   <div class="sidebar-divider dev-only-block"></div>
   <div class="sidebar-label dev-only-block" style="color: var(--dev-color);">Dev Full Database Tool</div>
@@ -387,6 +387,12 @@ const rahasiaHTML = `
   <div id="listMemberContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
 </div>
 
+<div class="modal-box dev-panel-modal" id="requestStatusModal" style="max-height:85vh;overflow-y:auto;">
+  <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
+  <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">📋 STATUS REQUEST</h3>
+  <div id="requestStatusList" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
 <div class="modal-box dev-panel-modal" id="requestModModal">
   <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
   <h3 style="margin-bottom: 10px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(14,165,233,0.2); padding-bottom: 10px;">💡 FORMULIR REQUEST MOD</h3>
@@ -553,7 +559,7 @@ function buildBadgeRow(item) {
 }
 function getCardDefaultIcon(item) { if (item.category === 'Streaming') return '🎬'; if (item.category === 'Games Mod') return '🎮'; if (item.category === 'Music') return '🎵'; if (item.category === 'Tools') return '🛠️'; return '📱'; }
 function renderGridCards() {
-    const grid = document.getElementById('apkDisplayGrid'), pag = document.getElementById('loadMoreContainer'), al = document.getElementById('searchEmptyAlert'); if (!grid) return; grid.innerHTML = '';
+    const grid = document.getElementById('apkDisplayGrid'), pag = document.getElementById('loadMoreContainer'), al = document.getElementById('searchEmptyAlert'); if (!grid) return; grid.innerHTML = ''; if (currentPage === 1) buildPinnedRequestCards(grid);
     if (internalApksData.length === 0) { if(al) al.style.display = 'block'; if(pag) pag.style.display = 'none'; return; } else if(al) al.style.display = 'none';
     const totalPages = Math.ceil(internalApksData.length / itemsPerPage); if (currentPage > totalPages) currentPage = totalPages || 1;
     const start = (currentPage - 1) * itemsPerPage; const slice = internalApksData.slice(start, start + itemsPerPage);
@@ -597,6 +603,7 @@ function fetchAndRenderRequests() {
         
         sortedKeys.forEach(key => {
             const req = data[key];
+            window._reqCache = window._reqCache || {}; window._reqCache[key] = req;
             const div = document.createElement('div');
             div.style.cssText = 'background:rgba(14,165,233,0.05);padding:12px;border-radius:8px;border:1px solid rgba(14,165,233,0.2);';
             div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -609,6 +616,12 @@ function fetchAndRenderRequests() {
                 </div>
                 <button onclick="deleteRequest('${key}')" class="action-trigger-btn" style="padding:4px 10px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;color:#ef4444;">🗑️</button>
             </div>`;
+            const stRow = document.createElement('div');
+            stRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;';
+            const cur = req.status || '';
+            stRow.innerHTML = '<span style="font-size:0.72rem;color:#94a3b8;width:100%;">Status: <b style="color:' + (REQUEST_STATUS_META[cur] ? REQUEST_STATUS_META[cur].color : '#94a3b8') + '">' + (REQUEST_STATUS_META[cur] ? REQUEST_STATUS_META[cur].label : 'Menunggu') + '</b></span>' +
+                ['proses','disetujui','ditolak'].map(function (st) { const m = REQUEST_STATUS_META[st]; const on = cur === st; return '<button onclick="setRequestStatus(\'' + key + '\',\'' + st + '\')" style="flex:1;min-width:84px;padding:7px 8px;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;border:1px solid ' + m.color + ';background:' + (on ? m.color : 'transparent') + ';color:' + (on ? '#fff' : m.color) + ';">' + m.icon + ' ' + m.label + '</button>'; }).join('');
+            div.appendChild(stRow);
             container.appendChild(div);
         });
     }).catch(e => {
@@ -618,14 +631,71 @@ function fetchAndRenderRequests() {
 
 function deleteRequest(key) {
     if(!confirm('Hapus request ini dari database?')) return;
-    fetch(FIREBASE_URL + `/app_requests/${key}.json`, { method: 'DELETE' })
-    .then(() => fetchAndRenderRequests());
+    Promise.all([fetch(FIREBASE_URL + `/app_requests/${key}.json`, { method: 'DELETE' }), fetch(FIREBASE_URL + `/request_status/${key}.json`, { method: 'DELETE' })])
+    .then(() => { fetchAndRenderRequests(); loadPublicRequestStatus(); });
 }
 
 /* ============ REQUEST MOD SUBMIT ============ */
 function normalizeWaNumber(raw) { let d = String(raw || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('0') === 0) d = '62' + d.slice(1); else if (d.indexOf('8') === 0) d = '62' + d; return (d.length >= 10 && d.length <= 15) ? d : ''; }
 function escHtmlReq(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function safeHttpUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? escHtmlReq(u) : '#'; }
+const REQUEST_STATUS_META = {
+    proses:    { label: 'Proses',    icon: '⏳', color: '#f59e0b' },
+    disetujui: { label: 'Disetujui', icon: '✅', color: '#22c55e' },
+    ditolak:   { label: 'Ditolak',   icon: '❌', color: '#ef4444' }
+};
+let publicRequests = [];
+function loadPublicRequestStatus() {
+    return fetch(FIREBASE_URL + '/request_status.json').then(r => r.json()).then(data => {
+        publicRequests = Object.keys(data || {}).map(k => Object.assign({ key: k }, data[k]))
+            .filter(r => r && REQUEST_STATUS_META[r.status])
+            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (typeof renderGridCards === 'function' && document.getElementById('apkDisplayGrid')) renderGridCards();
+        const box = document.getElementById('requestStatusList'); if (box && box.offsetParent !== null) renderRequestStatusList();
+    }).catch(function () {});
+}
+function renderRequestStatusList() {
+    const box = document.getElementById('requestStatusList'); if (!box) return;
+    if (!publicRequests.length) { box.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada status request.</p>'; return; }
+    box.innerHTML = publicRequests.map(function (r) {
+        const m = REQUEST_STATUS_META[r.status];
+        return '<div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid ' + m.color + '55;">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong style="color:#fff;font-size:0.95rem;">' + escHtmlReq(r.name) + (r.version ? ' <span style="font-size:0.75rem;color:#94a3b8;">v' + escHtmlReq(r.version) + '</span>' : '') + '</strong>' +
+            '<span style="font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:' + m.color + '26;color:' + m.color + ';border:1px solid ' + m.color + ';white-space:nowrap;">' + m.icon + ' ' + m.label + '</span></div>' +
+            (r.features ? '<div style="font-size:0.78rem;color:#a1a1aa;margin-top:6px;white-space:pre-wrap;">' + escHtmlReq(r.features) + '</div>' : '') +
+            '<div style="font-size:0.68rem;color:#64748b;margin-top:6px;">🕒 ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString('id-ID') : '') + '</div></div>';
+    }).join('');
+}
+function openRequestStatusModal() {
+    closeActiveOverlays();
+    document.getElementById('globalOverlay').classList.add('active');
+    document.getElementById('requestStatusModal').classList.add('active');
+    renderRequestStatusList();
+    loadPublicRequestStatus();
+}
+function setRequestStatus(key, status) {
+    const req = (window._reqCache || {})[key]; if (!req || !REQUEST_STATUS_META[status]) return;
+    const now = Date.now();
+    // Salinan publik TANPA nomor WhatsApp
+    const pub = { name: req.name || '', version: req.version || '', features: req.features || '', playstoreUrl: req.playstoreUrl || '', status: status, updatedAt: now };
+    Promise.all([
+        fetch(FIREBASE_URL + `/app_requests/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: status, statusAt: now }) }),
+        fetch(FIREBASE_URL + `/request_status/${key}.json`, { method: 'PUT', body: JSON.stringify(pub) })
+    ]).then(function (rs) {
+        if (rs.some(function (r) { return !r.ok; })) throw new Error('Firebase menolak (cek rules)');
+        fetchAndRenderRequests(); loadPublicRequestStatus();
+    }).catch(function (e) { alert('❌ Gagal mengubah status: ' + e.message); });
+}
+function buildPinnedRequestCards(grid) {
+    const have = new Set((internalApksData || []).map(a => String(a.name || '').toLowerCase().trim()));
+    publicRequests.filter(r => r.status === 'disetujui' && !have.has(String(r.name || '').toLowerCase().trim())).forEach(function (r) {
+        const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', 'Request'); card.style.borderColor = '#22c55e66';
+        card.innerHTML = '<div class="apk-top-flex"><div class="apk-icon-frame">✅</div><div class="apk-main-info"><span class="apk-title">' + escHtmlReq(r.name) + '</span><span class="apk-version">' + escHtmlReq(r.version || '') + '</span><div class="apk-badge-row"><span class="apk-badge" style="background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e;">✅ Disetujui</span><span class="apk-badge">📬 Request</span></div></div></div>' +
+            '<div class="apk-desc-area">' + escHtmlReq(r.features || 'Request disetujui, segera tersedia.') + '</div>' +
+            '<div class="card-action-row"><a href="' + safeHttpUrl(r.playstoreUrl) + '" target="_blank" rel="noopener" class="download-action-btn"> PLAY STORE </a></div>';
+        grid.appendChild(card);
+    });
+}
 function shareRequestLink() { const url = window.location.origin + window.location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/') + 'request.html'; if (navigator.share) { navigator.share({ title: 'Request Mod Aplikasi | MMK MODS', text: 'Mau request mod aplikasi? Isi formulirnya di sini:\n' + url }).catch(function(){}); return; } navigator.clipboard.writeText(url).then(function(){ alert('🔗 Link request disalin:\n' + url); }).catch(function(){ prompt('Salin link:', url); }); }
 function openRequestModModal() { closeActiveOverlays(); document.getElementById('reqAppName').value = ''; document.getElementById('reqAppPlaystore').value = ''; ['reqAppVersion','reqAppFeatures','reqAppWa'].forEach(function(id){ document.getElementById(id).value = ''; }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('requestModModal').classList.add('active'); }
 function submitUserModRequest() { 
@@ -927,13 +997,13 @@ function removeDcHookGroupTarget(i, t) { const g = dcHookGroupRowsData[i]; if (!
 function updateDcHookGroupTarget(i, t, f, v) { const g = dcHookGroupRowsData[i]; if (g && g.targets[t]) g.targets[t][f] = v; }
 function renderDcHookGroupRows() { const c = document.getElementById('dcHookGroupRowsContainer'); if (!c) return; c.innerHTML = ''; if (dcHookGroupRowsData.length === 0) { c.innerHTML = HOOK_GROUP_EMPTY; return; } dcHookGroupRowsData.forEach((g, i) => c.appendChild(buildHookGroupCard(g, i, 'Dc'))); }
 
-function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); }
+function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal','requestStatusModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); }
 function applyCategoryFilter(cat) { const items = document.querySelectorAll('.apk-card'), al = document.getElementById('searchEmptyAlert'); let tm = 0; items.forEach(b => { if (cat === 'all' || b.getAttribute('data-target-cat') === cat) { b.classList.remove('hidden'); tm++; } else b.classList.add('hidden'); }); if (al) al.style.display = tm > 0 ? 'none' : 'block'; closeActiveOverlays(); }
 function executeApkSearch() { const q = document.getElementById('searchInput').value.toLowerCase(); const g = document.getElementById('apkDisplayGrid'), al = document.getElementById('searchEmptyAlert'), pc = document.getElementById('loadMoreContainer'); if (q.trim() === '') { renderGridCards(); return; } if (!g) return; g.innerHTML = ''; let s = false; internalApksData.forEach((item, i) => { if ((item.name||'').toLowerCase().includes(q)) { s = true; const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', item.category); card.setAttribute('data-target-droid', item.android); card.innerHTML = `<div class="apk-top-flex"><div class="apk-icon-frame"><img src="${item.imageUrl||''}" onerror="this.style.display='none';this.parentElement.innerHTML='${getCardDefaultIcon(item)}';"></div><div class="apk-main-info"><span class="apk-title">${item.name}</span><span class="apk-version">${item.version}</span><div class="apk-badge-row">${buildBadgeRow(item)}</div></div></div><div class="apk-desc-area">${item.description||''}</div><div class="card-action-row"><a href="${item.downloadUrl||'#'}" target="_blank" onclick="incrementVisit('${(item.packageName || item.name || '').replace(/\./g, '_')}')" class="download-action-btn">Download</a><button class="share-action-btn" onclick="shareApkCard(${i})">🔗</button></div>`; g.appendChild(card); } }); if (al) al.style.display = s ? 'none' : 'block'; if (pc) pc.style.display = 'none'; }
 async function shareApkCard(i) { const item = internalApksData[i]; if (!item) return; const slug = String(item.name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, ''); const url = `${window.location.origin}${window.location.pathname.replace(/index\.html$/,'').replace(/\/?$/, '/')}share/${slug}.html`; const text = url; if (navigator.share) { try { await navigator.share({ title: item.name, text }); } catch(_) {} return; } try { await navigator.clipboard.writeText(text); alert(`🔗 Info "${item.name}" disalin!`); } catch(_) { prompt('Salin:', text); } }
 function handleModderProfileModal() { alert('MMK Modder Engine\n\nLead Software Modificator\nEkosistem Aplikasi Android internal MMK Team.'); }
 
-window.addEventListener('DOMContentLoaded', () => { initializeCatalogueEngine(); syncSecurityAccessState(); });
+window.addEventListener('DOMContentLoaded', () => { initializeCatalogueEngine(); syncSecurityAccessState(); loadPublicRequestStatus(); });
 
 // === FORCE_CLEAN_SIDEBAR ===
 // Script ini berjalan otomatis untuk menghapus semua warna di sidebar
