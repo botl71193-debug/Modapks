@@ -1452,5 +1452,44 @@ const apks = [
                 ]
             }
         ]
+    },
+    {
+        "name": "Syamaira Exam Browser",
+        "version": "1.0.10",
+        "versionName": "1.0.10",
+        "versionCode": 11,
+        "packageName": "com.syamairaedu.syamaira_browser",
+        "category": "Aplikasi Mod",
+        "size": "",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
+        "name": "CEB",
+        "version": "8.7",
+        "versionName": "8.7",
+        "versionCode": 82,
+        "packageName": "com.cbt.exam.browser",
+        "category": "Aplikasi Mod",
+        "size": "20,60M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
+        "name": "Riyu Exambro",
+        "version": "1.0.16",
+        "versionName": "1.0.16",
+        "versionCode": 17,
+        "packageName": "com.riyuteknologi.exam_browser",
+        "category": "Aplikasi Mod",
+        "size": "28,60M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
     }
 ];
