@@ -1,0 +1,25 @@
+name: Generate share pages
+on:
+  push:
+    paths:
+      - 'apks.js'
+      - 'generate-share.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node generate-share.js
+      - name: Commit hasil
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add share
+          git diff --cached --quiet || git commit -m "auto: update share pages"
+          git push
