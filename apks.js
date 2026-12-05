@@ -105,7 +105,7 @@ const apks = [
         "android": "Android 5+",
         "description": "Aplikasi penyimpanan cloud terenkripsi yang dikendalikan pengguna. MEGA memungkinkan pengguna mengakses, mengelola, mengunggah, dan membagikan file dari Android, iOS, desktop, maupun browser, dengan fitur camera uploads dan penyimpanan gratis 20 GB.",
         "imageUrl": "https://i.ibb.co.com/7xXP9qJ5/Screenshot-2026-1205-054251.webp",
-        "downloadUrl": "*",
+        "downloadUrl": "https://move2link.co/e7b8422",
         "changelog": [],
         "dialogConfig": {
             "signCheck": true,
