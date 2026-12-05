@@ -95,17 +95,37 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Floatee",
+        "version": "4.3.1",
+        "category": "Tools",
+        "size": "57,49M",
+        "android": "Android 5+",
+        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
+        "imageUrl": "https://i.ibb.co.com/LXhPLNXg/Screenshot-2026-1202-185823.webp",
+        "downloadUrl": "https://move2link.co/befeab4",
+        "packageName": "com.maika.floatee",
+        "versionName": "4.3.1",
+        "versionCode": 278,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Dongha",
-        "version": "1.6.2",
-        "versionName": "1.6.2",
-        "versionCode": 6627,
+        "version": "1.7.15",
+        "versionName": "1.7.15",
+        "versionCode": 6663,
         "packageName": "com.epemini.dongha",
         "category": "Streaming",
-        "size": "61,33M",
+        "size": "96,46M",
         "android": "Android 8+",
         "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
         "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
-        "downloadUrl": "https://adlinksumo.com/5ck9oER",
+        "downloadUrl": "https://move2link.co/7d0b4aa",
         "changelog": [
             "[ + ] Premium lifetime unlocked",
             "[ + ] No ads",
@@ -1088,16 +1108,6 @@ const apks = [
         "description": "Platform nonton donghua terupdate dengan streaming harian lengkap. Update episode terbaru setiap hari, sub Indo, kualitas HD 720p/1080p, streaming langsung di Telegram, akses semua series populer: Immortality Season, Battle Through the Heavens, Soul Land, 100.000 Years Refining Qi, Tales of Herding God, dan banyak donghua China lainnya",
         "imageUrl": "https://i.ibb.co.com/994nQn6Z/icon.webp",
         "downloadUrl": "https://link.adsafelink.com/jL3Hh"
-    },
-    {
-        "name": "Floatee",
-        "version": "v4.0",
-        "category": "Tools",
-        "size": "68,55M",
-        "android": "Android 6.0+",
-        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
-        "imageUrl": "https://i.ibb.co.com/8D6979r3/Screenshot-2026-0618-164550.webp",
-        "downloadUrl": "https://link.adsafelink.com/G3gps"
     },
     {
         "name": "MetroList",
