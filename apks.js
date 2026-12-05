@@ -95,6 +95,26 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "MEGA",
+        "version": "16.16(263310231)(c5321e722c)",
+        "versionName": "16.16(263310231)(c5321e722c)",
+        "versionCode": 263310231,
+        "packageName": "mega.privacy.android.app",
+        "category": "Aplikasi Mod",
+        "size": "93,62M",
+        "android": "Android 5+",
+        "description": "Aplikasi penyimpanan cloud terenkripsi yang dikendalikan pengguna. MEGA memungkinkan pengguna mengakses, mengelola, mengunggah, dan membagikan file dari Android, iOS, desktop, maupun browser, dengan fitur camera uploads dan penyimpanan gratis 20 GB.",
+        "imageUrl": "https://i.ibb.co.com/7xXP9qJ5/Screenshot-2026-1205-054251.webp",
+        "downloadUrl": "*",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Floatee",
         "version": "4.3.1",
         "category": "Tools",
