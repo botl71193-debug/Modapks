@@ -95,6 +95,50 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Red Corner",
+        "version": "2.6.5",
+        "versionName": "2.6.5",
+        "versionCode": 26500,
+        "packageName": "frb.axeron.redcorner",
+        "category": "Tools",
+        "size": "20,75M",
+        "android": "Android 5+",
+        "description": "Game space dan launcher untuk Android yang menyatukan semua game terpasang dalam satu perpustakaan dan membukanya dengan satu ketukan. Red Corner juga menyediakan kontrol kustom serta fitur optimasi untuk pengalaman bermain yang lebih praktis.",
+        "imageUrl": "https://i.ibb.co.com/LznZDzwN/Screenshot-2026-1208-151825.webp",
+        "downloadUrl": "https://move2link.co/2379152",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Dongha",
+        "version": "1.7.15",
+        "versionName": "1.7.15",
+        "versionCode": 6671,
+        "packageName": "com.epemini.dongha",
+        "category": "Streaming",
+        "size": "97,0M",
+        "android": "Android 8+",
+        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
+        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
+        "downloadUrl": "https://move2link.co/7d0b4aa",
+        "changelog": [
+            "[ + ] Premium lifetime unlocked",
+            "[ + ] No ads",
+            "[ + ] Unlock all fitur Premium"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Xeno",
         "version": "1.1",
         "category": "Tools",
@@ -147,30 +191,6 @@ const apks = [
         "versionName": "4.3.1",
         "versionCode": 278,
         "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Dongha",
-        "version": "1.7.15",
-        "versionName": "1.7.15",
-        "versionCode": 6663,
-        "packageName": "com.epemini.dongha",
-        "category": "Streaming",
-        "size": "96,46M",
-        "android": "Android 8+",
-        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
-        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
-        "downloadUrl": "https://move2link.co/7d0b4aa",
-        "changelog": [
-            "[ + ] Premium lifetime unlocked",
-            "[ + ] No ads",
-            "[ + ] Unlock all fitur Premium"
-        ],
         "dialogConfig": {
             "signCheck": true,
             "btnMode": false,
