@@ -95,6 +95,26 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Hotshield VPN",
+        "version": "1.6.8",
+        "versionName": "1.6.8",
+        "versionCode": 30029,
+        "packageName": "com.master.unblockweb",
+        "category": "Aplikasi Mod",
+        "size": "27,79M",
+        "android": "Android 5+",
+        "description": "Aplikasi VPN proxy untuk ponsel dan tablet dengan koneksi satu ketukan melalui terowongan VPN terenkripsi. Menawarkan bandwidth tanpa batas, pemilihan server dan protokol manual, rekoneksi otomatis, serta perlindungan di Wi-Fi publik.",
+        "imageUrl": "https://i.ibb.co.com/tMtQsnCR/Screenshot-2026-1209-195236.webp",
+        "downloadUrl": "https://move2link.co/2188c6d",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Red Corner",
         "version": "2.6.5",
         "versionName": "2.6.5",
