@@ -95,6 +95,42 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Duolingo",
+        "version": "5.141.12",
+        "versionName": "5.141.12",
+        "versionCode": 2348,
+        "packageName": "com.duolingo",
+        "category": "Aplikasi Mod",
+        "size": "52,57M",
+        "android": "Android 5+",
+        "description": "Aplikasi pembelajaran bahasa dengan pelajaran singkat dan interaktif. Duolingo menawarkan latihan membaca, menulis, mendengarkan, dan berbicara untuk lebih dari 40 bahasa, serta materi matematika, musik, dan catur.",
+        "imageUrl": "https://i.ibb.co.com/dJHdFfDS/Screenshot-2026-1102-094001.webp",
+        "downloadUrl": "https://adlinksumo.com/OXlyJvN",
+        "changelog": [
+            "[ ✓ ] Plus",
+            "[ ✓ ] Infinite Heart"
+        ],
+        "hooks": [
+            {
+                "fitur": "Plus",
+                "className": "com.duolingo.shop.Inventory",
+                "methodName": "isPlusSubscription",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "Inf Health",
+                "className": "re.f",
+                "methodName": "b",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "5"
+            }
+        ],
+        "hookEnabled": true
+    },
+    {
         "name": "Hotshield VPN",
         "version": "1.6.8",
         "versionName": "1.6.8",
@@ -754,42 +790,6 @@ const apks = [
                 "defaultValue": "com.skiy.lane"
             }
         ]
-    },
-    {
-        "name": "Duolingo",
-        "version": "5.141.12",
-        "versionName": "5.141.12",
-        "versionCode": 2348,
-        "packageName": "com.duolingo",
-        "category": "Aplikasi Mod",
-        "size": "52,57M",
-        "android": "Android 5+",
-        "description": "Aplikasi pembelajaran bahasa dengan pelajaran singkat dan interaktif. Duolingo menawarkan latihan membaca, menulis, mendengarkan, dan berbicara untuk lebih dari 40 bahasa, serta materi matematika, musik, dan catur.",
-        "imageUrl": "https://i.ibb.co.com/dJHdFfDS/Screenshot-2026-1102-094001.webp",
-        "downloadUrl": "https://adlinksumo.com/OXlyJvN",
-        "changelog": [
-            "[ ✓ ] Plus",
-            "[ ✓ ] Infinite Heart"
-        ],
-        "hooks": [
-            {
-                "fitur": "Plus",
-                "className": "com.duolingo.shop.Inventory",
-                "methodName": "isPlusSubscription",
-                "type": "Z",
-                "kind": "method",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "Inf Health",
-                "className": "re.f",
-                "methodName": "b",
-                "type": "I",
-                "kind": "method",
-                "defaultValue": "5"
-            }
-        ],
-        "hookEnabled": true
     },
     {
         "name": "iLovePDF",
