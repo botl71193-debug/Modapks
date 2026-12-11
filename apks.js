@@ -95,6 +95,26 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Meld",
+        "version": "0.9.2.2",
+        "category": "Music",
+        "size": "26,97M",
+        "android": "Android 5+",
+        "description": "Aplikasi musik open-source yang menggabungkan YouTube Music dan integrasi akun Spotify untuk rekomendasi yang dipersonalisasi, pencarian, homepage, lyrics, EQ, dan offline playback. tanpa iklan dan support unduhan.",
+        "imageUrl": "https://i.ibb.co.com/pBTs0Q6w/icon.webp",
+        "downloadUrl": "https://move2link.co/67766f0",
+        "packageName": "com.meld.app",
+        "versionName": "0.9.2.2",
+        "versionCode": 30,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
         "name": "Duolingo",
         "version": "5.141.12",
         "versionName": "5.141.12",
@@ -960,16 +980,6 @@ const apks = [
         "description": "Editor video mobile dengan alat AI dan fitur pro untuk membuat konten cepat. Edit film, vlog, Reels, Shorts dengan timeline tradisional, AI tools, template, chroma key profesional, audio controls, creative effects, ekspor HD tanpa watermark, 700 juta downloads, buat video kompleks cepat dengan fitur AI",
         "imageUrl": "https://i.ibb.co.com/rR3ZnPGJ/icon.webp",
         "downloadUrl": "https://adlinksumo.com/wB4yM"
-    },
-    {
-        "name": "Meld",
-        "version": "0.8.9",
-        "category": "Music",
-        "size": "25,71M",
-        "android": "Android 5+",
-        "description": "Aplikasi musik open-source yang menggabungkan YouTube Music dan integrasi akun Spotify untuk rekomendasi yang dipersonalisasi, pencarian, homepage, lyrics, EQ, dan offline playback. tanpa iklan dan support unduhan.",
-        "imageUrl": "https://i.ibb.co.com/pBTs0Q6w/icon.webp",
-        "downloadUrl": "https://adlinksumo.com/XAt4AMe"
     },
     {
         "name": "Math AI",
