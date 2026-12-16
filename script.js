@@ -164,6 +164,66 @@ const rahasiaHTML = `
     <div class="form-group" style="margin-bottom:10px;"><label>Warning (Kuning)</label><div class="color-input-row"><input type="color" id="thColorWarning"><input type="text" id="thColorWarningText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
     <div class="form-group" style="margin-bottom:10px;"><label>Hook (Ungu)</label><div class="color-input-row"><input type="color" id="thColorHook"><input type="text" id="thColorHookText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
     <div class="form-group" style="margin-bottom:10px;"><label>Gold (Premium)</label><div class="color-input-row"><input type="color" id="thColorGold"><input type="text" id="thColorGoldText" style="background:#020205;border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px 12px;color:#fff;font-family:monospace;"></div></div>
+<div style="margin:14px 0 8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="font-size:0.75rem;color:#fbbf24;font-weight:700;margin-bottom:8px;">📐 Layout & Size</div>
+    <div class="layout-sliders">
+      <div class="layout-row">
+        <label>Card max-width</label>
+        <input type="range" class="layout-range" data-target="thCardMaxWidth" data-unit="px" min="280" max="520" step="4" value="400">
+        <div class="layout-val"><input type="number" id="thCardMaxWidth" value="400" min="280" max="520" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Card radius</label>
+        <input type="range" class="layout-range" data-target="thCardRadius" data-unit="px" min="0" max="40" step="1" value="24">
+        <div class="layout-val"><input type="number" id="thCardRadius" value="24" min="0" max="40" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Card padding</label>
+        <input type="range" class="layout-range" data-target="thCardPadding" data-unit="px" min="8" max="32" step="1" value="16">
+        <div class="layout-val"><input type="number" id="thCardPadding" value="16" min="8" max="32" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Logo size</label>
+        <input type="range" class="layout-range" data-target="thLogoSize" data-unit="px" min="32" max="96" step="2" value="52">
+        <div class="layout-val"><input type="number" id="thLogoSize" value="52" min="32" max="96" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Title size</label>
+        <input type="range" class="layout-range" data-target="thTitleSize" data-unit="px" min="11" max="22" step="1" value="15">
+        <div class="layout-val"><input type="number" id="thTitleSize" value="15" min="11" max="22" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Meta size</label>
+        <input type="range" class="layout-range" data-target="thMetaSize" data-unit="px" min="9" max="16" step="1" value="11">
+        <div class="layout-val"><input type="number" id="thMetaSize" value="11" min="9" max="16" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Body size</label>
+        <input type="range" class="layout-range" data-target="thBodySize" data-unit="px" min="10" max="18" step="1" value="13">
+        <div class="layout-val"><input type="number" id="thBodySize" value="13" min="10" max="18" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Btn radius</label>
+        <input type="range" class="layout-range" data-target="thBtnRadius" data-unit="px" min="0" max="24" step="1" value="12">
+        <div class="layout-val"><input type="number" id="thBtnRadius" value="12" min="0" max="24" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Gap buttons</label>
+        <input type="range" class="layout-range" data-target="thGapButtons" data-unit="px" min="0" max="20" step="1" value="8">
+        <div class="layout-val"><input type="number" id="thGapButtons" value="8" min="0" max="20" step="1"><span>px</span></div>
+      </div>
+      <div class="layout-row">
+        <label>Margin card</label>
+        <input type="range" class="layout-range" data-target="thMarginCard" data-unit="px" min="0" max="24" step="1" value="0">
+        <div class="layout-val"><input type="number" id="thMarginCard" value="0" min="0" max="24" step="1"><span>px</span></div>
+      </div>
+    </div>
+    <div style="font-size:0.75rem;color:#f43f5e;font-weight:700;margin:12px 0 8px;">🔐 Signature Check (SHA1)</div>
+    <label style="display:block;font-size:0.72rem;color:#94a3b8;">Daftar SHA1 resmi (satu per baris atau dipisah koma). Dialog membandingkan SHA APK dengan daftar ini. Jika berbeda → Sign Warn.</label>
+    <textarea id="thAllowedSha1" rows="3" style="width:100%;margin-top:6px;background:#020205;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;padding:10px;font-family:monospace;font-size:0.75rem;" placeholder="31:E6:C9:12:45:C2:AD:8A:DD:15:E3:82:FE:D2:12:42:55:40:4E:1E"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.8rem;"><input type="checkbox" id="thSignCheckGlobal" checked> Aktifkan sign-check global (dialogTheme)</label>
+  </div>
+
   </div>
 
   <div id="themeStringsTab" style="display:none;">
@@ -174,7 +234,9 @@ const rahasiaHTML = `
     <details style="margin-top:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;">
       <summary style="cursor:pointer;font-weight:700;color:#3b82f6;font-size:0.85rem;">📝 Mode 1 & 2 Strings</summary>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        <div class="form-group"><label>Loading Text</label><input type="text" id="thTxt_loadingText" class="txt-input"></div>
+        
+  
+<div class="form-group"><label>Loading Text</label><input type="text" id="thTxt_loadingText" class="txt-input"></div>
         <div class="form-group"><label>Mode 1 Title</label><input type="text" id="thTxt_mode1Title" class="txt-input"></div>
         <div class="form-group"><label>Mode 1 Message</label><input type="text" id="thTxt_mode1Message" class="txt-input"></div>
         <div class="form-group"><label>Mode 1 Close Btn</label><input type="text" id="thTxt_mode1CloseBtn" class="txt-input"></div>
@@ -471,6 +533,14 @@ const DEFAULT_THEME = {
     colorBorder: "rgba(255,255,255,0.08)", colorBorderStrong: "rgba(255,255,255,0.15)",
     colorText: "#f1f5f9", colorTextDim: "#94a3b8", colorTextMuted: "#64748b",
     colorAccent: "#3b82f6", colorAccent2: "#2563eb", colorDanger: "#f43f5e", colorDanger2: "#be123c", colorSuccess: "#10b981", colorWarning: "#f59e0b", colorHook: "#a855f7", colorGold: "#eab308",
+
+    // layout (dialog)
+    cardMaxWidth: "400px", cardRadius: "24px", cardPadding: "16px",
+    logoSize: "52px", titleSize: "15px", metaSize: "11px", bodySize: "13px", btnRadius: "12px",
+    marginCard: "0", gapButtons: "8px",
+    // signature: daftar SHA1 resmi (pisah koma / array). Kosong = fallback isSignatureValid()
+    allowedSha1: ["31:E6:C9:12:45:C2:AD:8A:DD:15:E3:82:FE:D2:12:42:55:40:4E:1E"],
+    signCheckGlobal: true,
     fontDisplay: "Space Grotesk", fontMono: "JetBrains Mono",
     text: {
         loadingText: "Memeriksa pembaruan...", mode1Title: "Tidak Terdaftar", mode1Message: "Aplikasi tidak ditemukan dalam database pembaruan.", mode1CloseBtn: "Tutup (FC)",
@@ -531,6 +601,22 @@ function getThemeFromFormNow() {
     newTheme.appTitle = getVal('thAppTitle') || 'Update Center'; newTheme.logoUrl = getVal('thLogoUrl'); newTheme.joinUrl = getVal('thJoinUrl'); newTheme.downloadUrl = getVal('thDownloadUrl'); newTheme.fontMain = getVal('thFontMain') || 'Inter'; newTheme.googleFontsUrl = getVal('thGoogleFontsUrl');
     newTheme.colorBg = getVal('thColorBgText') || '#000000'; newTheme.colorCard = getVal('thColorCardText') || '#000000'; newTheme.colorCard2 = getVal('thColorCard2Text') || '#0d1520'; newTheme.colorSurface = getVal('thColorSurfaceText') || '#111827'; newTheme.colorBorder = getVal('thColorBorderText') || 'rgba(255,255,255,0.08)'; newTheme.colorBorderStrong = getVal('thColorBorderStrongText') || 'rgba(255,255,255,0.15)'; newTheme.colorText = getVal('thColorTextText') || '#f1f5f9'; newTheme.colorTextDim = getVal('thColorTextDimText') || '#94a3b8'; newTheme.colorTextMuted = getVal('thColorTextMutedText') || '#64748b';
     newTheme.colorAccent = getVal('thColorAccentText') || '#3b82f6'; newTheme.colorAccent2 = getVal('thColorAccent2Text') || '#2563eb'; newTheme.colorDanger = getVal('thColorDangerText') || '#f43f5e'; newTheme.colorSuccess = getVal('thColorSuccessText') || '#10b981'; newTheme.colorWarning = getVal('thColorWarningText') || '#f59e0b'; newTheme.colorHook = getVal('thColorHookText') || '#a855f7'; newTheme.colorGold = getVal('thColorGoldText') || '#eab308';
+
+    const px = (id, fb) => { let v = getVal(id); if (!v) return fb; if (/^\d+(\.\d+)?$/.test(v)) return v + 'px'; return v; };
+    newTheme.cardMaxWidth = px('thCardMaxWidth', '400px');
+    newTheme.cardRadius = px('thCardRadius', '24px');
+    newTheme.cardPadding = px('thCardPadding', '16px');
+    newTheme.logoSize = px('thLogoSize', '52px');
+    newTheme.titleSize = px('thTitleSize', '15px');
+    newTheme.metaSize = px('thMetaSize', '11px');
+    newTheme.bodySize = px('thBodySize', '13px');
+    newTheme.btnRadius = px('thBtnRadius', '12px');
+    newTheme.gapButtons = px('thGapButtons', '8px');
+    newTheme.marginCard = px('thMarginCard', '0px');
+    const shaRaw = getVal('thAllowedSha1');
+    newTheme.allowedSha1 = shaRaw ? shaRaw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean) : [];
+    const scg = document.getElementById('thSignCheckGlobal');
+    newTheme.signCheckGlobal = scg ? !!scg.checked : true;
     newTheme.fontDisplay = getVal('thFontDisplay'); newTheme.fontMono = getVal('thFontMono');
     if (!newTheme.text) newTheme.text = {}; TEXT_KEYS.forEach(k => { const el = document.getElementById('thTxt_' + k); if (el) newTheme.text[k] = el.value; });
     return newTheme;
@@ -545,19 +631,77 @@ function renderThemePreview(state) {
 function buildPreviewCard(state, theme) {
     const txt = theme.text || {}; const T = (k, fb) => (txt[k] || fb); const logoUrl = theme.logoUrl || 'https://i.ibb.co.com/fdKWDJJT/image.webp'; const appName = 'My App Premium', version = 'v2.5.4', oldVersion = 'v2.0.0', pkg = 'com.myapp.premium';
     if (state === 'mode1') return `<div class="theme-prev-card yellow-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge warn">?</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta">${version} • ${pkg}</div></div><div class="theme-prev-pill warn">Unknown</div></div><div class="theme-prev-info-box"><div class="theme-prev-info-icon">⚠</div><div class="theme-prev-info-title">${T('mode1Title','Tidak Terdaftar')}</div><div class="theme-prev-info-desc">${T('mode1Message','Aplikasi tidak ditemukan dalam database pembaruan.')}</div></div><button class="theme-prev-btn danger" style="width:100%;">${T('mode1CloseBtn','Tutup (FC)')}</button></div>`;
-    if (state === 'mode2') return `<div class="theme-prev-card green-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge success">✓</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta">${version} • ${pkg}</div></div><div class="theme-prev-pill success">${T('mode2Status','Latest')}</div></div><div class="theme-prev-section-title">${T('mode2ChangelogTitle','Changelog')}</div><div class="theme-prev-changelog"><div>Fix bug</div><div>New UI</div><div>Android 14 support</div></div><button class="theme-prev-more">${T('mode2MoreBtn','More')}</button><button class="theme-prev-moreapp">${T('mode2MoreApps','More Apps')}</button><div class="theme-prev-btnrow"><button class="theme-prev-btn hook">${T('mode2HookBtn','Hook')}</button><button class="theme-prev-btn ghost">${T('mode2JoinBtn','Join')}</button><button class="theme-prev-btn primary">${T('mode2CloseBtn','Tutup')}</button></div></div>`;
-    if (state === 'mode3') return `<div class="theme-prev-card red-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge danger">!</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta"><span class="dim">${oldVersion}</span> → <span class="success">${version}</span></div></div><div class="theme-prev-pill danger">${T('mode3Status','Update')}</div></div><div class="theme-prev-banner"><div class="theme-prev-banner-icon">⬇</div><div><div class="theme-prev-banner-title">${T('mode3BannerTitle','Update Tersedia')}</div><div class="theme-prev-banner-msg">${T('mode3BannerMsg','Versi {version} siap diunduh').replace(/\{version\}/g, version)}</div></div></div><button class="theme-prev-btn primary" style="width:100%;">${T('mode3UpdateBtn','Update ke {version}').replace(/\{version\}/g, version)}</button><button class="theme-prev-btn gold" style="width:100%;margin-top:8px;">${T('mode3UpdateV2Btn','Update V2 (Direct)')}</button><div class="theme-prev-btnrow" style="margin-top:8px;"><button class="theme-prev-btn hook">${T('mode3HookBtn','Hook')}</button><button class="theme-prev-btn ghost">${T('mode3JoinBtn','Join')}</button><button class="theme-prev-btn danger">${T('mode3CloseFCBtn','Tutup (FC)')}</button></div></div>`;
+    if (state === 'mode2') return `<div class="theme-prev-card green-accent">
+      <div class="theme-prev-header">
+        <div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge success">✓</div></div>
+        <div class="theme-prev-info-block">
+          <div class="theme-prev-title">${appName}</div>
+          <div class="theme-prev-meta">${version} • ${pkg}</div>
+        </div>
+        <div class="theme-prev-pill success">${T('mode2Status','Latest')}</div>
+      </div>
+      <div class="theme-prev-section-title">${T('mode2ChangelogTitle','Changelog')}</div>
+      <div class="theme-prev-changelog"><div>Fix bug</div><div>New UI</div><div>Android 14 support</div></div>
+      <button type="button" class="theme-prev-more">${T('mode2MoreBtn','More')}</button>
+      <button type="button" class="theme-prev-moreapp">${T('mode2MoreApps','More Apps')}</button>
+      <div class="theme-prev-btnrow">
+        <button type="button" class="theme-prev-btn hook">${T('mode2HookBtn','Hook')}</button>
+        <button type="button" class="theme-prev-btn ghost">${T('mode2JoinBtn','Join')}</button>
+        <button type="button" class="theme-prev-btn primary">${T('mode2CloseBtn','Tutup')}</button>
+      </div>
+    </div>`;
+    if (state === 'mode3')if (state === 'mode3') return `<div class="theme-prev-card red-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><img src="${logoUrl}" onerror="this.style.display='none'"><div class="theme-prev-badge danger">!</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${appName}</div><div class="theme-prev-meta"><span class="dim">${oldVersion}</span> → <span class="success">${version}</span></div></div><div class="theme-prev-pill danger">${T('mode3Status','Update')}</div></div><div class="theme-prev-banner"><div class="theme-prev-banner-icon">⬇</div><div><div class="theme-prev-banner-title">${T('mode3BannerTitle','Update Tersedia')}</div><div class="theme-prev-banner-msg">${T('mode3BannerMsg','Versi {version} siap diunduh').replace(/\{version\}/g, version)}</div></div></div><button class="theme-prev-btn primary" style="width:100%;">${T('mode3UpdateBtn','Update ke {version}').replace(/\{version\}/g, version)}</button><button class="theme-prev-btn gold" style="width:100%;margin-top:8px;">${T('mode3UpdateV2Btn','Update V2 (Direct)')}</button><div class="theme-prev-btnrow" style="margin-top:8px;"><button class="theme-prev-btn hook">${T('mode3HookBtn','Hook')}</button><button class="theme-prev-btn ghost">${T('mode3JoinBtn','Join')}</button><button class="theme-prev-btn danger">${T('mode3CloseFCBtn','Tutup (FC)')}</button></div></div>`;
     if (state === 'sigWarn') return `<div class="theme-prev-card red-accent"><div class="theme-prev-header"><div class="theme-prev-logo"><div class="theme-prev-icon-big">⚠</div><div class="theme-prev-badge danger">!</div></div><div class="theme-prev-info-block"><div class="theme-prev-title">${T('sigWarnTitle','Security Warning')}</div><div class="theme-prev-meta danger">${T('sigWarnSubtitle','Invalid App Signature')}</div></div><div class="theme-prev-pill danger">${T('sigWarnStatus','Locked')}</div></div><div class="theme-prev-info-box danger-border"><div class="theme-prev-info-icon danger">⚠</div><div class="theme-prev-info-title danger">${T('sigWarnInfoTitle','Signature Mismatch')}</div><div class="theme-prev-info-desc">${T('sigWarnInfoText','Aplikasi ini tidak cocok dengan rilis resmi.')}</div></div><div class="theme-prev-btnrow"><button class="theme-prev-btn ghost">${T('sigWarnJoinBtn','Join')}</button><button class="theme-prev-btn primary">${T('sigWarnDownloadBtn','Download Official')}</button></div></div>`;
     return '';
 }
 
 let currentThemeTab = 'simple';
 function switchThemeTab(tab) { currentThemeTab = tab; document.getElementById('themeSimpleTab').style.display = tab === 'simple' ? 'block' : 'none'; document.getElementById('themeStringsTab').style.display = tab === 'strings' ? 'block' : 'none'; document.getElementById('themeJsonTab').style.display = tab === 'json' ? 'block' : 'none'; document.getElementById('tabSimple').classList.toggle('active', tab === 'simple'); document.getElementById('tabStrings').classList.toggle('active', tab === 'strings'); document.getElementById('tabJson').classList.toggle('active', tab === 'json'); if (tab === 'json') document.getElementById('themeJsonTextarea').value = JSON.stringify(currentTheme, null, 4); }
+
+function bindLayoutSliders() {
+  document.querySelectorAll('.layout-range').forEach(function(range) {
+    if (range._bound) return;
+    range._bound = true;
+    range.addEventListener('input', function() {
+      var id = range.getAttribute('data-target');
+      var el = document.getElementById(id);
+      if (el) el.value = range.value;
+      try { renderThemePreview(currentPreviewState); } catch(e) {}
+    });
+  });
+  document.querySelectorAll('.layout-val input[type="number"]').forEach(function(inp) {
+    if (inp._bound) return;
+    inp._bound = true;
+    inp.addEventListener('input', function() {
+      var range = document.querySelector('.layout-range[data-target="'+inp.id+'"]');
+      if (range) {
+        var v = parseFloat(inp.value);
+        if (!isNaN(v)) {
+          if (v < parseFloat(range.min)) v = parseFloat(range.min);
+          if (v > parseFloat(range.max)) v = parseFloat(range.max);
+          range.value = v;
+        }
+      }
+      try { renderThemePreview(currentPreviewState); } catch(e) {}
+    });
+  });
+}
+
 function openThemeEditor() {
     closeActiveOverlays(); const t = currentTheme;
     document.getElementById('thAppTitle').value = t.appTitle || ''; document.getElementById('thLogoUrl').value = t.logoUrl || ''; document.getElementById('thJoinUrl').value = t.joinUrl || ''; document.getElementById('thDownloadUrl').value = t.downloadUrl || ''; document.getElementById('thFontMain').value = t.fontMain || ''; document.getElementById('thGoogleFontsUrl').value = t.googleFontsUrl || '';
     setColorPair('thColorBg', t.colorBg); setColorPair('thColorCard', t.colorCard); setColorPair('thColorCard2', t.colorCard2); setColorPair('thColorSurface', t.colorSurface); setColorPair('thColorBorder', t.colorBorder); setColorPair('thColorBorderStrong', t.colorBorderStrong); setColorPair('thColorText', t.colorText); setColorPair('thColorTextDim', t.colorTextDim); setColorPair('thColorTextMuted', t.colorTextMuted); setColorPair('thColorAccent', t.colorAccent); setColorPair('thColorAccent2', t.colorAccent2); setColorPair('thColorDanger', t.colorDanger); setColorPair('thColorSuccess', t.colorSuccess); setColorPair('thColorWarning', t.colorWarning); setColorPair('thColorHook', t.colorHook); setColorPair('thColorGold', t.colorGold);
     document.getElementById('thFontDisplay').value = t.fontDisplay || ''; document.getElementById('thFontMono').value = t.fontMono || '';
+    const setV=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||'';};
+    const numPx = (v, fb) => { if (v===undefined||v===null||v==='') return fb; const m=String(v).match(/(\d+(\.\d+)?)/); return m?m[1]:fb; };
+    setV('thCardMaxWidth', numPx(t.cardMaxWidth,'400')); setV('thCardRadius', numPx(t.cardRadius,'24')); setV('thCardPadding', numPx(t.cardPadding,'16'));
+    setV('thLogoSize', numPx(t.logoSize,'52')); setV('thTitleSize', numPx(t.titleSize,'15')); setV('thMetaSize', numPx(t.metaSize,'11')); setV('thBodySize', numPx(t.bodySize,'13'));
+    setV('thBtnRadius', numPx(t.btnRadius,'12')); setV('thGapButtons', numPx(t.gapButtons,'8')); setV('thMarginCard', numPx(t.marginCard,'0'));
+    document.querySelectorAll('.layout-range').forEach(function(r){ const id=r.getAttribute('data-target'); const el=document.getElementById(id); if(el){ r.value=el.value; }});
+    const sha = Array.isArray(t.allowedSha1) ? t.allowedSha1.join('\n') : (t.allowedSha1||'');
+    setV('thAllowedSha1', sha);
+    const sc = document.getElementById('thSignCheckGlobal'); if (sc) sc.checked = t.signCheckGlobal !== false;
+
     TEXT_KEYS.forEach(k => { const el = document.getElementById('thTxt_' + k); if (el) el.value = (t.text && t.text[k] !== undefined) ? t.text[k] : ''; });
     document.getElementById('themeJsonTextarea').value = JSON.stringify(t, null, 4); switchThemeTab('simple'); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('themeEditorModal').classList.add('active'); setTimeout(() => { renderThemePreview(currentPreviewState); }, 80);
 }
@@ -776,7 +920,23 @@ function renderDialogConfigList() {
         container.appendChild(row);
     });
 }
-function setToggle(key, value, btnEl) { const pair = btnEl.closest('.toggle-pair'); if (!pair) return; const btns = pair.querySelectorAll('.toggle-btn'); btns[0].classList.remove('active-off','active-on'); btns[1].classList.remove('active-off','active-on'); if (value) { btns[0].classList.add('active-off'); btns[1].classList.add('active-on'); } else btns[0].classList.add('active-off'); pair.setAttribute('data-value', value ? 'true' : 'false'); }
+function setToggle(key, value, btnEl) {
+  const pair = btnEl ? btnEl.closest('.toggle-pair') : null;
+  if (!pair) return;
+  const btns = pair.querySelectorAll('.toggle-btn');
+  if (btns.length < 2) return;
+  btns[0].classList.remove('active-off','active-on');
+  btns[1].classList.remove('active-off','active-on');
+  // btns[0] = OFF, btns[1] = ON
+  if (value) {
+    btns[0].classList.add('active-off');
+    btns[1].classList.add('active-on');
+  } else {
+    btns[0].classList.add('active-on');
+    btns[1].classList.add('active-off');
+  }
+  pair.setAttribute('data-value', value ? 'true' : 'false');
+}
 
 function onDcHookToggleChange() {
     const en = document.getElementById('dcHookEnabled').checked;
@@ -813,7 +973,7 @@ function openDialogConfigEdit(index) {
     document.getElementById('dcName').value = item.name || ''; document.getElementById('dcPkg').value = item.packageName || ''; document.getElementById('dcVersion').value = item.version || ''; document.getElementById('dcVersionCode').value = item.versionCode != null ? item.versionCode : ''; document.getElementById('dcCategory').value = item.category || 'Aplikasi Mod'; document.getElementById('dcSize').value = item.size || ''; document.getElementById('dcAndroid').value = item.android || 'Android 5+'; document.getElementById('dcDesc').value = item.description || ''; document.getElementById('dcImage').value = item.imageUrl || ''; document.getElementById('dcShortUrl').value = item.downloadUrl || '';
     const links = item.links || {}; document.getElementById('dcArm64').value = links.Arm64 || links.arm64 || ''; document.getElementById('dcArm32').value = links.Arm32 || links.arm32 || '';
     const cl = item.changelog; document.getElementById('dcChangelog').value = Array.isArray(cl) ? cl.join('\n') : (cl || '');
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(key => { const pair = document.querySelector(`.toggle-pair[data-key="${key}"]`); if (!pair) return; const btns = pair.querySelectorAll('.toggle-btn'); const on = !!cfg[key]; btns[0].classList.remove('active-off','active-on'); btns[1].classList.remove('active-off','active-on'); if (on) { btns[0].classList.add('active-off'); btns[1].classList.add('active-on'); } else btns[0].classList.add('active-off'); pair.setAttribute('data-value', on ? 'true' : 'false'); });
+    ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(key => { const pair = document.querySelector('.toggle-pair[data-key="'+key+'"]'); if (!pair) return; setToggle(key, !!cfg[key], pair.querySelector('.toggle-btn')); });
     
     // Setup Hook in Config
     document.getElementById('dcHookEnabled').checked = !!item.hookEnabled;
