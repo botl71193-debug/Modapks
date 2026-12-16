@@ -33,7 +33,7 @@ const dialogTheme = {
     "marginCard": "0px",
     "gapButtons": "8px",
     "allowedSha1": [
-        "2D:9E:0A:42:6F:EA:B1:2B:67:C9:66:3B:42:81:F2:98:65:0C:1C:73"
+        "2D:9E:0A:42:6F:EA:B1:2B:67:C9:66:3B:42:81:F2:98:65:0C:1C:74"
     ],
     "signCheckGlobal": true,
     "fontDisplay": "Space Grotesk",
