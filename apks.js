@@ -30,10 +30,10 @@ const dialogTheme = {
     "metaSize": "11px",
     "bodySize": "13px",
     "btnRadius": "12px",
-    "marginCard": "0px",
+    "marginCard": "0",
     "gapButtons": "8px",
     "allowedSha1": [
-        "2D:9E:0A:42:6F:EA:B1:2B:67:C9:66:3B:42:81:F2:98:65:0C:1C:73"
+        "31:E6:C9:12:45:C2:AD:8A:DD:15:E3:82:FE:D2:12:42:55:40:4E:1E"
     ],
     "signCheckGlobal": true,
     "fontDisplay": "Space Grotesk",
@@ -121,13 +121,18 @@ const apks = [
         "downloadUrl": "https://adlinksumo.com/spnBkwC",
         "urlArm64": "",
         "urlArm32": "",
-        "changelog": "[ ✓ ] Unlocked Feature Premium\n[ ✓ ] No ads\n[ ✓ ] set Lvl",
+        "changelog": [
+            "[ ✓ ] Unlocked Feature Premium",
+            "[ ✓ ] No ads",
+            "[ ✓ ] set Lvl"
+        ],
         "dialogConfig": {
             "signCheck": false,
             "btnMode": true,
             "crashLog": true,
             "forceCloseOnUpdate": false
-        }
+        },
+        "versionName": "1.5.7"
     },
     {
         "name": "YuMoon",
@@ -138,18 +143,21 @@ const apks = [
         "category": "Streaming",
         "size": "11,87M",
         "android": "Android 5+",
-        "description": "Aplikasi hiburan all-in-one untuk Android.",
+        "description": "Aplikasi hiburan all-in-one untuk Android yang menggabungkan film, drama, anime, komik, dan musik dalam satu aplikasi. Pengguna dapat menonton drama atau anime terbaru, membaca chapter komik, dan memutar lagu tanpa berpindah aplikasi.",
         "image": "",
         "url": "",
         "urlArm64": "",
         "urlArm32": "",
-        "changelog": "",
+        "changelog": [],
         "dialogConfig": {
             "signCheck": false,
             "btnMode": true,
             "crashLog": true,
             "forceCloseOnUpdate": false
-        }
+        },
+        "versionName": "2.1.2",
+        "imageUrl": "",
+        "downloadUrl": "https://move2link.co/9e85ed1"
     },
     {
         "name": "Meld",
