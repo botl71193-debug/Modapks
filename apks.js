@@ -120,7 +120,6 @@ const apks = [
         "version": "2.1.2",
         "versionCode": 9,
         "packageName": "com.rapsy.yumoon",
-        "icon": "📱",
         "category": "Streaming",
         "size": "11,87M",
         "android": "Android 5+",
