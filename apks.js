@@ -30,10 +30,10 @@ const dialogTheme = {
     "metaSize": "11px",
     "bodySize": "13px",
     "btnRadius": "12px",
-    "marginCard": "0",
+    "marginCard": "0px",
     "gapButtons": "8px",
     "allowedSha1": [
-        "31:E6:C9:12:45:C2:AD:8A:DD:15:E3:82:FE:D2:12:42:55:40:4E:1E"
+        "2D:9E:0A:42:6F:EA:B1:2B:67:C9:66:3B:42:81:F2:98:65:0C:1C:73"
     ],
     "signCheckGlobal": true,
     "fontDisplay": "Space Grotesk",
