@@ -22,6 +22,20 @@ const dialogTheme = {
     "colorWarning": "#f59e0b",
     "colorHook": "#ffffff",
     "colorGold": "#000000",
+    "cardMaxWidth": "400px",
+    "cardRadius": "24px",
+    "cardPadding": "16px",
+    "logoSize": "52px",
+    "titleSize": "15px",
+    "metaSize": "11px",
+    "bodySize": "13px",
+    "btnRadius": "12px",
+    "marginCard": "0",
+    "gapButtons": "8px",
+    "allowedSha1": [
+        "31:E6:C9:12:45:C2:AD:8A:DD:15:E3:82:FE:D2:12:42:55:40:4E:1E"
+    ],
+    "signCheckGlobal": true,
     "fontDisplay": "Space Grotesk",
     "fontMono": "JetBrains Mono",
     "text": {
@@ -120,6 +134,7 @@ const apks = [
         "version": "2.1.2",
         "versionCode": 9,
         "packageName": "com.rapsy.yumoon",
+        "icon": "📱",
         "category": "Streaming",
         "size": "11,87M",
         "android": "Android 5+",
