@@ -109,266 +109,13 @@ const premiumUsers = [
 
 const apks = [
     {
-        "name": "Meld",
-        "version": "0.9.2.2",
-        "category": "Music",
-        "size": "26,97M",
-        "android": "Android 5+",
-        "description": "Aplikasi musik open-source yang menggabungkan YouTube Music dan integrasi akun Spotify untuk rekomendasi yang dipersonalisasi, pencarian, homepage, lyrics, EQ, dan offline playback. tanpa iklan dan support unduhan.",
-        "imageUrl": "https://i.ibb.co.com/pBTs0Q6w/icon.webp",
-        "downloadUrl": "https://move2link.co/67766f0",
-        "packageName": "com.meld.app",
-        "versionName": "0.9.2.2",
-        "versionCode": 30,
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Duolingo",
-        "version": "5.141.12",
-        "versionName": "5.141.12",
-        "versionCode": 2348,
-        "packageName": "com.duolingo",
-        "category": "Aplikasi Mod",
-        "size": "52,57M",
-        "android": "Android 5+",
-        "description": "Aplikasi pembelajaran bahasa dengan pelajaran singkat dan interaktif. Duolingo menawarkan latihan membaca, menulis, mendengarkan, dan berbicara untuk lebih dari 40 bahasa, serta materi matematika, musik, dan catur.",
-        "imageUrl": "https://i.ibb.co.com/dJHdFfDS/Screenshot-2026-1102-094001.webp",
-        "downloadUrl": "https://adlinksumo.com/OXlyJvN",
-        "changelog": [
-            "[ ✓ ] Plus",
-            "[ ✓ ] Infinite Heart"
-        ],
-        "hooks": [
-            {
-                "fitur": "Plus",
-                "className": "com.duolingo.shop.Inventory",
-                "methodName": "isPlusSubscription",
-                "type": "Z",
-                "kind": "method",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "Inf Health",
-                "className": "re.f",
-                "methodName": "b",
-                "type": "I",
-                "kind": "method",
-                "defaultValue": "5"
-            }
-        ],
-        "hookEnabled": true
-    },
-    {
-        "name": "Hotshield VPN",
-        "version": "1.6.8",
-        "versionName": "1.6.8",
-        "versionCode": 30029,
-        "packageName": "com.master.unblockweb",
-        "category": "Aplikasi Mod",
-        "size": "27,79M",
-        "android": "Android 5+",
-        "description": "Aplikasi VPN proxy untuk ponsel dan tablet dengan koneksi satu ketukan melalui terowongan VPN terenkripsi. Menawarkan bandwidth tanpa batas, pemilihan server dan protokol manual, rekoneksi otomatis, serta perlindungan di Wi-Fi publik.",
-        "imageUrl": "https://i.ibb.co.com/tMtQsnCR/Screenshot-2026-1209-195236.webp",
-        "downloadUrl": "https://move2link.co/2188c6d",
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Red Corner",
-        "version": "2.6.5",
-        "versionName": "2.6.5",
-        "versionCode": 26500,
-        "packageName": "frb.axeron.redcorner",
-        "category": "Tools",
-        "size": "20,75M",
-        "android": "Android 5+",
-        "description": "Game space dan launcher untuk Android yang menyatukan semua game terpasang dalam satu perpustakaan dan membukanya dengan satu ketukan. Red Corner juga menyediakan kontrol kustom serta fitur optimasi untuk pengalaman bermain yang lebih praktis.",
-        "imageUrl": "https://i.ibb.co.com/LznZDzwN/Screenshot-2026-1208-151825.webp",
-        "downloadUrl": "https://move2link.co/2379152",
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Dongha",
-        "version": "1.7.19",
-        "versionName": "1.7.19",
-        "versionCode": 6671,
-        "packageName": "com.epemini.dongha",
-        "category": "Streaming",
-        "size": "97,07M",
-        "android": "Android 8+",
-        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
-        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
-        "downloadUrl": "https://move2link.co/81b11c1",
-        "changelog": [
-            "[ + ] Premium lifetime unlocked",
-            "[ + ] No ads",
-            "[ + ] Unlock all fitur Premium"
-        ],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Xeno",
-        "version": "1.1",
-        "category": "Tools",
-        "size": "13,55M",
-        "android": "Android 5+",
-        "description": "Skin injection tool for ML games\n• premium unlock\n• No ads\n• unlock all skin",
-        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/Xeno.png",
-        "downloadUrl": "https://move2link.co/cae7b33",
-        "packageName": "com.xeno.gfx",
-        "versionName": "1.1",
-        "versionCode": 2,
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "MEGA",
-        "version": "16.16(263310231)(c5321e722c)",
-        "versionName": "16.16(263310231)(c5321e722c)",
-        "versionCode": 263310231,
-        "packageName": "mega.privacy.android.app",
-        "category": "Aplikasi Mod",
-        "size": "93,62M",
-        "android": "Android 5+",
-        "description": "Aplikasi penyimpanan cloud terenkripsi yang dikendalikan pengguna. MEGA memungkinkan pengguna mengakses, mengelola, mengunggah, dan membagikan file dari Android, iOS, desktop, maupun browser, dengan fitur camera uploads dan penyimpanan gratis 20 GB.",
-        "imageUrl": "https://i.ibb.co.com/7xXP9qJ5/Screenshot-2026-1205-054251.webp",
-        "downloadUrl": "https://move2link.co/e7b8422",
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Floatee",
-        "version": "4.3.1",
-        "category": "Tools",
-        "size": "57,49M",
-        "android": "Android 5+",
-        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
-        "imageUrl": "https://i.ibb.co.com/LXhPLNXg/Screenshot-2026-1202-185823.webp",
-        "downloadUrl": "https://move2link.co/befeab4",
-        "packageName": "com.maika.floatee",
-        "versionName": "4.3.1",
-        "versionCode": 278,
-        "changelog": [],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "Zayon",
-        "version": "1.0.7",
-        "versionName": "1.0.7",
-        "versionCode": 15,
-        "packageName": "com.zayon.optimize",
-        "category": "Tools",
-        "size": "25,13M",
-        "android": "Android 5+",
-        "description": "Game booster Android untuk memantau FPS dan suhu, mengatur refresh rate, batas FPS, resolusi, serta warna secara khusus untuk setiap game. Aplikasi ini juga menyediakan tombol floating untuk memblokir notifikasi, membersihkan RAM, mengecek ping, menampilkan crosshair, mengambil screenshot, dan menguji kualitas touchscreen.",
-        "imageUrl": "https://i.ibb.co.com/tPKknQx0/Screenshot-2026-1102-181024.webp",
-        "downloadUrl": "https://move2link.co/Z1a0y7on",
-        "changelog": [
-            "[ ✓ ] Premium Lifetime",
-            "[ ✓ ] Lvl Max",
-            "[ ✓ ] Fix isue Jaringan",
-            "[ ✓ ] Unlimited Token/Balance",
-            "[ ✓ ] Bypas Update"
-        ],
-        "dialogConfig": {
-            "signCheck": false,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "TrueCaller",
-        "version": "26.43.5",
-        "versionName": "26.43.5",
-        "versionCode": 2643005,
-        "packageName": "com.truecaller",
-        "category": "Aplikasi Mod",
-        "size": "96,48M",
-        "android": "Android 5+",
-        "description": "Aplikasi identifikasi penelepon dan pemblokir panggilan spam. Truecaller membantu mengenali nomor tidak dikenal, memblokir telemarketer, robocall, penipuan, dan nomor yang tidak diinginkan. Aplikasi ini juga menyediakan pencarian nomor terbalik, perlindungan SMS penipuan, riwayat panggilan dengan identitas penelepon, serta fitur perekaman panggilan.",
-        "imageUrl": "https://i.ibb.co.com/v8Sr072/Screenshot-2026-1111-200210.webp",
-        "downloadUrl": "https://adlinksumo.com/wne6W",
-        "changelog": [
-            "[ ✓ ] Premium GOLD Unlocked"
-        ],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
-        "name": "ShinigamI",
-        "version": "1.0.5",
-        "versionName": "1.0.5",
-        "versionCode": 105,
-        "packageName": "com.azbaktech.maxcall",
-        "category": "Aplikasi Mod",
-        "size": "10,48M",
-        "android": "Android 5+",
-        "description": "Aplikasi baca komik Bahasa Indonesia untuk manga, manhwa, manhua, dan komik lokal. Katalog komik update harian, bookmark, baca online gratis, dan tersedia juga versi web/PWA untuk dibuka lewat browser.",
-        "imageUrl": "https://i.ibb.co.com/qMSpp0bQ/icon.webp",
-        "downloadUrl": "https://adlinksumo.com/KexqQa",
-        "changelog": [
-            "[ + ] Xp Point 9999+",
-            "[ + ] Lvl 9999+",
-            "[ + ] Read Chap 9999+",
-            "[ + ] VIP unlocked"
-        ],
-        "dialogConfig": {
-            "signCheck": false,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": false
-        }
-    },
-    {
         "name": "Anibiplay",
-        "version": "1.5.2",
-        "versionName": "1.5.2",
-        "versionCode": 52,
+        "version": "1.5.7",
+        "versionName": "1.5.7",
+        "versionCode": 58,
         "packageName": "com.hxcorp.anibiplay",
         "category": "Streaming",
-        "size": "31,10M",
+        "size": "32,03M",
         "android": "Android 5+",
         "description": "Aplikasi streaming anime dan donghua dengan subtitle Indonesia. Menyediakan koleksi yang terus diperbarui, server cepat dan stabil, fitur download untuk ditonton offline, riwayat tontonan, daftar favorit, notifikasi episode baru, pencarian anime, serta antarmuka sederhana.",
         "imageUrl": "https://i.ibb.co.com/1t01FnJM/Screenshot-2026-1101-194648.webp",
@@ -708,6 +455,279 @@ const apks = [
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "YuMoon",
+        "version": "2.1.2",
+        "versionName": "2.1.2",
+        "versionCode": 9,
+        "packageName": "com.rapsync.yumoon",
+        "category": "Streaming",
+        "size": "11,87M",
+        "android": "Android 5+",
+        "description": "Aplikasi hiburan all-in-one untuk Android yang menggabungkan film, drama, anime, komik, dan musik dalam satu aplikasi. Pengguna dapat menonton drama atau anime terbaru, membaca chapter komik, dan memutar lagu tanpa berpindah aplikasi.",
+        "imageUrl": "1",
+        "downloadUrl": "https://move2link.co/4ebf9c8",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Meld",
+        "version": "0.9.2.2",
+        "category": "Music",
+        "size": "26,97M",
+        "android": "Android 5+",
+        "description": "Aplikasi musik open-source yang menggabungkan YouTube Music dan integrasi akun Spotify untuk rekomendasi yang dipersonalisasi, pencarian, homepage, lyrics, EQ, dan offline playback. tanpa iklan dan support unduhan.",
+        "imageUrl": "https://i.ibb.co.com/pBTs0Q6w/icon.webp",
+        "downloadUrl": "https://move2link.co/67766f0",
+        "packageName": "com.meld.app",
+        "versionName": "0.9.2.2",
+        "versionCode": 30,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Duolingo",
+        "version": "5.141.12",
+        "versionName": "5.141.12",
+        "versionCode": 2348,
+        "packageName": "com.duolingo",
+        "category": "Aplikasi Mod",
+        "size": "52,57M",
+        "android": "Android 5+",
+        "description": "Aplikasi pembelajaran bahasa dengan pelajaran singkat dan interaktif. Duolingo menawarkan latihan membaca, menulis, mendengarkan, dan berbicara untuk lebih dari 40 bahasa, serta materi matematika, musik, dan catur.",
+        "imageUrl": "https://i.ibb.co.com/dJHdFfDS/Screenshot-2026-1102-094001.webp",
+        "downloadUrl": "https://adlinksumo.com/OXlyJvN",
+        "changelog": [
+            "[ ✓ ] Plus",
+            "[ ✓ ] Infinite Heart"
+        ],
+        "hooks": [
+            {
+                "fitur": "Plus",
+                "className": "com.duolingo.shop.Inventory",
+                "methodName": "isPlusSubscription",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "true"
+            },
+            {
+                "fitur": "Inf Health",
+                "className": "re.f",
+                "methodName": "b",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "5"
+            }
+        ],
+        "hookEnabled": true
+    },
+    {
+        "name": "Hotshield VPN",
+        "version": "1.6.8",
+        "versionName": "1.6.8",
+        "versionCode": 30029,
+        "packageName": "com.master.unblockweb",
+        "category": "Aplikasi Mod",
+        "size": "27,79M",
+        "android": "Android 5+",
+        "description": "Aplikasi VPN proxy untuk ponsel dan tablet dengan koneksi satu ketukan melalui terowongan VPN terenkripsi. Menawarkan bandwidth tanpa batas, pemilihan server dan protokol manual, rekoneksi otomatis, serta perlindungan di Wi-Fi publik.",
+        "imageUrl": "https://i.ibb.co.com/tMtQsnCR/Screenshot-2026-1209-195236.webp",
+        "downloadUrl": "https://move2link.co/2188c6d",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Red Corner",
+        "version": "2.6.5",
+        "versionName": "2.6.5",
+        "versionCode": 26500,
+        "packageName": "frb.axeron.redcorner",
+        "category": "Tools",
+        "size": "20,75M",
+        "android": "Android 5+",
+        "description": "Game space dan launcher untuk Android yang menyatukan semua game terpasang dalam satu perpustakaan dan membukanya dengan satu ketukan. Red Corner juga menyediakan kontrol kustom serta fitur optimasi untuk pengalaman bermain yang lebih praktis.",
+        "imageUrl": "https://i.ibb.co.com/LznZDzwN/Screenshot-2026-1208-151825.webp",
+        "downloadUrl": "https://move2link.co/2379152",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Dongha",
+        "version": "1.7.19",
+        "versionName": "1.7.19",
+        "versionCode": 6671,
+        "packageName": "com.epemini.dongha",
+        "category": "Streaming",
+        "size": "97,07M",
+        "android": "Android 8+",
+        "description": "Aplikasi nonton anime dan donghua terlengkap dengan sub Indo, kualitas HD, update setiap hari, streaming gratis tanpa iklan mengganggu.",
+        "imageUrl": "https://i.ibb.co.com/ZPxn8c7/dongha.webp",
+        "downloadUrl": "https://move2link.co/81b11c1",
+        "changelog": [
+            "[ + ] Premium lifetime unlocked",
+            "[ + ] No ads",
+            "[ + ] Unlock all fitur Premium"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Xeno",
+        "version": "1.1",
+        "category": "Tools",
+        "size": "13,55M",
+        "android": "Android 5+",
+        "description": "Skin injection tool for ML games\n• premium unlock\n• No ads\n• unlock all skin",
+        "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/Xeno.png",
+        "downloadUrl": "https://move2link.co/cae7b33",
+        "packageName": "com.xeno.gfx",
+        "versionName": "1.1",
+        "versionCode": 2,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "MEGA",
+        "version": "16.16(263310231)(c5321e722c)",
+        "versionName": "16.16(263310231)(c5321e722c)",
+        "versionCode": 263310231,
+        "packageName": "mega.privacy.android.app",
+        "category": "Aplikasi Mod",
+        "size": "93,62M",
+        "android": "Android 5+",
+        "description": "Aplikasi penyimpanan cloud terenkripsi yang dikendalikan pengguna. MEGA memungkinkan pengguna mengakses, mengelola, mengunggah, dan membagikan file dari Android, iOS, desktop, maupun browser, dengan fitur camera uploads dan penyimpanan gratis 20 GB.",
+        "imageUrl": "https://i.ibb.co.com/7xXP9qJ5/Screenshot-2026-1205-054251.webp",
+        "downloadUrl": "https://move2link.co/e7b8422",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Floatee",
+        "version": "4.3.1",
+        "category": "Tools",
+        "size": "57,49M",
+        "android": "Android 5+",
+        "description": "Aplikasi widget melayang (floating shortcut) untuk multitasking pro unlocked.",
+        "imageUrl": "https://i.ibb.co.com/LXhPLNXg/Screenshot-2026-1202-185823.webp",
+        "downloadUrl": "https://move2link.co/befeab4",
+        "packageName": "com.maika.floatee",
+        "versionName": "4.3.1",
+        "versionCode": 278,
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "Zayon",
+        "version": "1.0.7",
+        "versionName": "1.0.7",
+        "versionCode": 15,
+        "packageName": "com.zayon.optimize",
+        "category": "Tools",
+        "size": "25,13M",
+        "android": "Android 5+",
+        "description": "Game booster Android untuk memantau FPS dan suhu, mengatur refresh rate, batas FPS, resolusi, serta warna secara khusus untuk setiap game. Aplikasi ini juga menyediakan tombol floating untuk memblokir notifikasi, membersihkan RAM, mengecek ping, menampilkan crosshair, mengambil screenshot, dan menguji kualitas touchscreen.",
+        "imageUrl": "https://i.ibb.co.com/tPKknQx0/Screenshot-2026-1102-181024.webp",
+        "downloadUrl": "https://move2link.co/Z1a0y7on",
+        "changelog": [
+            "[ ✓ ] Premium Lifetime",
+            "[ ✓ ] Lvl Max",
+            "[ ✓ ] Fix isue Jaringan",
+            "[ ✓ ] Unlimited Token/Balance",
+            "[ ✓ ] Bypas Update"
+        ],
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "TrueCaller",
+        "version": "26.43.5",
+        "versionName": "26.43.5",
+        "versionCode": 2643005,
+        "packageName": "com.truecaller",
+        "category": "Aplikasi Mod",
+        "size": "96,48M",
+        "android": "Android 5+",
+        "description": "Aplikasi identifikasi penelepon dan pemblokir panggilan spam. Truecaller membantu mengenali nomor tidak dikenal, memblokir telemarketer, robocall, penipuan, dan nomor yang tidak diinginkan. Aplikasi ini juga menyediakan pencarian nomor terbalik, perlindungan SMS penipuan, riwayat panggilan dengan identitas penelepon, serta fitur perekaman panggilan.",
+        "imageUrl": "https://i.ibb.co.com/v8Sr072/Screenshot-2026-1111-200210.webp",
+        "downloadUrl": "https://adlinksumo.com/wne6W",
+        "changelog": [
+            "[ ✓ ] Premium GOLD Unlocked"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
+    },
+    {
+        "name": "ShinigamI",
+        "version": "1.0.5",
+        "versionName": "1.0.5",
+        "versionCode": 105,
+        "packageName": "com.azbaktech.maxcall",
+        "category": "Aplikasi Mod",
+        "size": "10,48M",
+        "android": "Android 5+",
+        "description": "Aplikasi baca komik Bahasa Indonesia untuk manga, manhwa, manhua, dan komik lokal. Katalog komik update harian, bookmark, baca online gratis, dan tersedia juga versi web/PWA untuk dibuka lewat browser.",
+        "imageUrl": "https://i.ibb.co.com/qMSpp0bQ/icon.webp",
+        "downloadUrl": "https://adlinksumo.com/KexqQa",
+        "changelog": [
+            "[ + ] Xp Point 9999+",
+            "[ + ] Lvl 9999+",
+            "[ + ] Read Chap 9999+",
+            "[ + ] VIP unlocked"
+        ],
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": false
         }
     },
     {
