@@ -95,6 +95,49 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Anibiplay",
+        "version": "1.5.7",
+        "versionCode": 58,
+        "packageName": "com.hxcorp.anibiplay",
+        "category": "Streaming",
+        "size": "32,03M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming anime dan donghua dengan subtitle Indonesia.",
+        "imageUrl": "https://i.ibb.co.com/1t01FnJM/Screenshot-2026-1101-194648.webp",
+        "downloadUrl": "https://adlinksumo.com/spnBkwC",
+        "urlArm64": "",
+        "urlArm32": "",
+        "changelog": "[ ✓ ] Unlocked Feature Premium\n[ ✓ ] No ads\n[ ✓ ] set Lvl",
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": true,
+            "crashLog": true,
+            "forceCloseOnUpdate": false
+        }
+    },
+    {
+        "name": "YuMoon",
+        "version": "2.1.2",
+        "versionCode": 9,
+        "packageName": "com.rapsy.yumoon",
+        "icon": "📱",
+        "category": "Streaming",
+        "size": "11,87M",
+        "android": "Android 5+",
+        "description": "Aplikasi hiburan all-in-one untuk Android.",
+        "image": "",
+        "url": "",
+        "urlArm64": "",
+        "urlArm32": "",
+        "changelog": "",
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": true,
+            "crashLog": true,
+            "forceCloseOnUpdate": false
+        }
+    },
+    {
         "name": "Meld",
         "version": "0.9.2.2",
         "category": "Music",
