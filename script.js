@@ -348,6 +348,7 @@ const rahasiaHTML = `
 <div class="form-group"><label>URL Download Shorturl (Update V1)</label><div class="pena-upload-wrapper"><input type="text" id="formApkLink" placeholder="https://adssafelink/..."><button class="action-trigger-btn" style="background: rgba(14,165,233,0.15); border-color: #0ea5e9;" onclick="copyFieldValue('formApkLink')">📄 COPY</button><button class="action-trigger-btn" style="background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="pasteFieldValue('formApkLink')">📋 PASTE</button></div></div>
 <div class="form-group"><label>Link Arm64 (direct/premium)</label><input type="text" id="formApkLinkArm64"></div>
 <div class="form-group"><label>Link Arm32 (direct/premium)</label><input type="text" id="formApkLinkArm32"></div>
+<div class="form-group"><label>Key Premium (kosongkan = pakai ID premium biasa)</label><input type="text" id="formApkPremiumKey" placeholder="contoh: RAHASIA-2026" autocomplete="off"></div>
     </div></details>
     <details class="acc"><summary>📄 Changelog</summary><div class="acc-body">
 <div class="form-group"><label>Changelog (satu baris per item)</label><textarea id="formApkChangelog" rows="5"></textarea></div>
@@ -502,8 +503,20 @@ const rahasiaHTML = `
 <div class="modal-box dev-panel-modal" id="githubPushModal">
   <span class="modal-close-btn" onclick="closeActiveOverlays()">×</span>
   <h3 style="margin-bottom: 5px; color:#fff;">⬆️ PUSH KE GITHUB</h3>
-  <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 14px;">Kirim apks.js (aplikasi, tema, user) ke repo. Token tidak disimpan: masukkan setiap kali push.</p>
-  <div class="form-group"><label>Token Personal GitHub</label><input type="password" id="ghToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... / github_pat_..."></div>
+  <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 14px;">Kirim apks.js (aplikasi, tema, user) ke repo. Token hanya dikirim ke GitHub.</p>
+  <div id="ghStoredBox" style="display:none; margin-bottom:10px; padding:10px; border:1px solid rgba(34,197,94,0.4); border-radius:10px; background:rgba(34,197,94,0.07);">
+    <div id="ghStoredInfo" style="font-size:0.8rem; color:#86efac; margin-bottom:8px;"></div>
+    <div class="form-group"><label>PIN / kata sandi</label><input type="password" id="ghPinUse" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button type="button" onclick="ghUseNewToken()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #475569; background:none; color:#cbd5e1; font-size:0.75rem; cursor:pointer;">Ganti token</button>
+      <button type="button" onclick="ghForgetToken()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ef4444; background:none; color:#f87171; font-size:0.75rem; cursor:pointer;">Hapus token</button>
+    </div>
+  </div>
+  <div id="ghNewBox">
+    <div class="form-group"><label>Token Personal GitHub</label><input type="password" id="ghToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... / github_pat_..."></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#cbd5e1; margin:8px 0;"><input type="checkbox" id="ghRemember" onchange="document.getElementById('ghPinSetRow').style.display = this.checked ? 'block' : 'none'"> Ingat di HP ini (dienkripsi PIN, berlaku 30 hari)</label>
+    <div class="form-group" id="ghPinSetRow" style="display:none;"><label>Buat PIN / kata sandi (min. 6 karakter)</label><input type="password" id="ghPinSet" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  </div>
   <div class="form-group"><label>Pesan commit</label><input type="text" id="ghMessage" value="Update apks.js dari web"></div>
   <details style="margin-bottom: 8px;"><summary style="cursor:pointer; color:var(--text-dim); font-size:0.8rem; padding:6px 0;">Repo &amp; file tujuan</summary>
     <div class="form-group"><label>Owner</label><input type="text" id="ghOwner"></div>
@@ -1100,19 +1113,19 @@ let formTogglesTouched = false;
 function setFormToggle(key, value, btnEl) { setToggle(key, value, btnEl); formTogglesTouched = true; }
 function loadFormToggles(item) { const cfg = getDialogConfig(item || null); ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); if (!pair) return; setToggle(k, !!cfg[k], pair.querySelector('.toggle-btn')); }); formTogglesTouched = false; }
 function readFormToggles() { const cfg = {}; ['signCheck','btnMode','crashLog','forceCloseOnUpdate'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); cfg[k] = !!pair && pair.getAttribute('data-value') === 'true'; }); return cfg; }
-function openAddApkFormModal() { closeActiveOverlays(); loadFormToggles(null); document.getElementById('formModalTitle').textContent = 'Format Edit/Tambah App'; document.getElementById('formEditIndex').value = ''; ['formApkName','formApkVersion','formApkVersionName','formApkVersionCode','formApkPackageName','formApkChangelog','formApkSize','formApkDesc','formApkImg','formApkLink','formApkLinkArm64','formApkLinkArm32'].forEach(id => document.getElementById(id).value = ''); loadHooksIntoForm([], false); const row = document.getElementById('existingApkSelectorRow'), sel = document.getElementById('formExistingApkSelect'); row.style.setProperty('display','flex','important'); sel.innerHTML = '<option value="">-- Buat Baru Dari Awal --</option>'; internalApksData.forEach((item, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${item.name} (${item.version})`; sel.appendChild(o); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
-function handleLoadExistingApkData() { const si = document.getElementById('formExistingApkSelect').value; if (si === '') return; const t = internalApksData[parseInt(si)]; if (!t) return; loadFormToggles(t); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); }
-function openEditApkFormModal(index) { closeActiveOverlays(); const t = internalApksData[index]; if (!t) return; loadFormToggles(t); document.getElementById('formModalTitle').textContent = '✏️ SUNTING DATA APK'; document.getElementById('formEditIndex').value = index; document.getElementById('existingApkSelectorRow').style.setProperty('display','none','important'); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
+function openAddApkFormModal() { closeActiveOverlays(); loadFormToggles(null); document.getElementById('formModalTitle').textContent = 'Format Edit/Tambah App'; document.getElementById('formEditIndex').value = ''; ['formApkName','formApkVersion','formApkVersionName','formApkVersionCode','formApkPackageName','formApkChangelog','formApkSize','formApkDesc','formApkImg','formApkLink','formApkLinkArm64','formApkLinkArm32','formApkPremiumKey'].forEach(id => document.getElementById(id).value = ''); loadHooksIntoForm([], false); const row = document.getElementById('existingApkSelectorRow'), sel = document.getElementById('formExistingApkSelect'); row.style.setProperty('display','flex','important'); sel.innerHTML = '<option value="">-- Buat Baru Dari Awal --</option>'; internalApksData.forEach((item, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${item.name} (${item.version})`; sel.appendChild(o); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
+function handleLoadExistingApkData() { const si = document.getElementById('formExistingApkSelect').value; if (si === '') return; const t = internalApksData[parseInt(si)]; if (!t) return; loadFormToggles(t); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); }
+function openEditApkFormModal(index) { closeActiveOverlays(); const t = internalApksData[index]; if (!t) return; loadFormToggles(t); document.getElementById('formModalTitle').textContent = '✏️ SUNTING DATA APK'; document.getElementById('formEditIndex').value = index; document.getElementById('existingApkSelectorRow').style.setProperty('display','none','important'); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
 function compareApkVersions(v1, v2) { if(!v1)v1='0'; if(!v2)v2='0'; const c1 = v1.replace(/[^0-9.]/g,'').split('.').map(Number); const c2 = v2.replace(/[^0-9.]/g,'').split('.').map(Number); const len = Math.max(c1.length, c2.length); for(let i=0;i<len;i++){ const a=c1[i]||0,b=c2[i]||0; if(a>b)return 1; if(a<b)return -1; } return 0; }
 function findApkClonesToRemove() { const groups = {}; internalApksData.forEach(i => { const k = (i.name||'').trim().toLowerCase(); if(!k)return; if(!groups[k])groups[k]=[]; groups[k].push(i); }); const rm = []; Object.values(groups).forEach(g => { if(g.length<2)return; let h=g[0]; g.forEach(i=>{if(compareApkVersions(i.version,h.version)>0)h=i;}); g.forEach(i=>{if(i!==h && compareApkVersions(i.version,h.version)<0)rm.push(i);}); }); return rm; }
 function openClearCloneModal() { closeActiveOverlays(); pendingCloneRemovals = findApkClonesToRemove(); const c = document.getElementById('clearCloneListContainer'); c.innerHTML = ''; if (pendingCloneRemovals.length === 0) c.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:10px;">✅ Tidak ada apk duplikat.</p>'; else pendingCloneRemovals.forEach(i => { const r = document.createElement('div'); r.style.cssText = 'background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 12px;font-size:0.85rem;color:#fff;'; r.innerHTML = `> <strong>${i.name}</strong> versi <span style="color:#f59e0b;">${i.version}</span>`; c.appendChild(r); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('clearCloneModal').classList.add('active'); }
 function executeClearClone() { if (pendingCloneRemovals.length === 0) { closeActiveOverlays(); return; } internalApksData = internalApksData.filter(i => !pendingCloneRemovals.includes(i)); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); const n = pendingCloneRemovals.length; pendingCloneRemovals = []; closeActiveOverlays(); renderGridCards(); alert(`✅ Berhasil hapus ${n} apk clone.`); }
 function saveApkFormSubmission() {
-    const name = document.getElementById('formApkName').value.trim(); const version = document.getElementById('formApkVersion').value.trim(); const versionName = document.getElementById('formApkVersionName').value.trim() || version; const vcRaw = document.getElementById('formApkVersionCode').value.trim(); const vc = vcRaw === '' ? undefined : parseInt(vcRaw, 10); const pkg = document.getElementById('formApkPackageName').value.trim(); const clRaw = document.getElementById('formApkChangelog').value.trim(); const cl = clRaw ? clRaw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean) : undefined; const cat = document.getElementById('formApkCategory').value; const size = document.getElementById('formApkSize').value.trim(); const android = document.getElementById('formApkAndroid').value; const desc = document.getElementById('formApkDesc').value.trim(); const img = document.getElementById('formApkImg').value.trim(); const dl = document.getElementById('formApkLink').value.trim(); const a64 = document.getElementById('formApkLinkArm64').value.trim(); const a32 = document.getElementById('formApkLinkArm32').value.trim(); const hookEnabled = document.getElementById('formApkHookEnabled').checked;
+    const name = document.getElementById('formApkName').value.trim(); const version = document.getElementById('formApkVersion').value.trim(); const versionName = document.getElementById('formApkVersionName').value.trim() || version; const vcRaw = document.getElementById('formApkVersionCode').value.trim(); const vc = vcRaw === '' ? undefined : parseInt(vcRaw, 10); const pkg = document.getElementById('formApkPackageName').value.trim(); const clRaw = document.getElementById('formApkChangelog').value.trim(); const cl = clRaw ? clRaw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean) : undefined; const cat = document.getElementById('formApkCategory').value; const size = document.getElementById('formApkSize').value.trim(); const android = document.getElementById('formApkAndroid').value; const desc = document.getElementById('formApkDesc').value.trim(); const img = document.getElementById('formApkImg').value.trim(); const dl = document.getElementById('formApkLink').value.trim(); const a64 = document.getElementById('formApkLinkArm64').value.trim(); const a32 = document.getElementById('formApkLinkArm32').value.trim(); const premKey = document.getElementById('formApkPremiumKey').value.trim(); const hookEnabled = document.getElementById('formApkHookEnabled').checked;
     let hooks = []; try { hooks = JSON.parse(document.getElementById('formApkHooks').value || '[]'); } catch(_) { hooks = []; } hooks = hooks.filter(h => h.fitur && h.className && h.methodName);
     if (!name || !dl) { alert('Nama & Link wajib!'); return; } if (!pkg) { alert('packageName wajib!'); return; } if (vcRaw === '' || isNaN(vc)) { alert('versionCode wajib!'); return; } if (hookEnabled && hooks.length === 0 && cleanHookGroups(hookGroupRowsData).length === 0) { alert('Hook aktif tapi kosong.'); return; }
     const editIdx = document.getElementById('formEditIndex').value; const payload = { name, version, versionName, versionCode: vc, packageName: pkg, category: cat, size, android, description: desc, imageUrl: img, downloadUrl: dl };
-    if (cl && cl.length) payload.changelog = cl; if (a64 || a32) { payload.links = {}; if (a64) payload.links.Arm64 = a64; if (a32) payload.links.Arm32 = a32; payload.multiDownload = true; } { const hg = cleanHookGroups(hookGroupRowsData); if (hooks.length > 0 || hg.length > 0) { if (hooks.length > 0) payload.hooks = hooks; if (hg.length > 0) payload.hookGroups = hg; payload.hookEnabled = !!hookEnabled; } }
+    if (cl && cl.length) payload.changelog = cl; if (a64 || a32) { payload.links = {}; if (a64) payload.links.Arm64 = a64; if (a32) payload.links.Arm32 = a32; payload.multiDownload = true; if (premKey) payload.premiumKey = premKey; } { const hg = cleanHookGroups(hookGroupRowsData); if (hooks.length > 0 || hg.length > 0) { if (hooks.length > 0) payload.hooks = hooks; if (hg.length > 0) payload.hookGroups = hg; payload.hookEnabled = !!hookEnabled; } }
     if (editIdx === '' && formTogglesTouched) payload.dialogConfig = readFormToggles();
     if (editIdx !== '') { const ex = internalApksData[parseInt(editIdx)]; if (formTogglesTouched) payload.dialogConfig = readFormToggles(); else if (ex && ex.dialogConfig) payload.dialogConfig = ex.dialogConfig; internalApksData[parseInt(editIdx)] = payload; } else { const exIdx = internalApksData.findIndex(a => a.name.trim().toLowerCase() === name.toLowerCase()); if (exIdx !== -1 && compareApkVersions(version, internalApksData[exIdx].version) > 0) internalApksData.splice(exIdx, 1); internalApksData.unshift(payload); }
     localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); pushHistoryState(); closeActiveOverlays(); renderGridCards();
@@ -1187,6 +1200,54 @@ function ghErrorText(status) {
     if (status === 409 || status === 422) return 'Konflik versi file. Coba push sekali lagi (' + status + ').';
     return 'GitHub membalas HTTP ' + status + '.';
 }
+const GH_TOK_KEY = 'mmk_gh_tok', GH_FAIL_KEY = 'mmk_gh_fail', GH_TOK_DAYS = 30;
+let ghUseNew = false;
+function ghB64Bytes(u8) { let b = ''; for (let i = 0; i < u8.length; i++) b += String.fromCharCode(u8[i]); return btoa(b); }
+function ghBytesB64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function ghCryptoOk() { return !!(window.crypto && crypto.subtle && crypto.getRandomValues); }
+function ghStoredInfo() {
+    try {
+        const o = JSON.parse(localStorage.getItem(GH_TOK_KEY) || 'null');
+        if (!o) return null;
+        if (!o.exp || Date.now() > o.exp) { localStorage.removeItem(GH_TOK_KEY); return null; }
+        return o;
+    } catch (e) { return null; }
+}
+async function ghDeriveKey(pin, salt) {
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function ghSaveToken(token, pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await ghDeriveKey(pin, salt);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(token)));
+    localStorage.setItem(GH_TOK_KEY, JSON.stringify({ s: ghB64Bytes(salt), i: ghB64Bytes(iv), c: ghB64Bytes(ct), exp: Date.now() + GH_TOK_DAYS * 86400000 }));
+    localStorage.removeItem(GH_FAIL_KEY);
+}
+async function ghLoadToken(pin) {
+    const o = ghStoredInfo();
+    if (!o) return null;
+    try {
+        const key = await ghDeriveKey(pin, ghBytesB64(o.s));
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ghBytesB64(o.i) }, key, ghBytesB64(o.c));
+        return new TextDecoder().decode(pt);
+    } catch (e) { return null; }
+}
+function ghRefreshTokenUi() {
+    const o = ghStoredInfo(), useStored = !!o && !ghUseNew;
+    document.getElementById('ghStoredBox').style.display = useStored ? 'block' : 'none';
+    document.getElementById('ghNewBox').style.display = useStored ? 'none' : 'block';
+    if (o) document.getElementById('ghStoredInfo').textContent = '🔐 Token tersimpan (dienkripsi), berlaku sampai ' + new Date(o.exp).toLocaleDateString('id-ID') + '. Masukkan PIN untuk memakainya.';
+    const rem = document.getElementById('ghRemember');
+    rem.disabled = !ghCryptoOk();
+    if (!ghCryptoOk()) { rem.checked = false; document.getElementById('ghPinSetRow').style.display = 'none'; }
+}
+function ghUseNewToken() { ghUseNew = true; ghRefreshTokenUi(); }
+function ghForgetToken() {
+    localStorage.removeItem(GH_TOK_KEY); localStorage.removeItem(GH_FAIL_KEY);
+    ghUseNew = false; ghRefreshTokenUi();
+    const st = document.getElementById('ghStatus'); st.style.color = '#94a3b8'; st.textContent = 'Token tersimpan sudah dihapus dari HP ini.';
+}
 function openGithubPushModal() {
     closeActiveOverlays();
     let r = {};
@@ -1195,7 +1256,11 @@ function openGithubPushModal() {
     document.getElementById('ghRepo').value = r.repo || 'Modapks';
     document.getElementById('ghBranch').value = r.branch || 'main';
     document.getElementById('ghPath').value = r.path || 'apks.js';
-    document.getElementById('ghToken').value = '';
+    ['ghToken', 'ghPinSet', 'ghPinUse'].forEach(function (i) { document.getElementById(i).value = ''; });
+    document.getElementById('ghRemember').checked = false;
+    document.getElementById('ghPinSetRow').style.display = 'none';
+    ghUseNew = false;
+    ghRefreshTokenUi();
     const st = document.getElementById('ghStatus'); st.style.color = '#94a3b8'; st.textContent = '';
     document.getElementById('ghPushBtn').disabled = false;
     document.getElementById('globalOverlay').classList.add('active');
@@ -1204,18 +1269,42 @@ function openGithubPushModal() {
 async function doGithubPush() {
     const tokEl = document.getElementById('ghToken'), btn = document.getElementById('ghPushBtn'), st = document.getElementById('ghStatus');
     const say = function (t, color) { st.style.color = color || '#94a3b8'; st.textContent = t; };
-    const token = (tokEl.value || '').trim();
+    const wipe = function () { ['ghToken', 'ghPinSet', 'ghPinUse'].forEach(function (i) { document.getElementById(i).value = ''; }); };
     const message = (document.getElementById('ghMessage').value || '').trim() || 'Update apks.js dari web';
     const owner = document.getElementById('ghOwner').value.trim(), repo = document.getElementById('ghRepo').value.trim();
     const branch = document.getElementById('ghBranch').value.trim(), path = document.getElementById('ghPath').value.trim();
-    if (!token) { say('Masukkan token GitHub dulu.', '#f87171'); return; }
     if (!owner || !repo || !branch || !path) { say('Owner, repo, branch, dan file wajib diisi.', '#f87171'); return; }
-    localStorage.setItem('mmk_gh_repo', JSON.stringify({ owner: owner, repo: repo, branch: branch, path: path })); // token TIDAK disimpan
-    tokEl.value = '';
+
     btn.disabled = true;
-    const base = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
-    const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+    let token = '';
     try {
+        if (ghStoredInfo() && !ghUseNew) {
+            const pin = document.getElementById('ghPinUse').value;
+            if (!pin) { say('Masukkan PIN untuk membuka token tersimpan.', '#f87171'); return; }
+            say('Membuka token...');
+            token = await ghLoadToken(pin);
+            if (!token) {
+                const fails = (parseInt(localStorage.getItem(GH_FAIL_KEY) || '0', 10) || 0) + 1;
+                if (fails >= 5) { localStorage.removeItem(GH_TOK_KEY); localStorage.removeItem(GH_FAIL_KEY); ghUseNew = false; ghRefreshTokenUi(); say('PIN salah 5 kali. Token tersimpan dihapus demi keamanan. Masukkan token baru.', '#f87171'); }
+                else { localStorage.setItem(GH_FAIL_KEY, String(fails)); say('PIN salah (' + fails + '/5).', '#f87171'); }
+                document.getElementById('ghPinUse').value = '';
+                return;
+            }
+            localStorage.removeItem(GH_FAIL_KEY);
+        } else {
+            token = (tokEl.value || '').trim();
+            if (!token) { say('Masukkan token GitHub dulu.', '#f87171'); return; }
+            if (document.getElementById('ghRemember').checked) {
+                const pinNew = document.getElementById('ghPinSet').value;
+                if (pinNew.length < 6) { say('PIN / kata sandi minimal 6 karakter.', '#f87171'); return; }
+                await ghSaveToken(token, pinNew);
+            }
+        }
+        localStorage.setItem('mmk_gh_repo', JSON.stringify({ owner: owner, repo: repo, branch: branch, path: path })); // token polos TIDAK pernah disimpan
+        wipe();
+
+        const base = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
+        const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
         say('Mengambil apks.js dari GitHub...');
         const g = await fetch(base + '?ref=' + encodeURIComponent(branch), { headers: headers, cache: 'no-store' });
         let sha = '', oldText = '';
@@ -1225,7 +1314,8 @@ async function doGithubPush() {
             if (j.content) oldText = ghB64Decode(j.content);
             else if (j.download_url) oldText = await (await fetch(j.download_url, { cache: 'no-store' })).text();
         } else if (g.status !== 404) {
-            throw new Error(ghErrorText(g.status));
+            if (g.status === 401 && ghStoredInfo()) { localStorage.removeItem(GH_TOK_KEY); ghUseNew = false; ghRefreshTokenUi(); }
+            throw new Error(ghErrorText(g.status) + (g.status === 401 ? ' Token tersimpan dihapus, masukkan token baru.' : ''));
         }
         let remoteCount = -1;
         const sp = ghFindValue(oldText, 'apks');
@@ -1250,9 +1340,11 @@ async function doGithubPush() {
             a.style.color = '#38bdf8';
             st.appendChild(a);
         }
+        ghUseNew = false; ghRefreshTokenUi();
     } catch (e) {
         say('❌ ' + (e && e.message ? e.message : 'Gagal. Cek koneksi internet.'), '#f87171');
     } finally {
+        token = '';
         btn.disabled = false;
     }
 }
@@ -1334,7 +1426,7 @@ function removeDcHookGroupTarget(i, t) { const g = dcHookGroupRowsData[i]; if (!
 function updateDcHookGroupTarget(i, t, f, v) { const g = dcHookGroupRowsData[i]; if (g && g.targets[t]) g.targets[t][f] = v; }
 function renderDcHookGroupRows() { const c = document.getElementById('dcHookGroupRowsContainer'); if (!c) return; c.innerHTML = ''; if (dcHookGroupRowsData.length === 0) { c.innerHTML = HOOK_GROUP_EMPTY; return; } dcHookGroupRowsData.forEach((g, i) => c.appendChild(buildHookGroupCard(g, i, 'Dc'))); }
 
-function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal','requestStatusModal','githubPushModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); const _gt = document.getElementById('ghToken'); if (_gt) _gt.value = ''; }
+function closeActiveOverlays() { ['sidebarMenu','authGateModal','devApkFormModal','devDatabaseExportModal','devReorderModal','requestModModal','adminRequestListModal','searchPopover','dialogConfigPanelModal','dialogConfigEditModal','clearCloneModal','globalOverlay','addExecutiveMemberModal','listMemberModal','themeEditorModal','devRequestListModal','requestStatusModal','githubPushModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); }); ['ghToken','ghPinSet','ghPinUse'].forEach(function (i) { const _e = document.getElementById(i); if (_e) _e.value = ''; }); }
 function applyCategoryFilter(cat) { const items = document.querySelectorAll('.apk-card'), al = document.getElementById('searchEmptyAlert'); let tm = 0; items.forEach(b => { if (cat === 'all' || b.getAttribute('data-target-cat') === cat) { b.classList.remove('hidden'); tm++; } else b.classList.add('hidden'); }); if (al) al.style.display = tm > 0 ? 'none' : 'block'; closeActiveOverlays(); }
 function executeApkSearch() { const q = document.getElementById('searchInput').value.toLowerCase(); const g = document.getElementById('apkDisplayGrid'), al = document.getElementById('searchEmptyAlert'), pc = document.getElementById('loadMoreContainer'); if (q.trim() === '') { renderGridCards(); return; } if (!g) return; g.innerHTML = ''; let s = false; internalApksData.forEach((item, i) => { if ((item.name||'').toLowerCase().includes(q)) { s = true; const card = document.createElement('div'); card.className = 'apk-card'; card.setAttribute('data-target-cat', item.category); card.setAttribute('data-target-droid', item.android); card.innerHTML = `<div class="apk-top-flex"><div class="apk-icon-frame"><img src="${item.imageUrl||''}" onerror="this.style.display='none';this.parentElement.innerHTML='${getCardDefaultIcon(item)}';"></div><div class="apk-main-info"><span class="apk-title">${item.name}</span><span class="apk-version">${item.version}</span><div class="apk-badge-row">${buildBadgeRow(item)}</div></div></div><div class="apk-desc-area">${item.description||''}</div><div class="card-action-row"><a href="${item.downloadUrl||'#'}" target="_blank" onclick="incrementVisit('${(item.packageName || item.name || '').replace(/\./g, '_')}')" class="download-action-btn">Download</a><button class="share-action-btn" onclick="shareApkCard(${i})">🔗</button></div>`; g.appendChild(card); } }); if (al) al.style.display = s ? 'none' : 'block'; if (pc) pc.style.display = 'none'; }
 async function shareApkCard(i) { const item = internalApksData[i]; if (!item) return; const slug = String(item.name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, ''); const url = `${window.location.origin}${window.location.pathname.replace(/index\.html$/,'').replace(/\/?$/, '/')}share/${slug}.html`; const text = url; if (navigator.share) { try { await navigator.share({ title: item.name, text }); } catch(_) {} return; } try { await navigator.clipboard.writeText(text); alert(`🔗 Info "${item.name}" disalin!`); } catch(_) { prompt('Salin:', text); } }
@@ -1361,4 +1453,3 @@ function adjustDevVisits(change) {
         input.value = val;
     }
 }
-
