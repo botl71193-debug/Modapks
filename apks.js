@@ -413,355 +413,6 @@ const apks = [
         }
     },
     {
-        "name": "Anibiplay",
-        "version": "1.5.2",
-        "versionName": "1.5.2",
-        "versionCode": 52,
-        "packageName": "com.hxcorp.anibiplay",
-        "category": "Streaming",
-        "size": "31,10M",
-        "android": "Android 5+",
-        "description": "Aplikasi streaming anime dan donghua dengan subtitle Indonesia. Menyediakan koleksi yang terus diperbarui, server cepat dan stabil, fitur download untuk ditonton offline, riwayat tontonan, daftar favorit, notifikasi episode baru, pencarian anime, serta antarmuka sederhana.",
-        "imageUrl": "https://i.ibb.co.com/1t01FnJM/Screenshot-2026-1101-194648.webp",
-        "downloadUrl": "https://adlinksumo.com/spnBkwC",
-        "changelog": [
-            "[ ✓ ] Unlocked Feature Premium",
-            "[ ✓ ] No ads",
-            "[ ✓ ] set Lvl"
-        ],
-        "hooks": [
-            {
-                "fitur": "UserDto.d",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "d",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.N",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "N",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.e",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "e",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.O",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "O",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.h",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "h",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.i",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "i",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserDto.A",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "A",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserDto.B",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "B",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserDto.f",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "f",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserDto.g",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "g",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserDto.E",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "E",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserDto.t",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "t",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserDto.K",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "K",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserDto.b",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserDto",
-                "methodName": "b",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProfileDto.b",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "b",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserProfileDto.c",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "c",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserProfileDto.i0",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "i0",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserProfileDto.h0",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "h0",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "UserProfileDto.d",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "d",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserProfileDto.e",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "e",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserProfileDto.V",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "V",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserProfileDto.W",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "W",
-                "type": "Ljava/lang/String;",
-                "defaultValue": "2099-12-31T23:59:59.000Z"
-            },
-            {
-                "fitur": "UserProfileDto.h",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "h",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProfileDto.S",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileDto",
-                "methodName": "S",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProfileXpDto.a",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "a",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProfileXpDto.w",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "w",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProfileXpDto.d",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "d",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProfileXpDto.m",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "m",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProfileXpDto.e",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "e",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProfileXpDto.n",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProfileXpDto",
-                "methodName": "n",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.b",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "b",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.j",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "j",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.c",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "c",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.h",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "h",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.d",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "d",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.k",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "k",
-                "type": "I",
-                "defaultValue": "999999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.e",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "e",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "UserProgressSyncXpDto.i",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.UserProgressSyncXpDto",
-                "methodName": "i",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "ClanMemberUserDto.f",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
-                "methodName": "f",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "ClanMemberUserDto.s",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
-                "methodName": "s",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "ClanMemberUserDto.d",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
-                "methodName": "d",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "ClanMemberUserDto.p",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.ClanMemberUserDto",
-                "methodName": "p",
-                "type": "I",
-                "defaultValue": "999"
-            },
-            {
-                "fitur": "AffinityLeaderboardUserDto.f",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityLeaderboardUserDto",
-                "methodName": "f",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "AffinityLeaderboardUserDto.o",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityLeaderboardUserDto",
-                "methodName": "o",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "AffinityPartnerDto.f",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityPartnerDto",
-                "methodName": "f",
-                "type": "Z",
-                "defaultValue": "true"
-            },
-            {
-                "fitur": "AffinityPartnerDto.s",
-                "className": "com.hxcorp.anibiplay.data.remote.dto.AffinityPartnerDto",
-                "methodName": "s",
-                "type": "Z",
-                "defaultValue": "true"
-            }
-        ],
-        "hookEnabled": false,
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
-    },
-    {
         "name": "Keyflow",
         "version": "1.5.8",
         "versionName": "1.5.8",
@@ -927,7 +578,7 @@ const apks = [
     {
         "name": "GB WhatsApp",
         "version": "2.26.97.78",
-        "versionName": "2.26.28.78",
+        "versionName": "2.26.97.78",
         "versionCode": 2147483647,
         "packageName": "com.gbwhatsapp",
         "category": "Aplikasi Mod",
@@ -935,7 +586,14 @@ const apks = [
         "android": "Android 5+",
         "description": "Aplikasi WhatsApp mod dengan fitur privasi tambahan, anti-ban, tema kustom, dual account, dan opsi login yang diperbaiki. Versi terbaru 2026 mendukung Android 5.1+",
         "imageUrl": "https://i.ibb.co.com/DXqL3XN/icon.webp",
-        "downloadUrl": "https://adlinksumo.com/HIbuX6XP"
+        "downloadUrl": "https://adlinksumo.com/HIbuX6XP",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
     },
     {
         "name": "KucingPremium",
@@ -985,16 +643,6 @@ const apks = [
         "description": "Aplikasi baca komik dan manga terlengkap dalam Bahasa Indonesia dengan ribuan judul manga, manhwa, dan manhua favorit. Update chapter terbaru setiap hari, offline mode, koleksi lengkap, brush reading experience terbaik untuk penggemar komik Indonesia",
         "imageUrl": "https://i.ibb.co.com/dwwDqQJR/icon.webp",
         "downloadUrl": "https://adlinksumo.com/2PIB3b5Z"
-    },
-    {
-        "name": "NUX Launcher",
-        "version": "1.0.0",
-        "category": "Aplikasi Mod",
-        "size": "283,18M",
-        "android": "Android 5+",
-        "description": "aplikasi Minecraft Launcher modern yang dirancang untuk menjalankan game Minecraft di platform Windows PC dan smartphone Android. Launcher ini memungkinkan pemain untuk menikmati gameplay dengan sinkronisasi data yang mulus antar perangkat (cross-play) serta kontrol layar sentuh yang presisi untuk pengguna HP.",
-        "imageUrl": "https://i.ibb.co.com/DH6vwtJD/Screenshot-2026-0927-125311.webp",
-        "downloadUrl": "https://adlinksumo.com/y1Tbcpw"
     },
     {
         "name": "AnimeNow",
@@ -1519,10 +1167,49 @@ const apks = [
         "description": "Buka dan edit semua dokumen PDF ke Word, edit ppt premium unlocked gratis."
     },
     {
+        "name": "Syamaira Exam Browser",
+        "version": "1.0.10",
+        "versionName": "1.0.10",
+        "versionCode": 11,
+        "packageName": "com.syamairaedu.syamaira_browser",
+        "category": "Aplikasi Mod",
+        "size": "",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
+        "name": "CEB",
+        "version": "8.7",
+        "versionName": "8.7",
+        "versionCode": 82,
+        "packageName": "com.cbt.exam.browser",
+        "category": "Aplikasi Mod",
+        "size": "20,60M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
+        "name": "Riyu Exambro",
+        "version": "1.0.16",
+        "versionName": "1.0.16",
+        "versionCode": 17,
+        "packageName": "com.riyuteknologi.exam_browser",
+        "category": "Aplikasi Mod",
+        "size": "28,60M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
         "name": "RcTest1",
-        "version": "1.0",
-        "versionName": "1.0",
-        "versionCode": 1,
+        "version": "2.0",
+        "versionName": "2.0",
+        "versionCode": 2,
         "packageName": "com.exampel.app",
         "category": "Aplikasi Mod",
         "size": "",
@@ -1539,16 +1226,10 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://chatgpt.com"
+            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file"
         },
         "multiDownload": true,
-        "dialogConfig": {
-            "signCheck": false,
-            "btnMode": true,
-            "crashLog": true,
-            "forceCloseOnUpdate": false
-        },
-        "hookEnabled": true,
+        "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
         "hooks": [
             {
                 "fitur": "Premium Status",
@@ -1606,45 +1287,13 @@ const apks = [
                     }
                 ]
             }
-        ]
-    },
-    {
-        "name": "Syamaira Exam Browser",
-        "version": "1.0.10",
-        "versionName": "1.0.10",
-        "versionCode": 11,
-        "packageName": "com.syamairaedu.syamaira_browser",
-        "category": "Aplikasi Mod",
-        "size": "",
-        "android": "Android 5+",
-        "description": "",
-        "imageUrl": "*",
-        "downloadUrl": "*"
-    },
-    {
-        "name": "CEB",
-        "version": "8.7",
-        "versionName": "8.7",
-        "versionCode": 82,
-        "packageName": "com.cbt.exam.browser",
-        "category": "Aplikasi Mod",
-        "size": "20,60M",
-        "android": "Android 5+",
-        "description": "",
-        "imageUrl": "*",
-        "downloadUrl": "*"
-    },
-    {
-        "name": "Riyu Exambro",
-        "version": "1.0.16",
-        "versionName": "1.0.16",
-        "versionCode": 17,
-        "packageName": "com.riyuteknologi.exam_browser",
-        "category": "Aplikasi Mod",
-        "size": "28,60M",
-        "android": "Android 5+",
-        "description": "",
-        "imageUrl": "*",
-        "downloadUrl": "*"
+        ],
+        "hookEnabled": true,
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true
+        }
     }
 ];
