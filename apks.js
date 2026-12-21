@@ -109,6 +109,31 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "GB WhatsApp",
+        "version": "2.26.39.80",
+        "versionName": "2.26.39.80",
+        "versionCode": 2147483647,
+        "packageName": "com.gbwhatsapp",
+        "category": "Aplikasi Mod",
+        "size": "133,01M",
+        "android": "Android 5+",
+        "description": "Aplikasi WhatsApp mod dengan fitur privasi tambahan, anti-ban, tema kustom, dual account, dan opsi login yang diperbaiki. Versi terbaru 2026 mendukung Android 5.1+",
+        "imageUrl": "https://i.ibb.co.com/DXqL3XN/icon.webp",
+        "downloadUrl": "https://move2link.co/072a855",
+        "changelog": [
+            "[ + ] Set Pin Contact 999",
+            "[ + ] Set pin Saluran 999",
+            "[ + ] Anti penghapusan SW"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
+    },
+    {
         "name": "Anibiplay",
         "version": "1.5.7",
         "versionCode": 58,
@@ -574,30 +599,6 @@ const apks = [
         "changelog": [
             "[ + ] Unlock all Feature"
         ]
-    },
-    {
-        "name": "GB WhatsApp",
-        "version": "2.26.97.78",
-        "versionName": "2.26.97.78",
-        "versionCode": 2147483647,
-        "packageName": "com.gbwhatsapp",
-        "category": "Aplikasi Mod",
-        "size": "125,00M",
-        "android": "Android 5+",
-        "description": "Aplikasi WhatsApp mod dengan fitur privasi tambahan, anti-ban, tema kustom, dual account, dan opsi login yang diperbaiki. Versi terbaru 2026 mendukung Android 5.1+",
-        "imageUrl": "https://i.ibb.co.com/DXqL3XN/icon.webp",
-        "downloadUrl": "https://adlinksumo.com/HIbuX6XP",
-        "changelog": [
-            "[ + ] Set Pin Contact 999",
-            "[ + ] Set pin Saluran 999",
-            "[ + ] Anti penghapusan SW"
-        ],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true
-        }
     },
     {
         "name": "KucingPremium",
