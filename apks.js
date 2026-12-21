@@ -1298,7 +1298,7 @@ const apks = [
             "btnMode": true,
             "crashLog": true,
             "forceCloseOnUpdate": true,
-            "hideDialog": true
+            "hideDialog": false
         }
     }
 ];
