@@ -119,7 +119,7 @@ const apks = [
         "android": "Android 5+",
         "description": "Aplikasi WhatsApp mod dengan fitur privasi tambahan, anti-ban, tema kustom, dual account, dan opsi login yang diperbaiki. Versi terbaru 2026 mendukung Android 5.1+",
         "imageUrl": "https://i.ibb.co.com/DXqL3XN/icon.webp",
-        "downloadUrl": "https://move2link.co/072a855",
+        "downloadUrl": "https://move2link.co/7c2e6f7",
         "changelog": [
             "[ + ] Set Pin Contact 999",
             "[ + ] Set pin Saluran 999",
