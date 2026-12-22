@@ -130,7 +130,7 @@ const apks = [
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true,
-            "hideDialog": false
+            "hideDialog": true
         }
     },
     {
