@@ -5,7 +5,7 @@ const dialogTheme = {
     "downloadUrl": "https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42",
     "fontMain": "Inter",
     "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap",
-    "colorBg": "#999999",
+    "colorBg": "#000000",
     "colorCard": "#000000",
     "colorCard2": "#0d1520",
     "colorSurface": "#111827",
