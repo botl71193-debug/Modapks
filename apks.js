@@ -1231,7 +1231,7 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file"
+            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file?dkey=b6pkyaa1wmv&r=1965"
         },
         "multiDownload": true,
         "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
