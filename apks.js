@@ -109,6 +109,32 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "KucingPremium",
+        "version": "2.5.3-build01",
+        "versionName": "2.5.3-build01",
+        "versionCode": 25301,
+        "packageName": "com.kcstream.cing",
+        "category": "Streaming",
+        "size": "29,91M",
+        "android": "Android 5+",
+        "description": "Aplikasi hiburan dan streaming film/anime premium mod terlengkap.",
+        "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/images.png",
+        "downloadUrl": "https://move2link.co/ff835d3",
+        "changelog": [
+            "Bypas temper",
+            "No ads",
+            "Stream lancar",
+            "Free all video"
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
+    },
+    {
         "name": "GB WhatsApp",
         "version": "2.26.39.80",
         "versionName": "2.26.39.80",
@@ -599,32 +625,6 @@ const apks = [
         "changelog": [
             "[ + ] Unlock all Feature"
         ]
-    },
-    {
-        "name": "KucingPremium",
-        "version": "2.5.3-build01",
-        "versionName": "2.5.3-build01",
-        "versionCode": 25301,
-        "packageName": "com.kcstream.cing",
-        "category": "Streaming",
-        "size": "29,91M",
-        "android": "Android 5+",
-        "description": "Aplikasi hiburan dan streaming film/anime premium mod terlengkap.",
-        "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/images.png",
-        "downloadUrl": "https://move2link.co/ff835d3",
-        "changelog": [
-            "Bypas temper",
-            "No ads",
-            "Stream lancar",
-            "Free all video"
-        ],
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
-            "forceCloseOnUpdate": true,
-            "hideDialog": false
-        }
     },
     {
         "name": "TeraBox",
