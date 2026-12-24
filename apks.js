@@ -607,17 +607,24 @@ const apks = [
         "versionCode": 25301,
         "packageName": "com.kcstream.cing",
         "category": "Streaming",
-        "size": "29,87M",
+        "size": "29,91M",
         "android": "Android 5+",
         "description": "Aplikasi hiburan dan streaming film/anime premium mod terlengkap.",
         "imageUrl": "https://worrying-apricot-utxtj0qs.edgeone.app/images.png",
-        "downloadUrl": "https://adlinksumo.com/Bx5ewd",
+        "downloadUrl": "https://move2link.co/ff835d3",
         "changelog": [
             "Bypas temper",
             "No ads",
             "Stream lancar",
             "Free all video"
-        ]
+        ],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
     },
     {
         "name": "TeraBox",
