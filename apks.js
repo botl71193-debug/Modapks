@@ -1212,8 +1212,8 @@ const apks = [
     },
     {
         "name": "RcTest1",
-        "version": "9.0",
-        "versionName": "9.0",
+        "version": "2.0",
+        "versionName": "2.0",
         "versionCode": 2,
         "packageName": "com.exampel.app",
         "category": "Aplikasi Mod",
@@ -1231,7 +1231,7 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file?dkey=b6pkyaa1wmv&r=1965"
+            "Arm64": "https://download1584.mediafire.com/tr6jrsh7a1agGH-dRHFUk8lFTfq_Ekn4LBULWCpnae39KN1IIdp46TqOFuxd1ow5b_pvb6CBOwZZTgbz9UJrE49r8kTjWENs3bmAe8jAOyeiH73_YinsV8mt9-WdfaT-sTc9uYKgIszCgCjhZAJYlkgk_sDfCVWNZmKeerOlMyY_eg/1j9pn0iqg9u41qq/Xeno+GFX_1.1.apk"
         },
         "multiDownload": true,
         "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
