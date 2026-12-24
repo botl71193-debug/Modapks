@@ -1302,11 +1302,11 @@ const apks = [
         ],
         "hookEnabled": true,
         "dialogConfig": {
-            "signCheck": false,
-            "btnMode": true,
-            "crashLog": true,
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
             "forceCloseOnUpdate": true,
-            "hideDialog": false
+            "hideDialog": true
         }
     }
 ];
