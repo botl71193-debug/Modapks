@@ -1238,7 +1238,8 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file"
+            "Arm64": "https://www.mediafire.com/file/1j9pn0iqg9u41qq/Xeno_GFX_1.1.apk/file",
+            "Arm32": "https://release-assets.githubusercontent.com/github-production-release-asset/1255499877/11b55fff-d608-4290-b979-e4a7f979ce48?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-25T14%3A04%3A58Z&rscd=attachment%3B+filename%3Dtester.app_1.0.apk&rsct=application%2Fvnd.android.package-archive&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-25T13%3A04%3A46Z&ske=2026-12-25T14%3A04%3A58Z&sks=b&skv=2018-11-09&sig=4YBlDzPvWR103RcDNyvOSk9mbSyNsjacbKFAwgTO3B4%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODIwNDE4NiwibmJmIjoxNzk4MjAzODg2LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.SI-cQUe-7zft44MjJ5HTS0_L31W89Cn43DjaSST-aKM&response-content-disposition=attachment%3B%20filename%3Dtester.app_1.0.apk&response-content-type=application%2Fvnd.android.package-archive"
         },
         "multiDownload": true,
         "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
