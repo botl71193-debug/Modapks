@@ -1238,7 +1238,7 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://t.me/c/5631104816/3"
+            "Arm64": "https://t.me/redirekapp/3"
         },
         "multiDownload": true,
         "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
