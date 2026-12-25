@@ -29,7 +29,7 @@ const dialogTheme = {
     "titleSize": "15px",
     "metaSize": "11px",
     "bodySize": "13px",
-    "btnRadius": "6px",
+    "btnRadius": "12px",
     "marginCard": "0px",
     "gapButtons": "8px",
     "allowedSha1": [
