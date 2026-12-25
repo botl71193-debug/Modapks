@@ -1219,9 +1219,9 @@ const apks = [
     },
     {
         "name": "RcTest1",
-        "version": "1.0",
-        "versionName": "1.0",
-        "versionCode": 1,
+        "version": "2.0",
+        "versionName": "2.0",
+        "versionCode": 2,
         "packageName": "com.exampel.app",
         "category": "Aplikasi Mod",
         "size": "",
