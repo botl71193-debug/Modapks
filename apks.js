@@ -1238,7 +1238,7 @@ const apks = [
             "[ + ] perbaikan bug6"
         ],
         "links": {
-            "Arm64": "https://download1584.mediafire.com/tr6jrsh7a1agGH-dRHFUk8lFTfq_Ekn4LBULWCpnae39KN1IIdp46TqOFuxd1ow5b_pvb6CBOwZZTgbz9UJrE49r8kTjWENs3bmAe8jAOyeiH73_YinsV8mt9-WdfaT-sTc9uYKgIszCgCjhZAJYlkgk_sDfCVWNZmKeerOlMyY_eg/1j9pn0iqg9u41qq/Xeno+GFX_1.1.apk"
+            "Arm64": "https://t.me/c/5631104816/3"
         },
         "multiDownload": true,
         "premiumKey": "Kh2mavwymobcwyinvayknefyudna0igveojbsgu",
