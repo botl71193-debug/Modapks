@@ -101,24 +101,29 @@ const dialogTheme = {
         "9F:A2:DF:FC:C2:F9:52:2C:70:17:D1:B2:03:F1:4D:5E:22:56:C0:0B:E4:26:24:CA:09:A7:7A:6C:A5:EB:BE:9E"
     ],
     "elements": {
-        "m3Dl2": {
-            "text": "𝚄𝚙𝚍𝚊𝚝𝚎 (𝙽𝚘𝙰𝙳𝚂)"
+        "badge": {
+            "color": "#ff0000"
+        },
+        "m1Title": {
+            "text": "Not Found"
+        },
+        "m2Badge": {
+            "color": "#00ff00"
+        },
+        "m3Badge": {
+            "color": "#ff0000"
+        },
+        "m3Banner": {
+            "color": "#ff7070"
         },
         "iconBox": {
-            "border": "#ffff00"
+            "color": "#ff0000"
         },
-        "pmInfoTitle": {
-            "opacity": "1"
-        },
-        "badge": {
-            "color": "#ffff00"
+        "sgInfoTitle": {
+            "color": "#ffffff"
         }
     },
-    "iqo": {
-        "TEXT_DIM": "#ffffff",
-        "BOX_BG": "#000000",
-        "RED": "#ffffff"
-    }
+    "iqo": {}
 };
 
 const premiumUsers = [
