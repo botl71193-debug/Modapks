@@ -1251,7 +1251,7 @@ const apks = [
         "versionCode": 2,
         "packageName": "com.exampel.app",
         "category": "Aplikasi Mod",
-        "size": "99",
+        "size": "2,64M",
         "android": "Android 5+",
         "description": "",
         "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/rcti.png",
