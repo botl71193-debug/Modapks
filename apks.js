@@ -96,6 +96,28 @@ const dialogTheme = {
         "crashCloseBtn": "𝙲𝚕𝚘𝚜𝚎𝚍",
         "crashViewBtn": "𝙻𝚒𝚑𝚊𝚝",
         "crashStatus": "𝙳𝚎𝚋𝚞𝚐"
+    },
+    "allowedSha256": [
+        "9F:A2:DF:FC:C2:F9:52:2C:70:17:D1:B2:03:F1:4D:5E:22:56:C0:0B:E4:26:24:CA:09:A7:7A:6C:A5:EB:BE:9E"
+    ],
+    "elements": {
+        "m3Dl2": {
+            "text": "𝚄𝚙𝚍𝚊𝚝𝚎 (𝙽𝚘𝙰𝙳𝚂)"
+        },
+        "iconBox": {
+            "border": "#ffff00"
+        },
+        "pmInfoTitle": {
+            "opacity": "1"
+        },
+        "badge": {
+            "color": "#ffff00"
+        }
+    },
+    "iqo": {
+        "TEXT_DIM": "#ffffff",
+        "BOX_BG": "#000000",
+        "RED": "#ffffff"
     }
 };
 
