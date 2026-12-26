@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>Update Center</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070d;--card:#0a0f1a;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.15);--text:#f1f5f9;--dim:#94a3b8;--mute:#475569;--accent:#3b82f6;--accentS:rgba(59,130,246,.12);--danger:#f43f5e;--dangerS:rgba(244,63,94,.12);--warning:#f59e0b;--success:#10b981;--hook:#a855f7;--gold:#eab308}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',system-ui,sans-serif;background:rgba(0,0,0,0.65);color:var(--text);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;gap:14px;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+.card{position:relative;width:100%;max-width:min(400px,96vw);background:linear-gradient(160deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 12px 24px rgba(0,0,0,.5),0 24px 48px rgba(0,0,0,.65);animation:cardIn .6s cubic-bezier(.19,1,.22,1)}
+@keyframes cardIn{0%{opacity:0;transform:translateY(40px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--border2),transparent);z-index:1;opacity:.6}
+.card.red::before{background:linear-gradient(90deg,transparent,var(--danger),transparent);box-shadow:0 0 12px var(--danger)}
+.card.green::before{background:linear-gradient(90deg,transparent,var(--success),transparent);box-shadow:0 0 12px var(--success)}
+.card.yellow::before{background:linear-gradient(90deg,transparent,var(--warning),transparent);box-shadow:0 0 12px var(--warning)}
+.card.hookc::before{background:linear-gradient(90deg,transparent,var(--hook),transparent);box-shadow:0 0 12px var(--hook)}
+.card.goldc::before{background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 12px var(--gold)}
+.cbody{position:relative;z-index:2;padding:22px 20px 18px;max-height:90vh;overflow-y:auto}
+.hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px}
+.lw{position:relative;flex-shrink:0}
+.lg{width:52px;height:52px;border-radius:14px;background:#111827;border:1.5px solid var(--border2);object-fit:cover;display:block}
+.lb{position:absolute;bottom:-3px;right:-3px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--bg);color:#fff}
+.lb.w{background:var(--warning)}.lb.s{background:var(--success)}.lb.d{background:var(--danger)}.lb.h{background:var(--hook)}.lb.g{background:var(--gold)}
+.tb{flex:1;min-width:0;padding-top:2px}
+.tt{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.vl{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--success);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vl .pk{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim)}
+.vl .sep{color:var(--mute);font-size:9px}
+.vl .vo{color:var(--dim);font-weight:600;font-size:12px}
+.vl .ar{color:var(--danger);font-weight:700;font-size:14px}
+.vl .vn{color:var(--success);font-weight:800;font-size:14px}
+.sp{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:9.5px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--dim);flex-shrink:0;align-self:flex-start}
+.sd{width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+.sp.r{color:var(--danger);border-color:rgba(244,63,94,.3)}.sp.y{color:var(--warning);border-color:rgba(245,158,11,.3)}.sp.g{color:var(--success);border-color:rgba(16,185,129,.3)}.sp.h{color:var(--hook);border-color:rgba(168,85,247,.3)}.sp.go{color:var(--gold);border-color:rgba(234,179,8,.3)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.cx{display:none!important;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--dim);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-start;line-height:1;padding:0}
+.cx:hover{background:var(--danger);color:#fff}
+.btn{flex:1;padding:12px 16px;border-radius:12px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.bp{background:var(--accent);color:#fff}
+.bg2{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--border2)}
+.bd{background:var(--danger);color:#fff}
+.bh{background:rgba(168,85,247,.12);color:var(--hook);border:1px solid rgba(168,85,247,.4)}
+.bgo{background:var(--gold);color:#fff}
+.bb{width:100%;margin-top:10px}
+.bdl{background:var(--accent);color:#fff;font-size:14px;font-weight:700;padding:14px 16px;border-radius:12px;border:none;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.br{display:flex;gap:9px;margin-top:4px}
+.cl{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:12px 14px;max-height:160px;overflow-y:auto;margin-bottom:6px}
+.cl ul{list-style:none}
+.cl li{font-size:11.5px;color:#cbd5e1;line-height:1.55;padding-left:18px;position:relative;margin-bottom:6px}
+.cl li::before{content:'';position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:3px;background:rgba(255,255,255,.06);border:1px solid var(--border2)}
+.cl li::after{content:'';position:absolute;left:3px;top:8px;width:5px;height:3px;border-left:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);transform:rotate(-45deg)}
+.im{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-bottom:16px}
+.ii{width:40px;height:40px;margin:0 auto 10px;border-radius:50%;background:rgba(255,255,255,.04);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px}
+.it{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px}
+.ite{font-size:11.5px;color:var(--dim);line-height:1.55}
+.ite code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text);word-break:break-all}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.98);color:#fff;padding:10px 22px;border-radius:24px;font-size:12px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:99999;border:1px solid var(--border2);max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sec{margin-bottom:14px}
+.stl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;font-weight:700;margin-bottom:7px}
+.bn{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.35);border-radius:12px;margin-bottom:16px}
+.bni{width:36px;height:36px;border-radius:10px;background:rgba(244,63,94,.2);border:1px solid rgba(244,63,94,.4);display:flex;align-items:center;justify-content:center;color:var(--danger);flex-shrink:0;font-size:20px;font-weight:900}
+.bnt{font-size:13px;font-weight:700;color:var(--danger);margin-bottom:2px}
+.bnm{font-size:11.5px;color:var(--dim)}
+.bnm strong{color:var(--danger);font-family:'JetBrains Mono',monospace}
+.vcw{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-bottom:16px}
+.vc{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.vc.lt{background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.4)}
+.vch{padding:7px 10px 5px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(0,0,0,.15)}
+.vc.lt .vch{border-bottom-color:rgba(244,63,94,.2)}
+.vcl{font-size:8.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.vc.lt .vcl{color:var(--danger)}
+.vcp{font-size:7.5px;font-weight:800;padding:1px 5px;border-radius:3px;background:var(--danger);color:#fff}
+.vcb{padding:10px;display:flex;flex-direction:column;flex:1;justify-content:center}
+.vcv{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--dim);text-align:center}
+.vc.lt .vcv{color:var(--danger);font-size:14.5px}
+.vcd{height:1px;background:var(--border);margin:8px 0 6px}
+.vc.lt .vcd{background:rgba(244,63,94,.2)}
+.vcm{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;color:var(--mute);font-family:'JetBrains Mono',monospace;font-weight:600}
+.vaw{display:flex;align-items:center;justify-content:center}
+.vab{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--danger);font-size:14px}
+.dib{display:flex;align-items:center;justify-content:center;gap:6px;font-size:9.5px;color:var(--mute);font-family:'JetBrains Mono',monospace;margin-top:6px;margin-bottom:10px}
+.dib span{background:rgba(255,255,255,.04);padding:2px 8px;border-radius:6px;border:1px solid var(--border)}
+input.prem{width:100%;padding:16px 18px;background:#020205;border:1.5px solid rgba(234,179,8,.5);border-radius:12px;color:#fff;font-size:1.5rem;font-family:'JetBrains Mono',monospace;text-align:center;letter-spacing:8px;outline:none;margin-bottom:14px}
+.hkrow{background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.25);border-radius:12px;padding:12px;margin-bottom:10px}
+.hkin{width:100%;padding:9px 12px;background:#020205;border:1px solid rgba(168,85,247,.3);border-radius:8px;color:#fff;font-size:12px;font-family:monospace;outline:none}
+.fab{position:fixed;bottom:20px;right:20px;width:64px;height:64px;border-radius:50%;background:#111827;border:2px solid var(--accent);box-shadow:0 4px 20px var(--accentS),0 8px 32px rgba(0,0,0,.7);cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:visible}
+.fab img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.fab .fb{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+
+
+
+#modFab{
+  position:fixed;right:12px;bottom:16px;width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(145deg,#a855f7,#7c3aed);
+  box-shadow:0 4px 14px rgba(168,85,247,.45);
+  display:none;align-items:center;justify-content:center;
+  z-index:99999;border:none;color:#fff;font-size:17px;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  margin:0;padding:0;line-height:42px;text-align:center;
+}
+#modFab.show{display:flex!important}
+#modFabLabel{display:none!important}
+html.mod-only,html.mod-only body{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+body.mod-only{
+  background:transparent!important;
+  pointer-events:none!important;
+}
+body.mod-only #modFab{pointer-events:auto!important}
+
+#hookPanel{animation:fabSlideIn .6s cubic-bezier(.4,0,.2,1)}
+/* ===== FAB logo gambar ===== */
+#modFab{padding:0!important;overflow:hidden;font-size:0!important}
+#modFab img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;display:block;-webkit-user-drag:none}
+/* ===== Changelog ala mod menu ===== */
+.sec .stl{font-size:9px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:1.5px;margin-bottom:6px}
+.cl{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:3px 0;max-height:200px;overflow-y:auto;margin-bottom:6px}
+.cl li{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:0;position:static;font-size:11px;color:rgba(255,255,255,.7);line-height:1.45;transition:background .2s}
+.cl li:hover{background:rgba(255,255,255,.03)}
+.cl li::before,.cl li::after{content:none;display:none}
+.cl .clk{width:16px;height:16px;border-radius:4px;border:1.5px solid #00e676;background:rgba(0,230,118,.15);color:#00e676;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cl .cll{flex:1;min-width:0;word-break:break-word}
+.cl::-webkit-scrollbar{width:3px}.cl::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.sec .bb{padding:9px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px}
+/* ===== tombol ⇄ + isi panel di kotak changelog ===== */
+.stlrow{display:flex;align-items:center;justify-content:space-between}
+.swb{width:28px;height:22px;padding:0;line-height:1;font-size:13px;color:#fff;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;align-items:center;justify-content:center}
+.swb:active{transform:scale(.94)}
+.cl .hkrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:0;border:0;border-radius:0;background:transparent}
+.cl .hkrow:hover{background:rgba(255,255,255,.03)}
+.cl .hkn{flex:1;min-width:0;font-size:11px;font-weight:700;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .hkin{width:84px;flex:0 0 84px;padding:3px 6px;font-size:10.5px;text-align:right;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);color:#fff}
+/* ===== ikon tombol & judul ===== */
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.bb svg{transition:transform .2s}
+.bb.open svg{transform:rotate(180deg)}
+.stl span{display:inline-flex;align-items:center;gap:6px}
+.stl svg{width:12px;height:12px;flex-shrink:0}
+@keyframes fabSlideIn{0%{transform:translateX(100%)}100%{transform:translateX(0)}}
+/* ===== Hook panel mini ===== */
+#hookPanel{max-width:230px!important;border-radius:0 0 0 14px;border-top-width:0;border-right-width:0}
+#hookPanel.moved{position:fixed!important;margin:0!important;right:auto;bottom:auto;border-radius:14px;border-top-width:1px;border-right-width:1px}
+#hookPanel .hd{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#hookPanel .cbody{padding:9px 9px 8px}
+#hookPanel .hd{margin-bottom:6px;gap:6px;align-items:center}
+#hookPanel .lw{width:26px!important;height:26px!important;border-radius:8px!important;font-size:13px!important}
+#hookPanel .tb{padding-top:0}
+#hookPanel .tt{font-size:12px}
+#hookPanel .vl{font-size:9.5px;margin-top:1px}
+#hookPanel .sp{transform:scale(.85);transform-origin:right center}
+#hookPanel .hkrow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;margin-bottom:4px;border-radius:8px}
+#hookPanel .hkn{flex:1;min-width:0;font-size:11px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hookPanel .hkin{width:84px;flex:0 0 84px;padding:3px 6px;font-size:10.5px;text-align:right;border-radius:6px}
+#hookPanel .br{margin-top:4px!important;gap:6px}
+#hookPanel .btn{padding:6px 8px;font-size:11px;border-radius:8px}
+html.hook-open,body.hook-open{background:transparent!important;background-color:transparent!important}
+body.hook-open{padding:0!important;justify-content:flex-end!important;align-items:flex-start!important}
+body.hook-open #hookPanel{margin:0!important}
+body.mod-only .card,body.mod-only #mode1,body.mod-only #mode2,body.mod-only #mode3,body.mod-only #hookPanel{
+  display:none!important;visibility:hidden!important;
+}
+
+
+
+
+/* More Apps - full width like screenshot */
+.moreAppsBtn{width:100%;flex:none!important;margin-top:10px;margin-bottom:2px;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px!important;border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e2e8f0!important;font-weight:700!important;font-size:13.5px!important}
+#m2BackBtn{display:none!important}
+#m2BackBtn.showBack{display:flex!important}
+.appItem .ic{width:42px;height:42px;border-radius:11px;object-fit:cover;background:#1a1f2e;flex-shrink:0;display:block}
+.appItem .ic.ph{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#94a3b8;background:linear-gradient(135deg,#1e293b,#0f172a)}
+.moreAppsBtn:active{transform:scale(.98);background:rgba(255,255,255,.1)!important}
+.moreAppsBtn svg{width:18px;height:18px}
+#moreAppsSheet{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+#moreAppsSheet.show{display:flex}
+#moreAppsSheet .sheet{width:100%;max-width:400px;max-height:70vh;overflow:auto;background:linear-gradient(160deg,#0a0f1a,#05070d);border:1px solid rgba(255,255,255,.1);border-radius:20px 20px 16px 16px;padding:14px}
+#moreAppsSheet .sheet h3{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+#moreAppsSheet .appRow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.06);margin-bottom:8px;background:rgba(255,255,255,.03)}
+#moreAppsSheet .appRow img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:#111}
+#moreAppsSheet .appRow .nm{font-size:13px;font-weight:700}
+#moreAppsSheet .appRow .pk{font-size:10px;color:#94a3b8}
+#moreAppsSheet .empty{text-align:center;color:#94a3b8;padding:20px;font-size:12px}
+#updateBanner{display:none;width:100%;max-width:400px;padding:8px 12px;border-radius:12px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:11px;font-weight:600;text-align:center;margin-bottom:4px}
+#updateBanner.show{display:block}
+#loadingOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#loadingOverlay.show{display:flex}
+#loadingCard{background:#0b1220;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:28px 32px;min-width:200px;max-width:280px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#loadingCard .spin{width:36px;height:36px;border-radius:50%;border:3px solid rgba(59,130,246,.2);border-top-color:#3b82f6;animation:mmkSpin .8s linear infinite}
+@keyframes mmkSpin{to{transform:rotate(360deg)}}
+#loadingCard .msg{color:#e2e8f0;font-size:13px;font-weight:600;text-align:center;line-height:1.35}
+#loadingCard.err .spin{border-top-color:#f43f5e;animation:none;border-color:rgba(244,63,94,.35)}
+#loadingCard.err .msg{color:#fda4af}
+
+#updateBanner.err{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.35);color:#fda4af}
+
+/* More Apps list ala video */
+.appsList{max-height:min(62vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
+.appsList.hidden{display:none!important}
+.appItem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.appItem img{width:42px;height:42px;border-radius:11px;object-fit:cover;background:#111;flex-shrink:0}
+.appItem .meta{flex:1;min-width:0}
+.appItem .nm{font-size:13.5px;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appItem .sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.appItem .getBtn{flex-shrink:0;padding:8px 16px;border:none;border-radius:20px;background:#3b82f6;color:#fff;font-weight:700;font-size:12.5px;font-family:inherit}
+.appItem .getBtn:active{transform:scale(.96);opacity:.9}
+#m2BackBtn{margin-top:8px}
+.moreAppsBtn{width:100%;flex:none!important;margin-top:10px;margin-bottom:2px;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px!important;border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e2e8f0!important;font-weight:700!important;font-size:13.5px!important}
+#m2BackBtn{display:none!important}
+#m2BackBtn.showBack{display:flex!important}
+.appItem .ic{width:42px;height:42px;border-radius:11px;object-fit:cover;background:#1a1f2e;flex-shrink:0;display:block}
+.appItem .ic.ph{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#94a3b8;background:linear-gradient(135deg,#1e293b,#0f172a)}
+.moreAppsBtn:active{transform:scale(.98);background:rgba(255,255,255,.1)!important}
+.moreAppsBtn svg{width:18px;height:18px}
+
+
+/* ===== More Apps detail card (dropdown) ===== */
+.appsList{max-height:min(62vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.appItemWrap{display:flex;flex-direction:column;gap:0}
+.appItemWrap.open .appItem{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08)}
+.appDetail{
+  display:none;overflow:hidden;max-height:0;opacity:0;
+  margin:0 2px 6px;padding:0 12px;
+  border-radius:0 0 16px 16px;
+  background:rgba(10,15,26,.95);
+  border:1px solid rgba(255,255,255,.08);border-top:none;
+  transition:max-height .38s cubic-bezier(.19,1,.22,1),opacity .28s ease,padding .28s ease;
+}
+.appItemWrap.open .appDetail{
+  display:block;max-height:420px;opacity:1;padding:12px 12px 14px;
+  animation:detailDrop .38s cubic-bezier(.19,1,.22,1);
+}
+@keyframes detailDrop{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+.detTop{display:flex;gap:12px;align-items:center}
+.detIcon{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#1a1f2e;flex-shrink:0}
+.detIcon.ph{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#94a3b8}
+.detInfo{flex:1;min-width:0}
+.detName{font-size:1.15rem;font-weight:800;color:#fff;line-height:1.2}
+.detVer{font-size:.82rem;color:#94a3b8;margin-top:3px}
+.detBadges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.detBadge{font-size:.65rem;font-weight:600;color:#a1a1aa;padding:3px 7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px}
+.detDesc{margin-top:10px;background:rgba(0,0,0,.3);padding:10px;border-radius:10px;font-size:.78rem;color:#94a3b8;line-height:1.45;max-height:72px;overflow:hidden}
+.detActions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.detDl{flex:1;padding:12px 16px;border:none;border-radius:12px;background:#3b82f6;color:#fff;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.detDl:active{transform:scale(.98);opacity:.9}
+.detBrand{font-size:.72rem;color:#64748b;font-weight:600;white-space:nowrap}
+.getBtn.active{background:#1d4ed8}
+
+</style>
+<style id="mmk-layout-fix">
+  /* 1. Paksa layout tidak mentok ke ujung layar */
+  body { 
+      padding: 20px !important; 
+      box-sizing: border-box !important; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      min-height: 100vh; 
+  }
+  .card { 
+      max-width: 380px !important; 
+      width: 100% !important; 
+      margin: 0 auto !important; 
+  }
+  
+  /* 2. Beri border putih transparan pada semua tombol */
+  .btn, .btn-download { 
+      border: 1px solid rgba(255, 255, 255, 0.2) !important; 
+  }
+  
+  /* 3. Pastikan teks tombol tetap terbaca */
+  .btn-primary { color: #ffffff !important; }
+</style>
+
+<style id="mmk-force-layout">
+  body { padding: 20px !important; box-sizing: border-box !important; display: flex !important; justify-content: center !important; align-items: center !important; min-height: 100vh !important; margin: 0 !important; }
+  .card { max-width: 380px !important; width: 100% !important; margin: 0 auto !important; position: relative !important; }
+</style>
+</head>
+
+<body><div id="loadingOverlay"><div id="loadingCard"><div class="spin"></div><div class="msg" id="loadingMsg">Memeriksa pembaruan...</div></div></div>
+
+<div id="loading" class="card hidden"><div class="cbody" style="text-align:center;padding:60px 20px"><div style="width:40px;height:40px;border:2.5px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:spin 1.2s linear infinite;margin:0 auto 16px"></div><div style="font-size:12px;color:var(--dim)">Memeriksa pembaruan...</div></div></div>
+<div id="mode1" class="card yellow hidden"><div class="cbody"><div class="hd"><div class="lw"><img class="lg" id="m1Logo"><div class="lb w">?</div></div><div class="tb"><div class="tt" id="m1Title">-</div><div class="vl"><span id="m1Ver">-</span><span class="sep">•</span><span class="pk" id="m1Pkg">-</span></div></div><span class="sp y"><span class="sd"></span>Unknown</span><button class="cx" style="display:none!important" onclick="collapseToFab()">×</button></div><div class="im"><div class="ii">⚠</div><div class="it">Tidak Terdaftar</div><div class="ite" id="m1Msg">Aplikasi tidak ditemukan dalam database pembaruan.</div></div><div class="br"><button class="btn bd" onclick="forceCloseNow()">Tutup (FC)</button></div></div></div>
+<div id="mode2" class="card green hidden"><div class="cbody"><div class="hd"><div class="lw"><img class="lg" id="m2Logo"><div class="lb s">✓</div></div><div class="tb"><div class="tt" id="m2Title">-</div><div class="vl"><span id="m2Ver">-</span><span class="sep">•</span><span class="pk" id="m2Pkg">-</span></div></div><span class="sp g"><span class="sd"></span>Latest</span><button type="button" id="m2Gear" onclick="openSettingsPanel()" title="Settings" style="display:flex!important;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;cursor:pointer;padding:0;margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button class="cx" style="display:none!important" onclick="collapseToFab()">×</button></div><div class="sec" id="m2ClSec"><div class="stl stlrow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.4"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg> CHANGELOG</span><button type="button" class="swb" id="m2Swap" onclick="toggleBox('m2')" style="display:none">⇄</button></div><div class="cl" id="m2ClBox"><ul id="m2ClList"></ul></div><div class="cl hidden" id="m2ClMore"><ul id="m2ClMoreList"></ul></div><div class="cl hidden" id="m2Panel"></div><button class="btn bg2 bb" id="m2MoreBtn" onclick="toggleClMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg> <span class="mt">More</span></button></div><button class="btn moreAppsBtn" id="m2MoreApps" type="button" onclick="openMoreApps()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+More Apps</button>
+<div id="m2AppsList" class="appsList hidden"></div>
+<button class="btn moreAppsBtn" id="m2BackBtn" type="button" onclick="closeMoreApps()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Kembali</button><div class="br" style="margin-top:10px"><!-- m2Hook removed: use FAB mod menu --><button class="btn bg2" id="m2Join"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.2a5.8 5.8 0 0 1 5.8-5.8h4.4a5.8 5.8 0 0 1 5.8 5.8V21"/></svg> Join</button><button class="btn bp" onclick="closeSafe()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Tutup</button></div><div id="m2HideRow" class="hidden" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#94a3b8"><input type="checkbox" id="m2HideChk" onchange="onHideDialogToggle(this.checked)"><label for="m2HideChk" style="cursor:pointer">Jangan tampilkan dialog ini lagi</label></div></div></div>
+<div id="mode3" class="card red hidden"><div class="cbody"><div class="hd"><div class="lw"><img class="lg" id="m3Logo"><div class="lb d">!</div></div><div class="tb"><div class="tt" id="m3Title">-</div><div class="vl"><span class="vo" id="m3Old">-</span><span class="ar">→</span><span class="vn" id="m3New">-</span></div></div><span class="sp r"><span class="sd"></span>Update</span><button class="cx" style="display:none!important" onclick="collapseToFab()">×</button></div><div class="bn"><div class="bni">⬇</div><div><div class="bnt">Update Tersedia</div><div class="bnm">Versi <strong id="m3BannerMsg">-</strong> siap diunduh</div></div></div><div class="vcw"><div class="vc"><div class="vch"><span class="vcl">Terpasang</span></div><div class="vcb"><div class="vcv" id="m3Cur">-</div></div></div><div class="vaw"><div class="vab">→</div></div><div class="vc lt"><div class="vch"><span class="vcl">Terbaru</span><span class="vcp">NEW</span></div><div class="vcb"><div class="vcv" id="m3Lt">-</div></div></div></div><div class="sec"><div class="stl stlrow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.4"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg> YANG BARU</span><button type="button" class="swb" id="m3Swap" onclick="toggleBox('m3')" style="display:none">⇄</button></div><div class="cl" id="m3ClBox"><ul id="m3ClList"></ul></div><div class="cl hidden" id="m3ClMore"><ul id="m3ClMoreList"></ul></div><div class="cl hidden" id="m3Panel"></div><button class="btn bg2 bb" id="m3MoreBtn" onclick="toggleClMore3()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg> <span class="mt">More</span></button></div><div style="margin-top:14px"><button class="bdl" id="m3Dl1">Update ke -</button><button class="bdl" id="m3Dl2" style="margin-top:8px;background:var(--gold)">👑 Update V2 (Direct)</button><div class="dib"><span id="m3Abi">Arm64</span><span id="m3Size">-</span></div></div><div class="br" style="margin-top:10px"><!-- m3Hook removed: use FAB mod menu --><button class="btn bg2" id="m3Join"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.2a5.8 5.8 0 0 1 5.8-5.8h4.4a5.8 5.8 0 0 1 5.8 5.8V21"/></svg> Join</button><button class="btn bd" id="m3CloseBtn" onclick="forceCloseNow()">Tutup (FC)</button></div></div></div>
+<div id="premiumIdModal" class="card goldc hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(234,179,8,.15);border:1.5px solid rgba(234,179,8,.5);display:flex;align-items:center;justify-content:center;font-size:24px">👑</div><div class="tb"><div class="tt">Premium Access</div><div class="vl" style="color:var(--gold)"><span id="premSubtitle">Verifikasi ID Premium</span></div></div><span class="sp go"><span class="sd"></span>Locked</span><button class="cx" style="display:none!important" onclick="closePremium()">×</button></div><div class="im" style="border-color:rgba(234,179,8,.35);background:rgba(234,179,8,.06)"><div class="ii" style="border-color:rgba(234,179,8,.5);background:rgba(234,179,8,.15)">🔑</div><div class="it" style="color:var(--gold)" id="premLabel">Masukkan Device ID</div><div class="ite" id="premHint">8 digit ID terdaftar di database premium</div></div><input type="text" id="premInput" class="prem" maxlength="64" placeholder="12345678" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="br"><button class="btn bg2" onclick="closePremium()">Batal</button><button class="btn bgo" onclick="submitPremium()">👑 Verifikasi</button></div></div></div>
+<div id="dlProgressModal" class="card goldc hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(234,179,8,.15);border:1.5px solid rgba(234,179,8,.5);display:flex;align-items:center;justify-content:center;font-size:24px">⬇</div><div class="tb"><div class="tt">Update</div><div class="vl" style="color:var(--gold)"><span id="dlProgressTitle">Mengunduh pembaruan…</span></div></div></div><div style="margin:14px 0 6px 0;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);border-radius:10px;height:14px;overflow:hidden"><div id="dlProgressBar" style="height:100%;width:0%;background:var(--gold);transition:width .25s linear"></div></div><div style="text-align:right;font-size:12px;color:var(--gold)" id="dlProgressPct">0%</div><div class="br" id="dlProgressActions"></div></div></div><div id="settingsPanel" class="card hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(59,130,246,.15);border:1.5px solid rgba(59,130,246,.5);display:flex;align-items:center;justify-content:center;font-size:22px">⚙️</div><div class="tb"><div class="tt">Device Settings</div><div class="vl"><span style="color:var(--accent,#3b82f6)">Pengaturan &amp; Identitas</span></div></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;font-size:13px"><div style="display:flex;justify-content:space-between"><span style="color:#94a3b8">DIALOG ID</span><b id="setDialogId">-</b></div><div style="display:flex;justify-content:space-between"><span style="color:#94a3b8">DEVICE ID</span><b id="setDeviceId">-</b></div><div style="display:flex;justify-content:space-between"><span style="color:#94a3b8">SUBSCRIPTION STATUS</span><b id="setSubStatus">-</b></div><div style="display:flex;justify-content:space-between"><span style="color:#94a3b8">APK INSTALLED ON</span><b id="setInstalledOn">-</b></div></div><div style="margin-top:16px"><div style="font-size:11px;color:#94a3b8;margin-bottom:6px;letter-spacing:.06em">PREMIUM ACTIVATION</div><input type="text" id="setActKeyInput" placeholder="Masukkan activation key..." autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:rgba(2,6,15,.5);color:#fff;font-size:13px;margin-bottom:8px;box-sizing:border-box"><div id="setActMsg" style="font-size:12px;min-height:1.2em;margin-bottom:8px;color:#94a3b8"></div><button class="btn bgo" id="setActBtn" onclick="submitActivationKey()" style="width:100%">ACTIVATE KEY</button></div><button class="btn bg2" style="width:100%;margin-top:14px" onclick="closeSettingsPanel()">Tutup</button></div></div>
+
+<div id="sigWarn" class="card red hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(244,63,94,.15);border:1.5px solid rgba(244,63,94,.4);display:flex;align-items:center;justify-content:center;font-size:22px">⚠</div><div class="tb"><div class="tt">Security Warning</div><div class="vl" style="color:var(--danger)"><span>Invalid App Signature</span></div></div><span class="sp r"><span class="sd"></span>Locked</span></div><div class="im" style="border-color:rgba(244,63,94,.35)"><div class="ii" style="border-color:rgba(244,63,94,.4)">⚠</div><div class="it" style="color:var(--danger)">Signature Mismatch</div><div class="ite">Aplikasi tidak cocok dengan rilis resmi MMK | MODS.</div></div><div class="sec"><div class="cl"><ul><li>Hentikan penggunaan sekarang</li><li>Hapus aplikasi ini dari perangkat</li><li>Unduh versi resmi dari channel</li></ul></div></div><div class="br"><button class="btn bg2" onclick="openUrlSafe(DIALOG_THEME.joinUrl||JOIN_URL)">Join</button><button class="btn bp" onclick="openUrlSafe(DIALOG_THEME.downloadUrl||JOIN_URL)">Download Official</button></div></div></div>
+<div id="hookPanel" class="card hookc hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(168,85,247,.15);border:1.5px solid rgba(168,85,247,.4);display:flex;align-items:center;justify-content:center;font-size:22px">⚡</div><div class="tb"><div class="tt">Hook Configurator</div><div class="vl" style="color:var(--hook)"><span id="hookAppName">-</span></div></div><span class="sp h"><span class="sd"></span>Active</span></div><div id="hookList" style="display:flex;flex-direction:column"></div><div id="hookEmpty" class="im hidden"><div class="ii">ℹ️</div><div class="it">Tidak Ada Hook</div><div class="ite">APK ini belum punya konfigurasi hook.</div></div><div class="br" style="margin-top:10px"><button class="btn bg2" onclick="backFromHook()">Kembali</button><button class="btn bp" onclick="saveAllHooks()">Simpan</button></div></div></div>
+<div id="crashViewer" class="card red hidden"><div class="cbody"><div class="hd"><div class="lw" style="width:52px;height:52px;border-radius:14px;background:rgba(244,63,94,.15);border:1.5px solid rgba(244,63,94,.4);display:flex;align-items:center;justify-content:center;font-size:22px">💥</div><div class="tb"><div class="tt">Crash Logs</div><div class="vl" style="color:var(--danger)"><span id="crashCount">0</span> file ditemukan</div></div><span class="sp r"><span class="sd"></span>Debug</span><button class="cx" style="display:none!important" onclick="collapseToFab()">×</button></div><div id="crashListView"><div id="crashList"></div><div id="crashEmpty" class="im hidden"><div class="ii">✓</div><div class="it">Tidak ada crash</div><div class="ite">Tidak ditemukan crash log.</div></div></div><div id="crashDetailView" class="hidden"><div class="stl" style="margin-top:0"><span id="crashDetailTitle">-</span></div><pre style="background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#cbd5e1;line-height:1.5;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin-bottom:10px;margin-top:4px" id="crashDetailContent"></pre></div><div class="br" style="margin-top:10px"><button class="btn bg2" id="crashBackBtn" onclick="backToCrashList()" style="display:none">Kembali</button><button class="btn bg2" id="crashCopyBtn" onclick="copyCrash()" style="display:none">Copy</button><button class="btn bd" id="crashClearBtn" onclick="clearCrashes()">Hapus</button><button class="btn bp" onclick="closeSafe()">Tutup</button></div></div></div>
+<div id="floatingFab" class="fab hidden" onclick="expandFromFab()"><img id="fabLogo"><span id="fabBadge" class="fb" style="display:none"></span></div>
+<div id="toast" class="toast"></div>
+<script>
+var RAW_URL="https://raw.githubusercontent.com/botl71193-debug/Modapks/main/apks.js";
+var JOIN_URL="https://whatsapp.com/channel/0029Vb7vQrL1yT22MFrBrR42";
+var CHANGELOG_PREVIEW_LIMIT=3;
+var APP_DISPLAY_NAME="",APP_PKG_NAME="",APP_VER_CODE=0,APP_VER_NAME="0.0.0";
+var APKS_DATA=[],PREMIUM_USERS=[],DIALOG_THEME={},FETCH_ERROR="",TEST_MODE=0;
+var HOOK_CURRENT_APP=null,HOOK_VALUES={},HOOK_PREV_CARD='mode2';
+var currentCardId=null,isCollapsed=false,DEVICE_ABI='Arm64';
+var DIALOG_CFG={signCheck:true,btnMode:false,crashLog:false,forceCloseOnUpdate:true};
+var CURRENT_APP_ENTRY=null,CURRENT_VER_LABEL='';
+function bridgeReady(){return!!(window.Android&&typeof Android.getPackageName==='function')}
+function getAppNameSafe(){try{var n=Android.getAppName();return(n&&String(n).trim())?String(n).trim():""}catch(e){return""}}
+function getDeviceAbi(){try{if(window.Android&&typeof Android.getDeviceAbi==='function')return Android.getDeviceAbi()}catch(e){}return'Arm64'}
+function show(id){currentCardId=id;isCollapsed=false;document.documentElement.classList.toggle('hook-open',id==='hookPanel');document.body.classList.toggle('hook-open',id==='hookPanel');var cs=document.querySelectorAll('.card');for(var i=0;i<cs.length;i++)cs[i].classList.add('hidden');var el=document.getElementById(id);if(el)el.classList.remove('hidden');var fab=document.getElementById('floatingFab');if(fab)fab.classList.add('hidden')}
+function collapseToFab(){if(!currentCardId)return;isCollapsed=true;var cs=document.querySelectorAll('.card');for(var i=0;i<cs.length;i++)cs[i].classList.add('hidden');var fab=document.getElementById('floatingFab');if(fab){fab.classList.remove('hidden');updateFabBadge()}}
+function expandFromFab(){if(!currentCardId){runAutoMode();return}if(isCollapsed){show(currentCardId)}}
+function updateFabBadge(){var b=document.getElementById('fabBadge');if(!b)return;b.style.display='none';if(currentCardId==='sigWarn'){b.textContent='⚠';b.style.background='var(--danger)';b.style.display='flex'}else if(currentCardId==='mode3'){b.textContent='!';b.style.background='var(--danger)';b.style.display='flex'}else if(currentCardId==='mode2'){b.textContent='✓';b.style.background='var(--success)';b.style.display='flex'}else if(currentCardId==='mode1'){b.textContent='?';b.style.background='var(--warning)';b.style.display='flex'}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function parseVc(e){if(!e)return 0;if(typeof e.versionCode==='number')return e.versionCode;return parseInt(String(e.versionCode||e.version||e.versionName||'0').replace(/\D/g,''),10)||0}
+function toast(msg){var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(function(){t.classList.remove('show')},2000)}
+function renderCl(ulId,items){var ul=document.getElementById(ulId);if(!ul)return false;ul.innerHTML='';function row(t,ck){var li=document.createElement('li');if(ck){var k=document.createElement('span');k.className='clk';k.textContent='\u2713';li.appendChild(k)}var s=document.createElement('span');s.className='cll';s.textContent=String(t);li.appendChild(s);return li}if(!Array.isArray(items)||items.length===0){ul.appendChild(row('Tidak ada changelog.',false));return false}for(var i=0;i<items.length;i++)ul.appendChild(row(items[i],true));return true}
+function openUrlSafe(url){if(!url||url==='#'){toast('Link tidak tersedia');return}try{if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,'_blank')}catch(e){toast('Gagal buka link')}}
+function closeSafe(){enterModMenu()}
+
+function bindFabLongClose(){
+  var fab=document.getElementById('modFab');if(!fab||fab._lp)return;fab._lp=1;
+  var t=null;
+  fab.addEventListener('touchstart',function(){t=setTimeout(function(){exitModMenuFully()},650)});
+  fab.addEventListener('touchend',function(){if(t)clearTimeout(t)});
+  fab.addEventListener('mousedown',function(){t=setTimeout(function(){exitModMenuFully()},650)});
+  fab.addEventListener('mouseup',function(){if(t)clearTimeout(t)});
+}
+
+
+function enterModMenu(){
+  try{
+    if(hasActiveHooks(CURRENT_APP_ENTRY)&&window.Android&&Android.showNativeFab){Android.showNativeFab();return}
+  }catch(e){}
+  try{if(window.Android&&Android.closeDialog)Android.closeDialog()}catch(e){}
+}
+function exitModMenuFully(){
+  try{if(window.Android&&Android.setModMenuMode)Android.setModMenuMode(false)}catch(e){}
+  try{if(window.Android&&Android.closeDialog)Android.closeDialog()}catch(e){}
+}
+function openModHookPanel(){
+  try{
+    var entry=CURRENT_APP_ENTRY;
+    if(!entry){toast('Hook tidak tersedia');return}
+    if(typeof hasActiveHooks==='function'&&!hasActiveHooks(entry)){toast('Tidak ada hook');return}
+    document.documentElement.classList.remove('mod-only');
+    document.body.classList.remove('mod-only');
+    document.body.style.background='';
+    document.documentElement.style.background='';
+    var fab=document.getElementById('modFab');
+    if(fab)fab.classList.remove('show');
+    try{if(window.Android&&Android.setModMenuMode)Android.setModMenuMode(false)}catch(e){}
+    renderHookPanel(entry);
+  }catch(e){toast('Gagal buka hook')}
+}
+function setupFab(fab){
+  if(fab._ready)return;fab._ready=1;
+  var dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+  function pt(e){var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;return{x:t.clientX,y:t.clientY}}
+  function start(e){
+    var p=pt(e);moved=false;dragging=true;sx=p.x;sy=p.y;
+    var r=fab.getBoundingClientRect();ox=p.x-r.left;oy=p.y-r.top;
+  }
+  function move(e){
+    if(!dragging)return;
+    var p=pt(e);
+    if(Math.abs(p.x-sx)>8||Math.abs(p.y-sy)>8)moved=true;
+    if(!moved)return;
+    e.preventDefault();
+    var x=p.x-ox,y=p.y-oy;
+    var maxX=window.innerWidth-fab.offsetWidth;
+    var maxY=window.innerHeight-fab.offsetHeight;
+    if(x<0)x=0;if(y<0)y=0;if(x>maxX)x=maxX;if(y>maxY)y=maxY;
+    fab.style.left=x+'px';fab.style.top=y+'px';fab.style.right='auto';fab.style.bottom='auto';
+  }
+  function end(e){
+    if(!dragging)return;
+    dragging=false;
+    if(!moved){
+      openModHookPanel();
+    }
+  }
+  fab.addEventListener('touchstart',start,{passive:true});
+  fab.addEventListener('touchmove',move,{passive:false});
+  fab.addEventListener('touchend',end,{passive:true});
+  fab.addEventListener('mousedown',start);
+  window.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  // long press close
+  var lp=null;
+  fab.addEventListener('touchstart',function(){lp=setTimeout(function(){exitModMenuFully()},700)},{passive:true});
+  fab.addEventListener('touchend',function(){if(lp)clearTimeout(lp)});
+  fab.addEventListener('touchmove',function(){if(lp)clearTimeout(lp)});
+}
+function backFromHook(){try{if(window.Android&&Android.showNativeFab){Android.showNativeFab();return}}catch(e){}try{if(window.Android&&Android.closeDialog)Android.closeDialog()}catch(e){}}
+
+function forceCloseNow(){try{if(window.Android&&Android.forceClose){Android.forceClose();return}}catch(e){}closeSafe()}
+function pkgEq(a,b){return String(a||'').toLowerCase()===String(b||'').toLowerCase()}
+function hasActiveHooks(e){if(!e)return false;var a=Array.isArray(e.hooks)&&e.hooks.length>0;var g=Array.isArray(e.hookGroups)&&e.hookGroups.length>0;if(!a&&!g)return false;if(e.hookEnabled===false)return false;return true}
+function renderMode1(){var l1=document.getElementById('m1Logo');if(l1){if(defLogo()){l1.src=defLogo();l1.style.display='block'}else l1.style.display='none'}document.getElementById('m1Title').textContent=APP_DISPLAY_NAME;document.getElementById('m1Ver').textContent='v'+APP_VER_NAME;document.getElementById('m1Pkg').textContent=APP_PKG_NAME;var msg=document.getElementById('m1Msg');if(FETCH_ERROR)msg.innerHTML='Gagal ambil data.<br><code>'+esc(FETCH_ERROR)+'</code>';else msg.innerHTML='Aplikasi tidak terdaftar.<br><code>'+esc(APP_PKG_NAME)+'</code>';HOOK_PREV_CARD='mode1';show('mode1')}
+function renderMode2(entry){var l=document.getElementById('m2Logo');if(entry&&entry.imageUrl){l.src=entry.imageUrl;l.style.display='block'}else if(defLogo()){l.src=defLogo();l.style.display='block'}else l.style.display='none';document.getElementById('m2Title').textContent=APP_DISPLAY_NAME;document.getElementById('m2Ver').textContent='v'+APP_VER_NAME;document.getElementById('m2Pkg').textContent=APP_PKG_NAME;var clSec=document.getElementById('m2ClSec'),clMore=document.getElementById('m2ClMore'),moreBtn=document.getElementById('m2MoreBtn');var ch=(entry&&(entry.changelog||entry.changes||entry.releaseNotes))||[];if(ch.length===0&&!hasActiveHooks(entry)){clSec.classList.add('hidden')}else{clSec.classList.remove('hidden');renderCl('m2ClList',ch.slice(0,CHANGELOG_PREVIEW_LIMIT));if(ch.length>CHANGELOG_PREVIEW_LIMIT){renderCl('m2ClMoreList',ch.slice(CHANGELOG_PREVIEW_LIMIT));moreBtn.classList.remove('hidden')}else{moreBtn.classList.add('hidden');clMore.classList.add('hidden')}}/* m2HookBtn removed - mod menu FAB */document.getElementById('m2Join').onclick=function(){openUrlSafe(JOIN_URL)};var hideRow=document.getElementById('m2HideRow');if(hideRow){if(DIALOG_CFG.hideDialog===true){hideRow.classList.remove('hidden');var hchk=document.getElementById('m2HideChk');if(hchk)hchk.checked=(getHidePref()==='true')}else{hideRow.classList.add('hidden')}}resetBox('m2',entry);HOOK_PREV_CARD='mode2';show('mode2')}
+function setMoreLbl(b,t,open){if(!b)return;var s=b.querySelector('.mt');if(s)s.textContent=t;else b.textContent=t;if(open)b.classList.add('open');else b.classList.remove('open')}
+function toggleClMore(){var m=document.getElementById('m2ClMore'),lbl=document.getElementById('m2MoreBtn');if(!m)return;if(m.classList.contains('hidden')){m.classList.remove('hidden');setMoreLbl(lbl,'Less',true)}else{m.classList.add('hidden');setMoreLbl(lbl,'More',false)}}
+function toggleClMore3(){var m=document.getElementById('m3ClMore'),b=document.getElementById('m3MoreBtn');if(!m)return;m.classList.toggle('hidden');setMoreLbl(b,m.classList.contains('hidden')?'More':'Less',!m.classList.contains('hidden'))}
+function renderMode3(entry){var rl=String(entry.version||entry.versionName||('v'+parseVc(entry))),rs=String(entry.size||'—').trim();CURRENT_VER_LABEL='v'+rl;var l=document.getElementById('m3Logo');if(entry.imageUrl){l.src=entry.imageUrl;l.style.display='block'}else if(defLogo()){l.src=defLogo();l.style.display='block'}else l.style.display='none';document.getElementById('m3Title').textContent=APP_DISPLAY_NAME;document.getElementById('m3Old').textContent='v'+APP_VER_NAME;document.getElementById('m3New').textContent='v'+rl;document.getElementById('m3BannerMsg').innerHTML='<strong>v'+rl+'</strong>';document.getElementById('m3Cur').textContent='v'+APP_VER_NAME;document.getElementById('m3Lt').textContent='v'+rl;document.getElementById('m3Dl1').textContent='Update ke v'+rl;document.getElementById('m3Abi').textContent=(DEVICE_ABI||'Arm64');document.getElementById('m3Size').textContent=rs;renderCl('m3ClList',(entry.changelog||entry.changes||entry.releaseNotes||[]));var cb=document.getElementById('m3CloseBtn');if(cb){if(window.DIALOG_CFG&&window.DIALOG_CFG.forceCloseOnUpdate===false){cb.textContent='Tutup';cb.className='btn bp';cb.onclick=closeSafe}else{cb.textContent='Tutup (FC)';cb.className='btn bd';cb.onclick=forceCloseNow}}/* m3HookBtn removed - mod menu FAB */document.getElementById('m3Join').onclick=function(){openUrlSafe(JOIN_URL)};var dl1=document.getElementById('m3Dl1');if(dl1)dl1.onclick=function(){openUrlSafe(entry.downloadUrl||'#')};var dl2=document.getElementById('m3Dl2');if(dl2){if(hasDirectLink(entry)){dl2.style.display='';dl2.textContent=entry.premiumKey?'🔑 Update Premium (Key)':'👑 Update V2 (Direct)';dl2.onclick=handleDownloadV2}else{dl2.style.display='none';dl2.onclick=null}}resetBox('m3',entry);HOOK_PREV_CARD='mode3';show('mode3')}
+function getUpdateDirectUrl(item){var abi=DEVICE_ABI||'Arm64',links=item.links||{};if(abi==='Arm64'&&links.Arm64)return links.Arm64;if(abi==='Arm32'&&links.Arm32)return links.Arm32;return links.Arm64||links.Arm32||item.directUrl||'#'}
+function hasDirectLink(item){if(!item)return false;var links=item.links||{};return !!(links.Arm64||links.Arm32||item.directUrl)}
+function handleDownloadV2(){if(!CURRENT_APP_ENTRY){toast('Aplikasi tidak terdaftar');return}var url=getUpdateDirectUrl(CURRENT_APP_ENTRY);if(!url||url==='#'){toast('Link direct belum tersedia');return}var hasKey=!!(CURRENT_APP_ENTRY.premiumKey&&String(CURRENT_APP_ENTRY.premiumKey).trim());var input=document.getElementById('premInput');var sub=document.getElementById('premSubtitle'),lab=document.getElementById('premLabel'),hint=document.getElementById('premHint');if(hasKey){if(sub)sub.textContent='Verifikasi Key Premium';if(lab)lab.textContent='Masukkan Key Premium';if(hint)hint.textContent='Key khusus untuk aplikasi ini';if(input)input.placeholder='Key premium'}else{if(sub)sub.textContent='Verifikasi ID Premium';if(lab)lab.textContent='Masukkan Device ID';if(hint)hint.textContent='8 digit ID terdaftar di database premium';if(input)input.placeholder='12345678'}if(input)input.value='';show('premiumIdModal');setTimeout(function(){if(input)input.focus()},200)}
+function closePremium(){if(CURRENT_APP_ENTRY)show('mode3');else closeSafe()}
+function submitPremium(){var entry=CURRENT_APP_ENTRY;if(!entry){closePremium();return}var input=document.getElementById('premInput');var val=(input&&input.value||'').trim();var key=entry.premiumKey?String(entry.premiumKey).trim():'';if(!val){toast('Masukkan '+(key?'key':'ID'));return}if(key){if(val!==key){toast('❌ Key salah');return}}else{if(!/^\d{8}$/.test(val)){toast('ID harus 8 digit');return}var users=PREMIUM_USERS||[];if(users.length===0){toast('Database premium kosong');return}var found=null;for(var i=0;i<users.length;i++){if(users[i]&&String(users[i].id)===val){found=users[i];break}}if(!found){toast('❌ ID tidak terdaftar');return}}var url=getUpdateDirectUrl(entry);if(!url||url==='#'){toast('Link tidak tersedia');closePremium();return}if(!key){try{if(window.Android&&Android.setPremiumId)Android.setPremiumId(val)}catch(e){}}var label=(entry.name||entry.appName||'Update')+' '+(entry.version||entry.versionName||'');var hasNative=false;try{hasNative=!!(window.Android&&Android.downloadAndInstall&&Android.getDownloadProgress)}catch(e){hasNative=false}if(hasNative){try{Android.downloadAndInstall(url,label)}catch(e){hasNative=false}}if(hasNative){closePremium()}else{toast('✓ '+(key?'Key':'ID')+' valid');closePremium();setTimeout(function(){openUrlSafe(url)},500)}}
+var DL_POLL=null;function startDownloadProgressUI(label){var bar=document.getElementById('dlProgressBar'),pct=document.getElementById('dlProgressPct'),title=document.getElementById('dlProgressTitle'),actions=document.getElementById('dlProgressActions');if(title)title.textContent='Mengunduh '+(label||'pembaruan')+'…';if(bar)bar.style.width='0%';if(pct)pct.textContent='0%';if(actions)actions.innerHTML='';show('dlProgressModal');if(DL_POLL)clearInterval(DL_POLL);DL_POLL=setInterval(function(){var p=-1;try{p=Android.getDownloadProgress()}catch(e){p=-1}if(p===-1){clearInterval(DL_POLL);DL_POLL=null;return}if(p===-2){clearInterval(DL_POLL);DL_POLL=null;if(title)title.textContent='❌ Unduhan gagal';if(actions)actions.innerHTML='<button class="btn bg2" onclick="closeDlProgress()">Tutup</button>';return}if(p===-3){clearInterval(DL_POLL);DL_POLL=null;if(title)title.textContent='❌ File tidak valid (bukan APK langsung)';if(actions)actions.innerHTML='<button class="btn bg2" onclick="closeDlProgress()">Tutup</button>';return}if(p<0)p=0;if(p>100)p=100;if(bar)bar.style.width=p+'%';if(pct)pct.textContent=p+'%';if(p>=100){clearInterval(DL_POLL);DL_POLL=null;if(title)title.textContent='✓ Unduhan selesai';if(actions)actions.innerHTML='<button class="btn bgo" onclick="confirmInstallNow()">Pasang</button><button class="btn bg2" onclick="closeDlProgress()">Nanti</button>'}},600)}
+
+function fmtId(v){return (v&&v.length)?v:'-'}function openSettingsPanel(){try{document.getElementById('setDialogId').textContent=(window.Android&&Android.getDialogId)?fmtId(Android.getDialogId()):'-';document.getElementById('setDeviceId').textContent=(window.Android&&Android.getDeviceId)?fmtId(Android.getDeviceId()):'-';document.getElementById('setInstalledOn').textContent=(window.Android&&Android.getInstalledOn)?fmtId(Android.getInstalledOn()):'-';var sub=(window.Android&&Android.getSubscriptionStatus)?Android.getSubscriptionStatus():'free';document.getElementById('setSubStatus').textContent=(sub==='premium')?'PREMIUM':'FREE';}catch(e){}var inp=document.getElementById('setActKeyInput');if(inp)inp.value='';var msg=document.getElementById('setActMsg');if(msg){msg.textContent='';msg.style.color='#94a3b8'}show('settingsPanel')}function closeSettingsPanel(){if(CURRENT_APP_ENTRY)show('mode2');else closeSafe()}function submitActivationKey(){var msg=document.getElementById('setActMsg'),inp=document.getElementById('setActKeyInput');var key=(inp&&inp.value||'').trim();if(!key){if(msg){msg.textContent='Masukkan activation key.';msg.style.color='#f87171'}return}var users=PREMIUM_USERS||[];var found=null;for(var i=0;i<users.length;i++){if(users[i]&&String(users[i].id)===key){found=users[i];break}}if(!found){if(msg){msg.textContent='❌ Key tidak terdaftar';msg.style.color='#f87171'}return}try{if(window.Android&&Android.setSubscriptionStatus)Android.setSubscriptionStatus('premium')}catch(e){}var st=document.getElementById('setSubStatus');if(st)st.textContent='PREMIUM';if(msg){msg.textContent='✓ Aktivasi berhasil ('+(found.role||'EXECUTIVE')+')';msg.style.color='#4ade80'}}
+function confirmInstallNow(){try{if(window.Android&&Android.installDownloadedApk)Android.installDownloadedApk()}catch(e){}closeDlProgress()}
+function closeDlProgress(){if(DL_POLL){clearInterval(DL_POLL);DL_POLL=null}if(CURRENT_APP_ENTRY)show('mode3');else closeSafe()}
+
+var HOOK_ALL=[];
+function buildHookRows(entry,list,onChange){list.innerHTML='';var hooks=(entry&&Array.isArray(entry.hooks))?entry.hooks:[];var groups=(entry&&Array.isArray(entry.hookGroups))?entry.hookGroups.filter(function(g){return g&&Array.isArray(g.targets)&&g.targets.some(function(t){return t&&t.className&&t.methodName})}):[];if(hooks.length===0&&groups.length===0)return 0;HOOK_VALUES={};HOOK_ALL=[];hooks.forEach(function(h){HOOK_ALL.push({className:h.className,methodName:h.methodName,type:h.type,defaultValue:h.defaultValue})});var gkeys=groups.map(function(g){var ks=[];g.targets.forEach(function(t){if(t&&t.className&&t.methodName){HOOK_ALL.push({className:t.className,methodName:t.methodName,type:g.type,defaultValue:g.defaultValue});ks.push(t.className+'::'+t.methodName)}});return ks});HOOK_ALL.forEach(function(h){var key=h.className+'::'+h.methodName;var saved=null;try{if(window.Android&&Android.getHookValue)saved=Android.getHookValue(h.className,h.methodName)}catch(e){}var dv=(h.defaultValue!=null&&h.defaultValue!=='')?String(h.defaultValue):defaultForType(h.type);HOOK_VALUES[key]=parseStoredVal(saved,dv)});groups.forEach(function(g,gi){list.appendChild(buildHookRow({fitur:g.fitur||'Group',type:g.type,className:'',methodName:'',count:gkeys[gi].length},gkeys[gi],onChange))});hooks.forEach(function(h){list.appendChild(buildHookRow(h,h.className+'::'+h.methodName,onChange))});return hooks.length+groups.length}
+function renderHookPanel(entry){HOOK_CURRENT_APP=entry||null;var list=document.getElementById('hookList'),empty=document.getElementById('hookEmpty');document.getElementById('hookAppName').textContent=entry?(entry.name||APP_PKG_NAME):(APP_DISPLAY_NAME||APP_PKG_NAME);var n=buildHookRows(entry,list);if(n===0){list.style.display='none';empty.classList.remove('hidden');show('hookPanel');return}list.style.display='flex';empty.classList.add('hidden');show('hookPanel')}
+function saveHookKeys(ks){ks.forEach(function(k){for(var i=0;i<HOOK_ALL.length;i++){var h=HOOK_ALL[i];if(h.className+'::'+h.methodName===k){try{if(window.Android&&Android.setHookValue)Android.setHookValue(h.className,h.methodName,h.type,String(HOOK_VALUES[k]))}catch(e){}}}});clearTimeout(window._hkT);window._hkT=setTimeout(function(){try{if(window.Android&&Android.applyAllHooks)Android.applyAllHooks()}catch(e){}},400)}
+function resetBox(p,entry){var panel=document.getElementById(p+'Panel'),box=document.getElementById(p+'ClBox'),btn=document.getElementById(p+'MoreBtn'),sw=document.getElementById(p+'Swap');if(panel){panel.classList.add('hidden');panel.innerHTML=''}if(box)box.classList.remove('hidden');if(btn)btn.style.display='';if(sw)sw.style.display=hasActiveHooks(entry)?'flex':'none'}
+var _show0=show;show=function(id){_show0(id);try{applyElementTheme()}catch(e){}};
+function toggleBox(p){var panel=document.getElementById(p+'Panel'),box=document.getElementById(p+'ClBox'),more=document.getElementById(p+'ClMore'),btn=document.getElementById(p+'MoreBtn');if(!panel||!box)return;if(panel.classList.contains('hidden')){var n=buildHookRows(CURRENT_APP_ENTRY,panel,saveHookKeys);if(n===0){toast('Tidak ada hook');return}box.classList.add('hidden');if(more)more.classList.add('hidden');if(btn)btn.style.display='none';panel.classList.remove('hidden')}else{panel.classList.add('hidden');box.classList.remove('hidden');if(more)more.classList.add('hidden');if(btn){btn.style.display='';setMoreLbl(btn,'More',false)}};try{applyElementTheme()}catch(e){}}
+function defaultForType(t){if(t==='Z')return'false';if(t==='J'||t==='I'||t==='S'||t==='B'||t==='F'||t==='D')return'0';return''}
+function parseStoredVal(raw,def){if(raw===null||raw===undefined||raw==='')return def;var s=String(raw),i=s.indexOf('|');if(i>-1)return s.substring(i+1);return s}
+function buildHookRow(h,key,onChange){var ks=Array.isArray(key)?key:[key];function gv(){return String(HOOK_VALUES[ks[0]])}function sv(v){for(var q=0;q<ks.length;q++)HOOK_VALUES[ks[q]]=v}var w=document.createElement('div');w.className='hkrow';var nm=document.createElement('span');nm.className='hkn';nm.textContent=h.fitur||'Fitur';nm.title=h.count?('Group \u2022 '+h.count+' hook \u2022 '+String(h.type||'')):(String(h.type||'')+' \u2022 '+h.className+' \u2192 '+h.methodName);w.appendChild(nm);if(h.type==='Z'){var on=gv().toLowerCase()==='true';var sw=document.createElement('div');sw.className='hs';sw.style.cssText='width:30px;height:16px;flex-shrink:0;border-radius:8px;background:'+(on?'#a855f7':'rgba(255,255,255,.1)')+';position:relative;cursor:pointer;transition:all .2s';var knob=document.createElement('div');knob.className='hk';knob.style.cssText='position:absolute;top:2px;left:'+(on?'16px':'2px')+';width:12px;height:12px;border-radius:50%;background:#fff;transition:all .2s';sw.appendChild(knob);sw.addEventListener('click',function(){var n=!(gv().toLowerCase()==='true');sw.style.background=n?'#a855f7':'rgba(255,255,255,.1)';knob.style.left=n?'16px':'2px';sv(n?'true':'false');if(onChange)onChange(ks)});w.appendChild(sw)}else{var ti=document.createElement('input');ti.className='hkin';ti.type='text';ti.value=HOOK_VALUES[ks[0]];ti.placeholder=h.type||'';ti.addEventListener('input',function(){sv(this.value);if(onChange)onChange(ks)});w.appendChild(ti)}return w}
+function saveAllHooks(){if(!HOOK_CURRENT_APP||!HOOK_ALL.length){toast('Tidak ada hook');return}var saved=0,failed=0;HOOK_ALL.forEach(function(h){var v=HOOK_VALUES[h.className+'::'+h.methodName];if(v===undefined||v===null)return;try{if(window.Android&&Android.setHookValue){Android.setHookValue(h.className,h.methodName,h.type,String(v));saved++}else failed++}catch(e){failed++}});if(saved===0&&failed===0){toast('Tidak ada perubahan');return}if(failed>0){toast('⚠ '+failed+' hook gagal');return}if(window.Android&&Android.applyAllHooks){try{Android.applyAllHooks()}catch(e){}}toast('✓ '+saved+' hook tersimpan')}
+function runAutoMode(){
+try{if(window.Android&&Android.shouldOpenHook&&Android.shouldOpenHook()&&hasActiveHooks(CURRENT_APP_ENTRY)){setTimeout(function(){if(CURRENT_APP_ENTRY){renderHookPanel(CURRENT_APP_ENTRY)}else{var e=null;for(var i=0;i<APKS_DATA.length;i++){if(APKS_DATA[i]&&pkgEq(APKS_DATA[i].packageName,APP_PKG_NAME)){e=APKS_DATA[i];break}}if(e){CURRENT_APP_ENTRY=e;renderHookPanel(e)}}},400);return}}catch(e){}
+if(FETCH_ERROR){renderMode1();return}var e=null;for(var i=0;i<APKS_DATA.length;i++){if(APKS_DATA[i]&&pkgEq(APKS_DATA[i].packageName,APP_PKG_NAME)){e=APKS_DATA[i];break}}CURRENT_APP_ENTRY=e;if(!e){renderMode1();return}if(parseVc(e)>APP_VER_CODE){renderMode3(e);return}if(DIALOG_CFG.hideDialog===true&&getHidePref()==='true'){try{if(window.Android&&Android.closeDialog)Android.closeDialog();else closeSafe()}catch(e2){try{closeSafe()}catch(e3){}}return}renderMode2(e)}function getHidePref(){try{return (window.Android&&Android.getHidePref)?String(Android.getHidePref(APP_PKG_NAME)):'false'}catch(e){return 'false'}}function onHideDialogToggle(checked){try{if(window.Android&&Android.setHidePref)Android.setHidePref(APP_PKG_NAME,checked?'true':'false')}catch(e){}}
+function cfgBool(v,d){if(v===true||v==='true'||v===1||v==='1')return true;if(v===false||v==='false'||v===0||v==='0')return false;return d}
+function syncCfg(entry){var D={signCheck:true,btnMode:false,crashLog:false,forceCloseOnUpdate:true,hideDialog:false};var src=(entry&&entry.dialogConfig)||{};['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog'].forEach(function(k){DIALOG_CFG[k]=cfgBool(src[k],D[k])});window.DIALOG_CFG=DIALOG_CFG;window.CFG_READY=true;if(!window.Android||typeof Android.setDialogConfig!=='function')return;Object.keys(DIALOG_CFG).forEach(function(k){try{Android.setDialogConfig(k,DIALOG_CFG[k]?'true':'false')}catch(e){}})}
+function showSigWarnPanel(){currentCardId='sigWarn';isCollapsed=false;var cs=document.querySelectorAll('.card');for(var i=0;i<cs.length;i++)cs[i].classList.add('hidden');var w=document.getElementById('sigWarn');if(w)w.classList.remove('hidden');var fab=document.getElementById('floatingFab');if(fab)fab.classList.add('hidden');try{var info=window.__LAST_SIG||{};var el=document.getElementById('sigWarnDebug');if(!el&&w){el=document.createElement('div');el.id='sigWarnDebug';el.style.cssText='margin-top:10px;padding:8px;border-radius:8px;background:rgba(0,0,0,.35);font-size:10px;color:#94a3b8;word-break:break-all;font-family:monospace';w.querySelector('.cbody')?w.querySelector('.cbody').appendChild(el):w.appendChild(el);}if(el){el.textContent='APK: '+(info.device||'(kosong)')+' | Allowed: '+((info.allowed&&info.allowed.length)?info.allowed.join(', '):'(tidak ada di server)')+' | '+(info.reason||'');}}catch(e){}}
+
+function backToCrashList(){document.getElementById('crashListView').classList.remove('hidden');document.getElementById('crashDetailView').classList.add('hidden');document.getElementById('crashBackBtn').style.display='none';document.getElementById('crashCopyBtn').style.display='none';document.getElementById('crashClearBtn').style.display='flex'}
+function copyCrash(){var c=document.getElementById('crashDetailContent').textContent;try{navigator.clipboard.writeText(c);toast('✓ Copy')}catch(e){toast('Gagal copy')}}
+function clearCrashes(){toast('Fitur tidak tersedia');}
+async function init(){if(window.__EDITOR)return;if(!bridgeReady()){setTimeout(init,2000);return}try{APP_PKG_NAME=Android.getPackageName()||''}catch(e){APP_PKG_NAME=''}try{APP_VER_CODE=Android.getVersionCode()||0}catch(e){APP_VER_CODE=0}try{APP_VER_NAME=Android.getVersionName()||'0.0.0'}catch(e){APP_VER_NAME='0.0.0'}try{DEVICE_ABI=getDeviceAbi()||'Arm64'}catch(e){DEVICE_ABI='Arm64'}APP_DISPLAY_NAME=getAppNameSafe()||APP_PKG_NAME||'Unknown App';try{await fetchApksFresh()}catch(e){FETCH_ERROR=(e&&e.message)?e.message:'Gagal fetch GitHub';setUpdateBanner('Gagal cek update: '+FETCH_ERROR,true)}var entry=null;for(var i=0;i<APKS_DATA.length;i++){if(APKS_DATA[i]&&pkgEq(APKS_DATA[i].packageName,APP_PKG_NAME)){entry=APKS_DATA[i];break}}CURRENT_APP_ENTRY=entry;syncCfg(entry);applyTheme();var needSig=DIALOG_CFG.signCheck!==false;if(window.DIALOG_THEME&&window.DIALOG_THEME.signCheckGlobal===false)needSig=false;if(getAllowedShaList().length&&window.DIALOG_THEME&&window.DIALOG_THEME.signCheckGlobal!==false)needSig=true;if(needSig){var valid=false;try{valid=checkSignatureAgainstTheme()}catch(e){valid=false}if(!valid){showSigWarnPanel();return}}runAutoMode()}
+
+
+var EK_MAP=[
+{k:'card',l:'Kartu dialog',s:'.card'},
+{k:'logo',l:'Logo',s:'.card .lg'},
+{k:'title',l:'Judul app',s:'.card .tt'},
+{k:'meta',l:'Versi / package',s:'.card .vl'},
+{k:'closeX',l:'Tombol \u00d7',s:'.card .cx'},
+{k:'badge',l:'Badge status',s:'.card .sp'},
+{k:'iconBox',l:'Ikon info',s:'.card .ii'},
+{k:'btnAll',l:'Semua tombol',s:'.card .btn'},
+{k:'m1Title',l:'Mode1 judul',s:'#mode1 .it',t:1,tk:'mode1Title'},
+{k:'m1Msg',l:'Mode1 pesan',s:'#m1Msg',t:1,tk:'mode1Message'},
+{k:'m1Close',l:'Mode1 tombol tutup',s:'#mode1 .btn',t:1,tk:'mode1CloseBtn'},
+{k:'m2Badge',l:'Mode2 badge',s:'#mode2 .sp',t:1,tk:'mode2Status'},
+{k:'m2ClTitle',l:'Mode2 judul changelog',s:'#m2ClSec .stl span',t:1,tk:'mode2ChangelogTitle'},
+{k:'m2Swap',l:'Mode2 tombol \u21c4',s:'#m2Swap'},
+{k:'m2Box',l:'Mode2 kotak changelog/panel',s:'#m2ClBox,#m2ClMore,#m2Panel'},
+{k:'m2Item',l:'Mode2 baris changelog',s:'#m2ClBox li,#m2ClMore li'},
+{k:'m2More',l:'Mode2 tombol More',s:'#m2MoreBtn',t:1,tk:'mode2MoreBtn'},
+{k:'m2MoreApps',l:'Mode2 More Apps',s:'#m2MoreApps',t:1,tk:'mode2MoreApps'},
+{k:'m2Join',l:'Mode2 Join',s:'#m2Join',t:1,tk:'mode2JoinBtn'},
+{k:'m2Close',l:'Mode2 Tutup',s:'#mode2 .br .bp',t:1,tk:'mode2CloseBtn'},
+{k:'m3Badge',l:'Mode3 badge',s:'#mode3 .sp',t:1,tk:'mode3Status'},
+{k:'m3Banner',l:'Mode3 banner update',s:'#mode3 .bn'},
+{k:'m3BannerTitle',l:'Mode3 judul banner',s:'#mode3 .bnt',t:1,tk:'mode3BannerTitle'},
+{k:'m3Ver',l:'Mode3 kotak versi',s:'#mode3 .vcw .vc'},
+{k:'m3ClTitle',l:'Mode3 judul changelog',s:'#mode3 .sec .stl span',t:1,tk:'mode3ChangelogTitle'},
+{k:'m3Swap',l:'Mode3 tombol \u21c4',s:'#m3Swap'},
+{k:'m3Box',l:'Mode3 kotak changelog/panel',s:'#m3ClBox,#m3ClMore,#m3Panel'},
+{k:'m3Item',l:'Mode3 baris changelog',s:'#m3ClBox li,#m3ClMore li'},
+{k:'m3More',l:'Mode3 tombol More',s:'#m3MoreBtn',t:1},
+{k:'m3Dl1',l:'Mode3 tombol update',s:'#m3Dl1'},
+{k:'m3Dl2',l:'Mode3 update V2',s:'#m3Dl2',t:1,tk:'mode3UpdateV2Btn'},
+{k:'m3Join',l:'Mode3 Join',s:'#m3Join',t:1,tk:'mode3JoinBtn'},
+{k:'m3Close',l:'Mode3 Tutup',s:'#m3CloseBtn'},
+{k:'hkTitle',l:'Hook judul',s:'#hookPanel .tt',t:1,tk:'hookTitle'},
+{k:'hkRow',l:'Hook baris fitur',s:'#hookPanel .hkrow'},
+{k:'hkName',l:'Hook nama fitur',s:'#hookPanel .hkn'},
+{k:'hkBack',l:'Hook tombol Kembali',s:'#hookPanel .br .bg2',t:1,tk:'hookBackBtn'},
+{k:'hkSave',l:'Hook tombol Simpan',s:'#hookPanel .br .bp',t:1,tk:'hookSaveBtn'},
+{k:'sgTitle',l:'Signature judul',s:'#sigWarn .tt',t:1,tk:'sigWarnTitle'},
+{k:'sgInfoTitle',l:'Signature info judul',s:'#sigWarn .it',t:1,tk:'sigWarnInfoTitle'},
+{k:'sgInfoText',l:'Signature info teks',s:'#sigWarn .ite',t:1,tk:'sigWarnInfoText'},
+{k:'sgJoin',l:'Signature Join',s:'#sigWarn .bg2',t:1,tk:'sigWarnJoinBtn'},
+{k:'sgDl',l:'Signature Download',s:'#sigWarn .bp',t:1,tk:'sigWarnDownloadBtn'},
+{k:'pmTitle',l:'Premium judul',s:'#premiumIdModal .tt',t:1,tk:'premiumTitle'},
+{k:'pmInfoTitle',l:'Premium info judul',s:'#premiumIdModal .it',t:1,tk:'premiumInfoTitle'},
+{k:'pmInfoText',l:'Premium info teks',s:'#premiumIdModal .ite',t:1,tk:'premiumInfoText'},
+{k:'pmCancel',l:'Premium Batal',s:'#premiumIdModal .bg2',t:1,tk:'premiumCancelBtn'},
+{k:'pmVerify',l:'Premium Verifikasi',s:'#premiumIdModal .bgo',t:1,tk:'premiumVerifyBtn'},
+{k:'crTitle',l:'Crash judul',s:'#crashViewer .tt',t:1,tk:'crashTitle'},
+{k:'crEmpty',l:'Crash kosong',s:'#crashEmpty .it',t:1,tk:'crashEmptyTitle'},
+{k:'crClose',l:'Crash Tutup',s:'#crashViewer .br .bp',t:1,tk:'crashCloseBtn'},
+{k:'fab',l:'FAB dialog',s:'#floatingFab'},
+{k:'modFab',l:'FAB mod menu',s:'#modFab'}
+];
+window.EK_MAP=EK_MAP;
+var EK_PROPS={color:'color',bg:'background',size:'font-size',weight:'font-weight',radius:'border-radius',pad:'padding',opacity:'opacity',border:'border-color'};
+function ekAll(sel,fn){try{var n=document.querySelectorAll(sel);for(var i=0;i<n.length;i++)fn(n[i])}catch(e){}}
+function setElText(el,t){var mt=el.querySelector&&el.querySelector('.mt');if(mt){mt.textContent=t;return}if(el.children.length===0){el.textContent=t;return}for(var i=el.childNodes.length-1;i>=0;i--){var c=el.childNodes[i];if(c.nodeType===3&&c.nodeValue.trim()){c.nodeValue=' '+t;return}}el.appendChild(document.createTextNode(' '+t))}
+function applyElementTheme(T){T=T||window.DIALOG_THEME||{};var els=T.elements||{},tx=T.text||{};
+ EK_MAP.forEach(function(e){ekAll(e.s,function(el){if(el._ekp){el._ekp.forEach(function(p){el.style.removeProperty(p)});el._ekp=null}})});
+ EK_MAP.forEach(function(e){var o=els[e.k]||{};var txt=(o.text!==undefined&&o.text!=='')?o.text:(e.tk&&tx[e.tk]!==undefined&&tx[e.tk]!==''?tx[e.tk]:'');
+  ekAll(e.s,function(el){if(e.t&&txt)setElText(el,txt);var rec=el._ekp||(el._ekp=[]);
+   for(var k in EK_PROPS){var v=o[k];if(v===undefined||v===null||v==='')continue;if((k==='size'||k==='radius'||k==='pad')&&/^-?\d+(\.\d+)?$/.test(String(v)))v=v+'px';el.style.setProperty(EK_PROPS[k],String(v),'important');rec.push(EK_PROPS[k])}
+   if(o.hidden){el.style.setProperty('display','none','important');rec.push('display')}})})}
+function defLogo(){return (window.DIALOG_THEME&&window.DIALOG_THEME.logoUrl)||''}
+function applyLogoDefaults(){var L=defLogo();if(!L)return;var mf=document.querySelector('#modFab img');if(mf&&mf.getAttribute('src')!==L){mf._r=0;mf.src=L}var fl=document.getElementById('fabLogo');if(fl&&!fl.getAttribute('src'))fl.src=L;try{if(window.Android&&Android.setDialogConfig)Android.setDialogConfig('logoUrl',L)}catch(e){}}
+
+function normalizeSha(s){
+  return String(s||'').toUpperCase().replace(/[^0-9A-F]/g,'');
+}
+function getAllowedShaList(){
+  var list=[];
+  function pushAll(src){
+    if(!src) return;
+    if(typeof src==='string') src=src.split(/[\n,;]+/);
+    if(!Array.isArray(src)) return;
+    for(var i=0;i<src.length;i++){ if(src[i]) list.push(src[i]); }
+  }
+  var T=window.DIALOG_THEME||{};
+  pushAll(T.allowedSha1); pushAll(T.allowedSha); pushAll(T.sha1List); pushAll(T.sha1);
+  var entry=window.CURRENT_APP_ENTRY||null;
+  if(entry){
+    pushAll(entry.allowedSha1); pushAll(entry.sha1);
+    if(entry.dialogConfig){ pushAll(entry.dialogConfig.allowedSha1); pushAll(entry.dialogConfig.sha1); }
+  }
+  // unique
+  var out=[], seen={};
+  for(var j=0;j<list.length;j++){
+    var n=normalizeSha(list[j]);
+    if(n && !seen[n]){ seen[n]=1; out.push(n); }
+  }
+  return out;
+}
+function getDeviceSha1(){
+  try{
+    if(window.Android&&typeof Android.getSignatureSha1==='function'){
+      var s=Android.getSignatureSha1();
+      if(s) return normalizeSha(s);
+    }
+  }catch(e){}
+  return '';
+}
+function checkSignatureAgainstTheme(){
+  var allowed=getAllowedShaList();
+  var device=getDeviceSha1();
+  window.__LAST_SIG={device:device,allowed:allowed.slice(),ok:false};
+  // FULL server check only — no local/hardcoded SHA
+  if(!allowed.length){
+    window.__LAST_SIG.reason='no-allowed-on-server';
+    return false;
+  }
+  if(!device){
+    window.__LAST_SIG.reason='no-device-sha';
+    return false;
+  }
+  for(var i=0;i<allowed.length;i++){
+    if(allowed[i]===device){ window.__LAST_SIG.ok=true; window.__LAST_SIG.reason='match'; return true; }
+  }
+  window.__LAST_SIG.reason='mismatch';
+  return false;
+}
+
+function applyTheme(){try{applyInjectedTheme()}catch(e){}try{var T=window.DIALOG_THEME||{};if(T.joinUrl)JOIN_URL=T.joinUrl}catch(e){}try{applyLogoDefaults()}catch(e){}try{applyElementTheme()}catch(e){}}
+function applyInjectedTheme() {
+    try {
+        var T = window.DIALOG_THEME || {};
+        if (Object.keys(T).length === 0) return;
+        var r = document.documentElement.style;
+        var map = {
+          colorBg:'--bg', colorCard:'--card', colorCard2:'--card2', colorSurface:'--surface',
+          colorAccent:'--accent', colorAccent2:'--accent2', colorDanger:'--danger', colorSuccess:'--success',
+          colorWarning:'--warning', colorHook:'--hook', colorGold:'--gold', colorBorder:'--border',
+          colorBorderStrong:'--border2', colorText:'--text', colorTextDim:'--dim', colorTextMuted:'--mute',
+          cardMaxWidth:'--card-max-w', cardRadius:'--card-radius', cardPadding:'--card-pad',
+          logoSize:'--logo-size', titleSize:'--title-size', metaSize:'--meta-size', bodySize:'--body-size',
+          btnRadius:'--btn-radius', gapButtons:'--btn-gap', marginCard:'--card-margin'
+        };
+        for(var k in map){ if(T[k]!==undefined && T[k]!==null && T[k]!=='') r.setProperty(map[k], T[k]); }
+        if(T.googleFontsUrl){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=T.googleFontsUrl; document.head.appendChild(l); }
+        if(T.fontMain) document.body.style.fontFamily="'"+T.fontMain+"',system-ui,sans-serif";
+        // apply layout to cards
+        try {
+          document.querySelectorAll('.card').forEach(function(c){
+            if(T.cardMaxWidth) c.style.maxWidth = T.cardMaxWidth;
+            if(T.cardRadius) c.style.borderRadius = T.cardRadius;
+            if(T.marginCard) c.style.margin = T.marginCard;
+          });
+          document.querySelectorAll('.card .lg').forEach(function(el){ if(T.logoSize){ el.style.width=T.logoSize; el.style.height=T.logoSize; }});
+          document.querySelectorAll('.card .tt').forEach(function(el){ if(T.titleSize) el.style.fontSize=T.titleSize; });
+          document.querySelectorAll('.card .vl').forEach(function(el){ if(T.metaSize) el.style.fontSize=T.metaSize; });
+          document.querySelectorAll('.card .btn').forEach(function(el){ if(T.btnRadius) el.style.borderRadius=T.btnRadius; });
+        } catch(e2){}
+    } catch(e) {}
+}
+
+
+(function(){
+    function checkAndShow(){if(window.__EDITOR)return;
+        var cardIds = ['loading','mode1','mode2','mode3','sigWarn','premiumIdModal','hookPanel','crashViewer'];
+        var visible = false;
+        for (var i=0; i<cardIds.length; i++) {
+            var el = document.getElementById(cardIds[i]);
+            if (el && !el.classList.contains('hidden')) {
+                if (cardIds[i] === 'loading') continue;
+                visible = true;
+                break;
+            }
+        }
+        if (!visible) {
+            try {
+                var cs = document.querySelectorAll('.card');
+                for (var k=0; k<cs.length; k++) cs[k].classList.add('hidden');
+                var m1 = document.getElementById('mode1');
+                if (m1) m1.classList.remove('hidden');
+            } catch(e) {}
+        }
+    }
+    setTimeout(checkAndShow, 2500);
+    setTimeout(checkAndShow, 5000);
+})();
+
+
+(function(){
+    var p = document.getElementById('hookPanel');
+    var hd = p && p.querySelector('.hd');
+    if (!hd) return;
+    var on = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    function pt(e){ return (e.touches && e.touches.length) ? e.touches[0] : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e); }
+    function start(e){
+        var r = p.getBoundingClientRect(), q = pt(e);
+        on = true; sx = q.clientX; sy = q.clientY; ol = r.left; ot = r.top;
+        p.style.width = r.width + 'px';
+        p.classList.add('moved');
+        p.style.left = ol + 'px'; p.style.top = ot + 'px';
+        e.preventDefault();
+    }
+    function move(e){
+        if (!on) return;
+        var q = pt(e);
+        var l = Math.max(0, Math.min(ol + q.clientX - sx, window.innerWidth - p.offsetWidth));
+        var t = Math.max(0, Math.min(ot + q.clientY - sy, window.innerHeight - p.offsetHeight));
+        p.style.left = l + 'px'; p.style.top = t + 'px';
+        e.preventDefault();
+    }
+    function end(){ on = false; }
+    hd.addEventListener('mousedown', start);
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', end);
+    hd.addEventListener('touchstart', start, {passive:false});
+    document.addEventListener('touchmove', move, {passive:false});
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
+})();
+
+function fmtSize(n){
+  if(n==null||n==='')return '';
+  var x=Number(n);
+  if(!isFinite(x)||x<=0)return String(n);
+  if(x>1024*1024)return (x/1024/1024).toFixed(2).replace('.',',')+'M';
+  if(x>1024)return (x/1024).toFixed(1).replace('.',',')+'K';
+  return String(x);
+}
+function appDownloadUrl(a){
+  if(!a)return '';
+  return a.downloadUrl||a.url||a.link||a.apkUrl||a.download||a.file||'';
+}
+function openMoreApps(){
+  try{
+    var list=document.getElementById('m2AppsList');
+    var clSec=document.getElementById('m2ClSec');
+    var moreBtn=document.getElementById('m2MoreApps');
+    var backBtn=document.getElementById('m2BackBtn');
+    if(!list)return;
+    list.innerHTML='';
+    var apps=(APKS_DATA||[]).slice();
+    if(!apps.length){
+      list.innerHTML='<div class="appItem"><div class="ic ph">?</div><div class="meta"><div class="nm">Tidak ada aplikasi lain</div><div class="sub">Cek apks.js di GitHub</div></div></div>';
+    }else{
+      apps.forEach(function(a){
+        var icon=a.imageUrl||a.logoUrl||a.icon||a.image||a.logo||a.iconUrl||'';
+        var name=a.name||a.appName||a.title||a.packageName||'App';
+        var ver=a.versionName||a.version||a.ver||'';
+        var sizeRaw=a.size||a.apkSize||a.fileSize||'';
+        var size=fmtSize(sizeRaw);
+        var sub=[ver?('Versi '+ver):'',size].filter(Boolean).join(' · ');
+        var url=appDownloadUrl(a);
+        var desc=a.description||a.desc||a.about||'';
+        var minSdk=a.minSdk||a.android||a.minAndroid||'Android 5+';
+        var cat=a.category||a.cat||a.type||'App';
+        var letter=(name||'?').charAt(0).toUpperCase();
+        var wrap=document.createElement('div');
+        wrap.className='appItemWrap';
+        var row=document.createElement('div');
+        row.className='appItem';
+        if(icon){
+          row.innerHTML='<img class="ic" src="'+esc(icon)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.outerHTML=\'<div class=ic ph>'+letter+'</div>\'"/><div class="meta"><div class="nm">'+esc(name)+'</div><div class="sub">'+esc(sub)+'</div></div><button type="button" class="getBtn">Get</button>';
+        }else{
+          row.innerHTML='<div class="ic ph">'+esc(letter)+'</div><div class="meta"><div class="nm">'+esc(name)+'</div><div class="sub">'+esc(sub)+'</div></div><button type="button" class="getBtn">Get</button>';
+        }
+        var detail=document.createElement('div');
+        detail.className='appDetail';
+        var iconHtml=icon
+          ? '<img class="detIcon" src="'+esc(icon)+'" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML=\'<div class=detIcon ph>'+letter+'</div>\'"/>'
+          : '<div class="detIcon ph">'+esc(letter)+'</div>';
+        var badges='';
+        if(size) badges+='<span class="detBadge">💾 '+esc(size)+'</span>';
+        badges+='<span class="detBadge">'+esc(String(minSdk))+'</span>';
+        badges+='<span class="detBadge">'+esc(String(cat))+'</span>';
+        detail.innerHTML=
+          '<div class="detTop">'+iconHtml+
+          '<div class="detInfo"><div class="detName">'+esc(name)+'</div>'+
+          (ver?('<div class="detVer">Versi '+esc(ver)+'</div>'):'')+
+          '<div class="detBadges">'+badges+'</div></div></div>'+
+          (desc?('<div class="detDesc">'+esc(desc)+'</div>'):'')+
+          '<div class="detActions"><button type="button" class="detDl">UNDUH</button><span class="detBrand">MMK | MODS</span></div>';
+        var btn=row.querySelector('.getBtn');
+        btn.onclick=function(ev){
+          ev.stopPropagation();
+          var open=wrap.classList.contains('open');
+          // close others
+          list.querySelectorAll('.appItemWrap.open').forEach(function(w){ if(w!==wrap){ w.classList.remove('open'); var g=w.querySelector('.getBtn'); if(g)g.classList.remove('active'); }});
+          if(open){ wrap.classList.remove('open'); btn.classList.remove('active'); }
+          else { wrap.classList.add('open'); btn.classList.add('active'); try{ detail.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+        };
+        var dl=detail.querySelector('.detDl');
+        dl.onclick=function(ev){
+          ev.stopPropagation();
+          if(!url){ if(window.showToast)showToast('Link download tidak tersedia'); return; }
+          try{
+            if(window.Android&&typeof Android.openUrl==='function'){Android.openUrl(url);return}
+            if(window.Android&&typeof Android.openBrowser==='function'){Android.openBrowser(url);return}
+          }catch(e){}
+          try{window.open(url,'_blank')}catch(e2){location.href=url}
+        };
+        wrap.appendChild(row);
+        wrap.appendChild(detail);
+        list.appendChild(wrap);
+      });
+    }
+    list.classList.remove('hidden');
+    if(clSec)clSec.style.display='none';
+    if(moreBtn)moreBtn.style.display='none';
+    if(backBtn){backBtn.classList.add('showBack')}
+  }catch(e){console&&console.log(e)}
+}
+function closeMoreApps(){
+  var list=document.getElementById('m2AppsList');
+  var clSec=document.getElementById('m2ClSec');
+  var moreBtn=document.getElementById('m2MoreApps');
+  var backBtn=document.getElementById('m2BackBtn');
+  if(list){list.classList.add('hidden');list.innerHTML=''}
+  if(clSec)clSec.style.display='';
+  if(moreBtn)moreBtn.style.display='flex';
+  if(backBtn){backBtn.classList.remove('showBack')}
+}
+function setUpdateBanner(msg, isErr){
+  var ov=document.getElementById('loadingOverlay');
+  var card=document.getElementById('loadingCard');
+  var m=document.getElementById('loadingMsg');
+  var b=document.getElementById('updateBanner');
+  if(m)m.textContent=msg||'Memeriksa pembaruan...';
+  if(ov)ov.classList.add('show');
+  if(card){if(isErr)card.classList.add('err'); else card.classList.remove('err')}
+  // banner kecil opsional (error persisten)
+  if(b){
+    if(isErr){b.textContent=msg||'';b.classList.add('show','err')}
+    else{b.classList.remove('show','err')}
+  }
+}
+function hideUpdateBanner(){
+  var ov=document.getElementById('loadingOverlay');
+  if(ov)ov.classList.remove('show');
+  var card=document.getElementById('loadingCard');
+  if(card)card.classList.remove('err');
+  var b=document.getElementById('updateBanner');
+  if(b)b.classList.remove('show');
+}
+async function fetchApksFresh(){
+  setUpdateBanner('Memeriksa pembaruan...', false);
+  FETCH_ERROR='';
+  var url=RAW_URL+(RAW_URL.indexOf('?')>-1?'&':'?')+'_t='+Date.now()+'&r='+Math.random();
+  var text='';
+  try{
+    if(typeof fetch==='function'){
+      var res=await fetch(url,{cache:'no-store',headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      text=await res.text();
+    }else{
+      throw new Error('no-fetch');
+    }
+  }catch(e1){
+    // Fallback XMLHttpRequest (lebih stabil di WebView loadData)
+    text=await new Promise(function(resolve,reject){
+      try{
+        var xhr=new XMLHttpRequest();
+        xhr.open('GET',url,true);
+        xhr.timeout=20000;
+        xhr.onreadystatechange=function(){
+          if(xhr.readyState===4){
+            if(xhr.status>=200&&xhr.status<300)resolve(xhr.responseText||'');
+            else reject(new Error('XHR HTTP '+xhr.status));
+          }
+        };
+        xhr.ontimeout=function(){reject(new Error('Timeout 20s'))};
+        xhr.onerror=function(){reject(new Error('Network error / no INTERNET'))};
+        xhr.send();
+      }catch(e){reject(e)}
+    });
+  }
+  if(!text||!String(text).trim())throw new Error('Response kosong dari GitHub');
+  var fn=new Function(text+'\nreturn {apks: (typeof apks !== "undefined" ? apks : (typeof window!=="undefined"&&window.apks?window.apks:[])), premiumUsers: (typeof premiumUsers !== "undefined" ? premiumUsers : []), dialogTheme: (typeof dialogTheme !== "undefined" ? dialogTheme : {})};');
+  var parsed=fn();
+  APKS_DATA=parsed.apks||[];
+  PREMIUM_USERS=parsed.premiumUsers||[];
+  window.DIALOG_THEME=parsed.dialogTheme||{};
+  if(!APKS_DATA.length){
+    setUpdateBanner('apks.js OK tapi list apks kosong', true);
+  }else{
+    setUpdateBanner('✓ Data terbaru ('+APKS_DATA.length+' app)', false);
+    setTimeout(hideUpdateBanner, 700);
+  }
+}
+
+</script>
+
+<div id="updateBanner">Memeriksa pembaruan dari GitHub…</div>
+
+</div>
+
+<button id="modFab" type="button" title="Mod Menu" aria-label="Mod Menu"><img src="https://i.ibb.co.com/3gvtsqN/Screenshot-2026-1031-175241.webp" alt="" draggable="false" referrerpolicy="no-referrer" onerror="if(!this._r){this._r=1;this.src='https://i.ibb.co/3gvtsqN/Screenshot-2026-1031-175241.webp'}"></button>
+<div id="modFabLabel">Mod Menu</div>
+
+<style>#updateBanner,#modFab,#modFabLabel{display:none!important}</style></body></html>
