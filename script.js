@@ -1453,3 +1453,201 @@ function adjustDevVisits(change) {
         input.value = val;
     }
 }
+
+
+/* ============ MULTI SHA + EDITOR ELEMEN (tempel di paling bawah scrip.js) ============ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const SHA256_AWAL = ["9F:A2:DF:FC:C2:F9:52:2C:70:17:D1:B2:03:F1:4D:5E:22:56:C0:0B:E4:26:24:CA:09:A7:7A:6C:A5:EB:BE:9E"];
+  DEFAULT_THEME.allowedSha256 = DEFAULT_THEME.allowedSha256 || SHA256_AWAL.slice();
+  const daftar = v => (Array.isArray(v) ? v : String(v || '').split(/[\n,;]+/)).map(s => s.trim()).filter(Boolean);
+  const kotak = 'background:#020205;border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;padding:8px;width:100%;font-size:.75rem;';
+
+  /* ---------- multi SHA1 / SHA256 ---------- */
+  if (!$('thAllowedSha256')) $('thAllowedSha1').insertAdjacentHTML('afterend', '<textarea id="thAllowedSha256"></textarea>');
+  const SHA = [['thAllowedSha1', 'SHA1', 40], ['thAllowedSha256', 'SHA256', 64]];
+  SHA.forEach(([id, nama]) => {
+    $(id).style.display = 'none';
+    $(id).insertAdjacentHTML('afterend', `<div style="margin-top:8px;font-size:.75rem;color:#94a3b8;">Daftar ${nama}</div><div id="${id}List"></div><button type="button" id="${id}Add" class="action-trigger-btn" style="margin-top:6px;padding:6px 10px;font-size:.75rem;">+ Tambah ${nama}</button>`);
+    $(id + 'Add').onclick = () => baris(id, '');
+  });
+  function simpanSha(id) { $(id).value = [...$(id + 'List').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean).join('\n'); }
+  function baris(id, nilai) {
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
+    d.innerHTML = `<input type="text" style="${kotak}font-family:monospace;" placeholder="AA:BB:CC:..."><button type="button" style="${kotak}width:36px;color:#f87171;">✕</button>`;
+    const inp = d.querySelector('input');
+    inp.value = nilai;
+    inp.oninput = () => simpanSha(id);
+    d.querySelector('button').onclick = () => { d.remove(); simpanSha(id); };
+    $(id + 'List').appendChild(d);
+  }
+  const rapikan = (teks, n) => [...new Set(daftar(teks).map(s => {
+    const h = s.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+    if (h.length !== n) { return ''; }
+    return h.match(/../g).join(':');
+  }).filter(Boolean))];
+
+  /* ---------- editor per elemen ---------- */
+  // key yang sama dengan EK_MAP di dialog app: [label, teks bisa diubah]
+  const EK = {
+    card:['Kartu dialog'], logo:['Logo'], title:['Judul app'], meta:['Versi / package'], closeX:['Tombol ×'], badge:['Badge status'], iconBox:['Ikon info'], btnAll:['Semua tombol'],
+    m1Title:['Mode1 judul',1], m1Msg:['Mode1 pesan',1], m1Close:['Mode1 tombol tutup',1],
+    m2Badge:['Mode2 badge',1], m2ClTitle:['Mode2 judul changelog',1], m2Swap:['Mode2 tombol ⇄'], m2Box:['Mode2 kotak changelog'], m2Item:['Mode2 baris changelog'], m2More:['Mode2 More',1], m2MoreApps:['Mode2 More Apps',1], m2Join:['Mode2 Join',1], m2Close:['Mode2 Tutup',1],
+    m3Badge:['Mode3 badge',1], m3Banner:['Mode3 banner'], m3BannerTitle:['Mode3 judul banner',1], m3Ver:['Mode3 kotak versi'], m3ClTitle:['Mode3 judul changelog',1], m3Swap:['Mode3 tombol ⇄'], m3Box:['Mode3 kotak changelog'], m3Item:['Mode3 baris changelog'], m3More:['Mode3 More',1], m3Dl1:['Mode3 tombol update'], m3Dl2:['Mode3 update V2',1], m3Join:['Mode3 Join',1], m3Close:['Mode3 Tutup'],
+    hkTitle:['Hook judul',1], hkRow:['Hook baris'], hkName:['Hook nama fitur'], hkBack:['Hook Kembali',1], hkSave:['Hook Simpan',1],
+    sgTitle:['Signature judul',1], sgInfoTitle:['Signature info judul',1], sgInfoText:['Signature info teks',1], sgJoin:['Signature Join',1], sgDl:['Signature Download',1],
+    pmTitle:['Premium judul',1], pmInfoTitle:['Premium info judul',1], pmInfoText:['Premium info teks',1], pmCancel:['Premium Batal',1], pmVerify:['Premium Verifikasi',1],
+    crTitle:['Crash judul',1], crEmpty:['Crash kosong',1], crClose:['Crash Tutup',1], fab:['FAB dialog'], modFab:['FAB mod menu']
+  };
+  const umum = { '': 'card', logo: 'logo', title: 'title', meta: 'meta', pill: 'badge', 'info-icon': 'iconBox' };
+  const PETA = { // class preview (tanpa "theme-prev-") -> key
+    mode1: { 'info-title':'m1Title', 'info-desc':'m1Msg', btn:'m1Close' },
+    mode2: { pill:'m2Badge', 'section-title':'m2ClTitle', changelog:'m2Box', 'changelog>div':'m2Item', more:'m2More', moreapp:'m2MoreApps', 'btn.hook':'btnAll', 'btn.ghost':'m2Join', 'btn.primary':'m2Close' },
+    mode3: { pill:'m3Badge', banner:'m3Banner', 'banner-title':'m3BannerTitle', 'btn.primary':'m3Dl1', 'btn.gold':'m3Dl2', 'btn.hook':'btnAll', 'btn.ghost':'m3Join', 'btn.danger':'m3Close' },
+    sigWarn: { title:'sgTitle', 'info-title':'sgInfoTitle', 'info-desc':'sgInfoText', 'btn.ghost':'sgJoin', 'btn.primary':'sgDl' }
+  };
+  const PROP = { color:'color', bg:'background', border:'border-color', size:'font-size', weight:'font-weight', radius:'border-radius', pad:'padding', opacity:'opacity' };
+  const LABEL = { color:'Warna teks', bg:'Warna latar', border:'Warna garis', size:'Ukuran huruf (px)', weight:'Tebal (100-900)', radius:'Sudut (px)', pad:'Padding (px)', opacity:'Transparan (0-1)' };
+  let draf = {}, pilih = 'card';
+
+  $('themePreviewWrapper').insertAdjacentHTML('afterend', `<div id="ekPanel" style="border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:10px;margin-bottom:14px;">
+    <div style="font-size:.75rem;color:#fbbf24;margin-bottom:6px;">👆 Tap bagian di preview, atau pilih di sini</div>
+    <select id="ekSel" style="${kotak}">${Object.keys(EK).map(k => `<option value="${k}">${EK[k][0]}</option>`).join('')}</select>
+    <div id="ekForm" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"></div></div>`);
+  $('ekSel').onchange = e => pilihElemen(e.target.value);
+  function ubah(prop, nilai) {
+    const o = draf[pilih] || (draf[pilih] = {});
+    if (nilai === '' || nilai === false) delete o[prop]; else o[prop] = nilai;
+    if (!Object.keys(o).length) delete draf[pilih];
+    renderThemePreview(currentPreviewState);
+  }
+  function pilihElemen(k) {
+    pilih = k; $('ekSel').value = k;
+    const f = $('ekForm'), o = draf[k] || {};
+    f.innerHTML = '';
+    const tambah = (label, prop, lebar) => {
+      const d = document.createElement('label');
+      d.style.cssText = 'font-size:.7rem;color:#94a3b8;' + (lebar ? 'grid-column:1/-1;' : '');
+      d.textContent = label;
+      const baris = document.createElement('div'); baris.style.cssText = 'display:flex;gap:4px;';
+      const i = document.createElement('input'); i.type = 'text'; i.style.cssText = kotak; i.value = o[prop] || '';
+      i.oninput = () => ubah(prop, i.value.trim() === '' ? '' : i.value);
+      baris.appendChild(i);
+      if (['color', 'bg', 'border'].includes(prop)) {
+        const c = document.createElement('input'); c.type = 'color'; c.style.cssText = 'width:36px;height:34px;border:0;background:none;';
+        if (/^#[0-9a-f]{6}$/i.test(o[prop])) c.value = o[prop];
+        c.oninput = () => { i.value = c.value; ubah(prop, c.value); };
+        baris.appendChild(c);
+      }
+      d.appendChild(baris); f.appendChild(d);
+    };
+    if (EK[k][1]) tambah('Teks', 'text', true);
+    Object.keys(PROP).forEach(p => tambah(LABEL[p], p));
+    f.insertAdjacentHTML('beforeend', `<label style="font-size:.75rem;"><input type="checkbox" id="ekHide"> Sembunyikan</label><button type="button" id="ekReset" style="${kotak}">↺ Reset elemen ini</button>`);
+    $('ekHide').checked = !!o.hidden;
+    $('ekHide').onchange = e => ubah('hidden', e.target.checked);
+    $('ekReset').onclick = () => { delete draf[pilih]; app.contentWindow.location.reload(); pilihElemen(pilih); };
+    tandai();
+  }
+  /* ---------- preview memakai dialog asli (preview_dialog.html) ---------- */
+  const WARNA = { CARD_BG:['Latar kartu','#000000'], BOX_BG:['Latar kotak','#111827'], BOX_STROKE:['Garis','#333333'], TEXT_PRIMARY:['Teks utama','#f1f5f9'], TEXT_SECOND:['Teks kedua','#94a3b8'], TEXT_DIM:['Teks redup','#64748b'], RED:['Aksen 1','#ff0000'], BLUE:['Aksen 2','#64748b'], SUCCESS:['Sukses','#66ff66'], BTN_PRIMARY_BG:['Tombol utama','#111827'], BTN_PRIMARY_TXT:['Teks tombol utama','#ffffff'], BTN_DARK_BG:['Tombol kedua','#000000'], BTN_DARK_TXT:['Teks tombol kedua','#f1f5f9'] };
+  let iqo = {};
+  const frame = $('themePreviewFrame');
+  const bar = document.querySelector('.preview-state-btn').parentElement;
+  bar.style.flexWrap = 'wrap';
+  [['premiumIdModal','Premium'], ['dlProgressModal','Progres'], ['hookPanel','Hook'], ['crashViewer','Crash'], ['iqo','Unduhan iqo']].forEach(([s, n]) => {
+    bar.insertAdjacentHTML('beforeend', `<button type="button" class="preview-state-btn" data-pstate="${s}">${n}</button>`);
+    bar.lastElementChild.onclick = () => changePreviewState(s);
+  });
+  frame.innerHTML = '<iframe id="pvApp" src="preview_dialog.html" style="width:100%;height:520px;border:0;border-radius:10px;"></iframe><div id="pvIqo" style="display:none;width:100%;"></div>';
+  const app = $('pvApp');
+  app.onload = () => {
+    const d = app.contentDocument;
+    if (!d || !app.contentWindow.EK_MAP) return;
+    d.addEventListener('click', e => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const map = [...app.contentWindow.EK_MAP].reverse();
+      for (let el = e.target; el && el.matches; el = el.parentElement) {
+        const m = map.find(x => el.matches(x.s));
+        if (m && EK[m.k]) { pilihElemen(m.k); return; }
+      }
+    }, true);
+    ['m2ClBox', 'm3ClBox'].forEach(id => { const b = d.getElementById(id); if (b && !b.textContent.trim()) b.innerHTML = '<ul><li>Perbaikan bug</li><li>Tampilan baru</li></ul>'; });
+    renderThemePreview(currentPreviewState);
+  };
+  function tandai() {
+    const d = app.contentDocument, w = app.contentWindow;
+    if (!d || !w.EK_MAP) return;
+    d.querySelectorAll('[data-pilih]').forEach(el => { el.style.outline = ''; delete el.dataset.pilih; });
+    const m = w.EK_MAP.find(x => x.k === pilih);
+    if (m) d.querySelectorAll(m.s).forEach(el => { el.style.outline = '2px dashed #fbbf24'; el.dataset.pilih = 1; });
+  }
+  function gambarIqo() {
+    const c = k => iqo[k] || WARNA[k][1];
+    const tombol = (bg, tx, n) => `<div data-w="${bg}" style="flex:1;text-align:center;padding:12px;border-radius:16px;background:${c(bg)};border:1px solid ${c('BOX_STROKE')};"><span data-w="${tx}" style="color:${c(tx)};font-weight:700;">${n}</span></div>`;
+    $('pvIqo').innerHTML = `<div data-w="CARD_BG" style="background:${c('CARD_BG')};border:1px solid ${c('BOX_STROKE')};border-radius:30px;padding:18px;cursor:pointer;">
+      <div data-w="TEXT_PRIMARY" style="color:${c('TEXT_PRIMARY')};font-weight:800;">Mengunduh pembaruan</div>
+      <div data-w="TEXT_SECOND" style="color:${c('TEXT_SECOND')};font-size:.8rem;">RcTest1 2.0</div>
+      <div data-w="BOX_BG" style="background:${c('BOX_BG')};border:1px solid ${c('BOX_STROKE')};border-radius:16px;padding:12px;margin:12px 0;">
+        <div data-w="RED" style="height:10px;border-radius:9px;width:60%;background:linear-gradient(90deg,${c('RED')},${c('BLUE')});"></div>
+        <div data-w="TEXT_DIM" style="color:${c('TEXT_DIM')};font-size:.75rem;margin-top:8px;">60% • 2,1 MB/s</div>
+        <div data-w="SUCCESS" style="color:${c('SUCCESS')};font-size:.75rem;">Server aktif</div></div>
+      <div style="display:flex;gap:8px;">${tombol('BTN_DARK_BG','BTN_DARK_TXT','Batal')}${tombol('BTN_PRIMARY_BG','BTN_PRIMARY_TXT','Jeda')}</div></div>
+      <div id="pvWarna" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">${Object.keys(WARNA).map(k => `<label style="font-size:.7rem;color:#94a3b8;display:flex;align-items:center;gap:6px;"><input type="color" data-k="${k}" value="${c(k)}">${WARNA[k][0]}</label>`).join('')}</div>`;
+    $('pvIqo').querySelectorAll('input').forEach(i => { i.onchange = () => { iqo[i.dataset.k] = i.value; gambarIqo(); }; });
+  }
+  $('pvIqo') && $('pvIqo').addEventListener('click', e => {
+    const el = e.target.closest('[data-w]');
+    if (el) $('pvIqo').querySelector(`input[data-k="${el.dataset.w}"]`).click();
+  });
+
+  /* ---------- sambungkan ke fungsi lama ---------- */
+  renderThemePreview = function (state) {
+    const isIqo = state === 'iqo';
+    app.style.display = isIqo ? 'none' : 'block';
+    $('pvIqo').style.display = isIqo ? 'block' : 'none';
+    $('ekPanel').style.display = isIqo ? 'none' : 'block';
+    if (isIqo) { gambarIqo(); return; }
+    const w = app.contentWindow;
+    if (!w || !w.EK_MAP) return;
+    w.DIALOG_THEME = getThemeFromFormNow();
+    w.applyTheme();
+    w.show(state);
+    tandai();
+  };
+  const baca = getThemeFromFormNow;
+  getThemeFromFormNow = function () {
+    const t = baca();
+    t.allowedSha1 = rapikan($('thAllowedSha1').value, 40);
+    t.allowedSha256 = rapikan($('thAllowedSha256').value, 64);
+    t.elements = JSON.parse(JSON.stringify(draf));
+    t.iqo = Object.assign({}, iqo);
+    return t;
+  };
+  const buka = openThemeEditor;
+  openThemeEditor = function () {
+    draf = JSON.parse(JSON.stringify(currentTheme.elements || {}));
+    iqo = Object.assign({}, currentTheme.iqo || {});
+    buka();
+    $('thAllowedSha256').value = daftar(currentTheme.allowedSha256 || DEFAULT_THEME.allowedSha256).join('\n');
+    SHA.forEach(([id]) => { $(id + 'List').innerHTML = ''; const d = daftar($(id).value); (d.length ? d : ['']).forEach(v => baris(id, v)); });
+    pilihElemen('card');
+  };
+  const simpan = saveThemeSettings;
+  saveThemeSettings = function () {
+    if (currentThemeTab !== 'json') {
+      const salah = SHA.filter(([id, , n]) => daftar($(id).value).length !== rapikan($(id).value, n).length);
+      if (salah.length) { alert('❌ Cek lagi ' + salah.map(s => s[1]).join(' & ') + ': ada yang panjangnya salah atau dobel.'); return; }
+    }
+    simpan();
+  };
+  const tab = switchThemeTab;
+  switchThemeTab = function (nama) {
+    const isi = nama === 'json' ? JSON.stringify(getThemeFromFormNow(), null, 4) : null;
+    tab(nama);
+    if (isi) $('themeJsonTextarea').value = isi;
+  };
+  const reset = resetThemeDefaults;
+  resetThemeDefaults = function () { const lama = currentTheme; reset(); if (currentTheme !== lama) { draf = {}; iqo = {}; } };
+})();
