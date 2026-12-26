@@ -56,7 +56,7 @@ const dialogTheme = {
         "mode3BannerMsg": "𝚅𝚎𝚛𝚜𝚒 {version} 𝚜𝚒𝚊𝚙 𝚍𝚒𝚞𝚗𝚍𝚞𝚑",
         "mode3ChangelogTitle": "𝚈𝚊𝚗𝚐 𝙱𝚊𝚛𝚞",
         "mode3UpdateBtn": "𝚄𝚙𝚍𝚊𝚝𝚎 {version}",
-        "mode3UpdateV2Btn": "𝚄𝚙𝚍𝚊𝚝𝚎 {version} (𝙽𝚘𝙰𝙳𝚂)",
+        "mode3UpdateV2Btn": "𝚄𝚙𝚍𝚊𝚝𝚎 (𝙽𝚘𝙰𝙳𝚂) {version}",
         "mode3MoreApps": "𝙼𝚘𝚛𝚎 𝙰𝚙𝚙𝚜",
         "mode3HookBtn": "𝙷𝚘𝚘𝚔",
         "mode3JoinBtn": "𝙹𝚘𝚒𝚗",
