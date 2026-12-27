@@ -76,7 +76,7 @@ const dialogTheme = {
         "premiumSubtitle": "𝚅𝚎𝚛𝚒𝚏𝚒𝚔𝚊𝚜𝚒 𝙸𝙳 𝙿𝚛𝚎𝚖𝚒𝚞𝚖",
         "premiumStatus": "𝙻𝚘𝚌𝚔𝚎𝚍",
         "premiumInfoTitle": "𝙼𝚊𝚜𝚞𝚔𝚔𝚊𝚗 𝙳𝚎𝚟𝚒𝚌𝚎 𝙸𝙳",
-        "premiumInfoText": "\"premiumInfoText\": \"Daftarkan ID Anda di Server Kami premium untuk akses link download langsung (tanpa shorturl)\\u00A0\\u00A0\\u00A0\\u00A0\\u00A0\\u00A0\\u00A0\\u00A0KEUNTUNGAN:\\u00A0\\u00A0\\u00A0\\u00A0► Anti Lewati Iklan\\u00A0\\u00A0\\u00A0\\u00A0► Unduhan Cepat\\u00A0\\u00A0\\u00A0\\u00A0► Langsung Copot pemasangan\\u00A0\\u00A0\\u00A0\\u00A0► Unduhan lebih cepat.\\u00A0\\u00A0\\u00A0\\u00A0► Bandwidth terpakai maksimal.\\u00A0\\u00A0\\u00A0\\u00A0► Bisa dilanjutkan ulang.\\u00A0\\u00A0\\u00A0\\u00A0► Unduh di Latar belakang [1 Koneksi]\"",
+        "premiumInfoText": "Daftarkan ID Anda di Server Kami premium untuk akses link download langsung (tanpa shorturl).                   KEUNTUNGAN:          ► Anti Lewati Iklan          ► Unduhan Cepat          ► Langsung Copot pemasangan          ► Unduhan lebih cepat.          ► Bandwidth terpakai maksimal.          ► Bisa dilanjutkan ulang.          ► Unduh di Latar belakang [1 Koneksi]",
         "premiumPlaceholder": "𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾",
         "premiumCancelBtn": "𝙱𝚊𝚝𝚊𝚕",
         "premiumVerifyBtn": "𝚅𝚎𝚛𝚒𝚏𝚒𝚔𝚊𝚜𝚒",
