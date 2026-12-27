@@ -76,7 +76,7 @@ const dialogTheme = {
         "premiumSubtitle": "𝚅𝚎𝚛𝚒𝚏𝚒𝚔𝚊𝚜𝚒 𝙸𝙳 𝙿𝚛𝚎𝚖𝚒𝚞𝚖",
         "premiumStatus": "𝙻𝚘𝚌𝚔𝚎𝚍",
         "premiumInfoTitle": "𝙼𝚊𝚜𝚞𝚔𝚔𝚊𝚗 𝙳𝚎𝚟𝚒𝚌𝚎 𝙸𝙳",
-        "premiumInfoText": "Daftarkan ID Anda di Server Kami premium untuk akses link download langsung (tanpa shorturl).ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤKEUNTUNGAN:ㅤㅤㅤㅤㅤ► Anti Lewati Iklanㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Unduhan Cepatㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Langsung Copot pemasanganㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Unduhan lebih cepat.ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Bandwidth terpakai maksimal.ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Bisa dilanjutkan ulang.ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ\nㅤ► Unduh di Latar belakang [1 Koneksi]",
+        "premiumInfoText": "Daftarkan ID Anda di Server Kami premium untuk akses link download langsung (tanpa shorturl).ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤKEUNTUNGAN:ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ► Anti Lewati Iklanㅤㅤㅤㅤㅤㅤㅤㅤ► Unduhan Cepatㅤㅤㅤㅤㅤㅤㅤㅤ► Langsung Copot pemasangan\nㅤ ㅤㅤ► Unduhan lebih cepat.ㅤㅤㅤㅤㅤ► Bandwidth terpakai maksimal.ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ► Bisa dilanjutkan ulang.ㅤㅤㅤㅤ► Unduh di Latar belakang [1 Koneksi]",
         "premiumPlaceholder": "𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾",
         "premiumCancelBtn": "𝙱𝚊𝚝𝚊𝚕",
         "premiumVerifyBtn": "𝚅𝚎𝚛𝚒𝚏𝚒𝚔𝚊𝚜𝚒",
