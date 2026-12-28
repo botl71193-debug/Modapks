@@ -1331,8 +1331,8 @@ const apks = [
         "hookEnabled": true,
         "dialogConfig": {
             "signCheck": true,
-            "btnMode": false,
-            "crashLog": false,
+            "btnMode": true,
+            "crashLog": true,
             "forceCloseOnUpdate": true,
             "hideDialog": true
         }
