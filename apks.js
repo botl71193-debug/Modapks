@@ -128,9 +128,9 @@ const dialogTheme = {
 
 const premiumUsers = [
     {
-        "id": "88193341",
+        "id": "99999999",
         "role": "EXECUTIVE",
-        "date": "28/10/2026, 15.09.55"
+        "date": "28/12/2026, 15.03.49"
     }
 ];
 
