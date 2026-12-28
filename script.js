@@ -577,137 +577,14 @@ const DEFAULT_THEME = {
         loadingText: "Memeriksa pembaruan...", mode1Title: "Tidak Terdaftar", mode1Message: "Aplikasi tidak ditemukan dalam database pembaruan.", mode1CloseBtn: "Tutup (FC)",
         mode2Status: "Latest", mode2ChangelogTitle: "Changelog", mode2MoreApps: "More Apps", mode2MoreBtn: "More", mode2LessBtn: "Less", mode2HookBtn: "Hook", mode2JoinBtn: "Join", mode2CloseBtn: "Tutup",
         mode3Status: "Update", mode3BannerTitle: "Update Tersedia", mode3BannerMsg: "Versi {version} siap diunduh", mode3ChangelogTitle: "Yang Baru", mode3UpdateBtn: "Update ke {version}", mode3UpdateV2Btn: "👑 Update V2 (Direct)", mode3MoreApps: "More Apps", mode3HookBtn: "Hook", mode3JoinBtn: "Join", mode3CloseFCBtn: "Tutup (FC)", mode3CloseBtn: "Tutup",
-        sigWarnTitle: "Security Warning", sigWarnSubtitle: "Invalid App Signature", sigWarnStatus: "Locked", sigWarnInfoTitle: "Signature Mismatch", sigWarnInfoText: "Aplikasi ini tidak cocok dengan rilis resmi MMK | MODS. Perangkat Anda mungkin berisiko. Jika ini APK resmi, aktifkan internet lalu buka ulang.", sigWarnList1: "Hentikan penggunaan sekarang", sigWarnList2: "Hapus aplikasi ini dari perangkat", sigWarnList3: "Unduh versi resmi dari channel", sigWarnJoinBtn: "Join", sigWarnDownloadBtn: "Download Official",
+        sigWarnTitle: "Security Warning", sigWarnSubtitle: "Invalid App Signature", sigWarnStatus: "Locked", sigWarnInfoTitle: "Signature Mismatch", sigWarnInfoText: "Aplikasi ini tidak cocok dengan rilis resmi MMK | MODS. Perangkat Anda mungkin berisiko.", sigWarnList1: "Hentikan penggunaan sekarang", sigWarnList2: "Hapus aplikasi ini dari perangkat", sigWarnList3: "Unduh versi resmi dari channel", sigWarnJoinBtn: "Join", sigWarnDownloadBtn: "Download Official",
         premiumTitle: "Premium Access", premiumSubtitle: "Verifikasi ID Premium", premiumStatus: "Locked", premiumInfoTitle: "Masukkan Device ID", premiumInfoText: "8 digit ID yang terdaftar di database premium untuk akses link download langsung (tanpa shorturl)", premiumPlaceholder: "12345678", premiumCancelBtn: "Batal", premiumVerifyBtn: "👑 Verifikasi",
         hookTitle: "Hook Configurator", hookStatus: "Active", hookEmptyTitle: "Tidak Ada Hook", hookEmptyText: "APK ini belum punya konfigurasi hook.", hookBackBtn: "Kembali", hookSaveBtn: "Simpan",
-        crashTitle: "Crash Logs", crashFileCount: "file ditemukan", crashEmptyTitle: "Tidak ada crash", crashEmptyText: "Tidak ditemukan file crash log di perangkat ini.", crashBackBtn: "Kembali", crashCopyBtn: "Copy", crashClearBtn: "Hapus", crashCloseBtn: "Tutup", crashViewBtn: "Lihat", crashStatus: "Debug",
-        p_memeriksa_pembaruan: "Memeriksa pembaruan...",
-        p_unknown: "Unknown",
-        p_tidak_terdaftar: "Tidak Terdaftar",
-        p_aplikasi_tidak_ditemukan_dalam: "Aplikasi tidak ditemukan dalam database pembaruan.",
-        p_tutup_fc: "Tutup (FC)",
-        p_latest: "Latest",
-        p_changelog: "CHANGELOG",
-        p_more: "More",
-        p_more_apps: "More Apps",
-        p_kembali: "Kembali",
-        p_join: "Join",
-        p_tutup: "Tutup",
-        p_jangan_tampilkan_dialog_ini: "Jangan tampilkan dialog ini lagi",
-        p_update: "Update",
-        p_update_tersedia: "Update Tersedia",
-        p_versi: "Versi",
-        p_siap_diunduh: "siap diunduh",
-        p_terpasang: "Terpasang",
-        p_terbaru: "Terbaru",
-        p_new: "NEW",
-        p_yang_baru: "YANG BARU",
-        p_update_ke: "Update ke -",
-        p_update_v2_direct: "👑 Update V2 (Direct)",
-        p_arm64: "Arm64",
-        p_premium_access: "Premium Access",
-        p_verifikasi_id_premium: "Verifikasi ID Premium",
-        p_locked: "Locked",
-        p_masukkan_device_id: "Masukkan Device ID",
-        p_8_digit_id_terdaftar: "8 digit ID terdaftar di database premium",
-        p_batal: "Batal",
-        p_verifikasi: "👑 Verifikasi",
-        p_mengunduh_pembaruan: "Mengunduh pembaruan…",
-        p_device_settings: "Device Settings",
-        p_pengaturan_identitas: "Pengaturan & Identitas",
-        p_dialog_id: "DIALOG ID",
-        p_device_id: "DEVICE ID",
-        p_subscription_status: "SUBSCRIPTION STATUS",
-        p_apk_installed_on: "APK INSTALLED ON",
-        p_premium_activation: "PREMIUM ACTIVATION",
-        p_activate_key: "ACTIVATE KEY",
-        p_security_warning: "Security Warning",
-        p_invalid_app_signature: "Invalid App Signature",
-        p_signature_mismatch: "Signature Mismatch",
-        p_aplikasi_tidak_cocok_dengan: "Aplikasi tidak cocok dengan rilis resmi MMK | MODS.",
-        p_hentikan_penggunaan_sekarang: "Hentikan penggunaan sekarang",
-        p_hapus_aplikasi_ini_dari: "Hapus aplikasi ini dari perangkat",
-        p_unduh_versi_resmi_dari: "Unduh versi resmi dari channel",
-        p_download_official: "Download Official",
-        p_hook_configurator: "Hook Configurator",
-        p_active: "Active",
-        p_tidak_ada_hook: "Tidak Ada Hook",
-        p_apk_ini_belum_punya: "APK ini belum punya konfigurasi hook.",
-        p_simpan: "Simpan",
-        p_crash_logs: "Crash Logs",
-        p_file_ditemukan: "file ditemukan",
-        p_debug: "Debug",
-        p_tidak_ada_crash: "Tidak ada crash",
-        p_tidak_ditemukan_crash_log: "Tidak ditemukan crash log.",
-        p_copy: "Copy",
-        p_hapus: "Hapus",
-        p_settings: "Settings",
-        p_masukkan_activation_key: "Masukkan activation key...",
-        p_memeriksa_pembaruan_dari_github: "Memeriksa pembaruan dari GitHub…",
-        p_mod_menu: "Mod Menu",
-        p_tidak_ada_changelog: "Tidak ada changelog.",
-        p_link_tidak_tersedia: "Link tidak tersedia",
-        p_gagal_buka_link: "Gagal buka link",
-        p_hook_tidak_tersedia: "Hook tidak tersedia",
-        p_tidak_ada_hook2: "Tidak ada hook",
-        p_gagal_buka_hook: "Gagal buka hook",
-        p_less: "Less",
-        p_update_ke_v: "Update ke v",
-        p_update_premium_key: "🔑 Update Premium (Key)",
-        p_aplikasi_tidak_terdaftar: "Aplikasi tidak terdaftar",
-        p_link_direct_belum_tersedia: "Link direct belum tersedia",
-        p_verifikasi_key_premium: "Verifikasi Key Premium",
-        p_masukkan_key_premium: "Masukkan Key Premium",
-        p_key_khusus_untuk_aplikasi: "Key khusus untuk aplikasi ini",
-        p_key_premium: "Key premium",
-        p_masukkan: "Masukkan ",
-        p_key_salah: "❌ Key salah",
-        p_id_harus_8_digit: "ID harus 8 digit",
-        p_id_tidak_terdaftar: "❌ ID tidak terdaftar",
-        p_valid: " valid",
-        p_mengunduh: "Mengunduh ",
-        p_unduhan_gagal: "❌ Unduhan gagal",
-        p_file_tidak_valid_bukan: "❌ File tidak valid (bukan APK langsung)",
-        p_unduhan_selesai: "✓ Unduhan selesai",
-        p_masukkan_activation_key2: "Masukkan activation key.",
-        p_key_tidak_terdaftar_atau: "❌ Key tidak terdaftar atau trial sudah habis",
-        p_aktivasi_berhasil: "✓ Aktivasi berhasil (",
-        p_sampai: ", sampai ",
-        p_tidak_ada_perubahan: "Tidak ada perubahan",
-        p_hook_gagal: " hook gagal",
-        p_hook_tersimpan: " hook tersimpan",
-        p_tidak_ada_di_server: "(tidak ada di server)",
-        p_allowed: " | Allowed: ",
-        p_copy2: "✓ Copy",
-        p_gagal_copy: "Gagal copy",
-        p_fitur_tidak_tersedia: "Fitur tidak tersedia",
-        p_unknown_app: "Unknown App",
-        p_gagal_fetch_github: "Gagal fetch GitHub",
-        p_gagal_cek_update: "Gagal cek update: ",
-        p_link_download_tidak_tersedia: "Link download tidak tersedia",
-        p_network_error_no_internet: "Network error / no INTERNET",
-        p_response_kosong_dari_github: "Response kosong dari GitHub",
-        p_apks_js_ok_tapi: "apks.js OK tapi list apks kosong",
-        p_data_terbaru: "✓ Data terbaru (",
-        p_app: " app)",
-        p_gagal_ambil_data: "Gagal ambil data."
+        crashTitle: "Crash Logs", crashFileCount: "file ditemukan", crashEmptyTitle: "Tidak ada crash", crashEmptyText: "Tidak ditemukan file crash log di perangkat ini.", crashBackBtn: "Kembali", crashCopyBtn: "Copy", crashClearBtn: "Hapus", crashCloseBtn: "Tutup", crashViewBtn: "Lihat", crashStatus: "Debug"
     }
 };
 
 const TEXT_KEYS = ['loadingText', 'mode1Title', 'mode1Message', 'mode1CloseBtn', 'mode2Status', 'mode2ChangelogTitle', 'mode2MoreApps', 'mode2MoreBtn', 'mode2LessBtn', 'mode2HookBtn', 'mode2JoinBtn', 'mode2CloseBtn', 'mode3Status', 'mode3BannerTitle', 'mode3BannerMsg', 'mode3ChangelogTitle', 'mode3UpdateBtn', 'mode3UpdateV2Btn', 'mode3MoreApps', 'mode3HookBtn', 'mode3JoinBtn', 'mode3CloseFCBtn', 'mode3CloseBtn', 'sigWarnTitle', 'sigWarnSubtitle', 'sigWarnStatus', 'sigWarnInfoTitle', 'sigWarnInfoText', 'sigWarnList1', 'sigWarnList2', 'sigWarnList3', 'sigWarnJoinBtn', 'sigWarnDownloadBtn', 'premiumTitle', 'premiumSubtitle', 'premiumStatus', 'premiumInfoTitle', 'premiumInfoText', 'premiumPlaceholder', 'premiumCancelBtn', 'premiumVerifyBtn', 'hookTitle', 'hookStatus', 'hookEmptyTitle', 'hookEmptyText', 'hookBackBtn', 'hookSaveBtn', 'crashTitle', 'crashFileCount', 'crashEmptyTitle', 'crashEmptyText', 'crashBackBtn', 'crashCopyBtn', 'crashClearBtn', 'crashCloseBtn', 'crashViewBtn', 'crashStatus'];
-Object.keys(DEFAULT_THEME.text).forEach(k => { if (!TEXT_KEYS.includes(k)) TEXT_KEYS.push(k); });
-// buat input untuk teks yang belum punya kolom di tab Strings
-function ensureTextInputs() {
-    const tab = document.getElementById('themeStringsTab'); if (!tab) return;
-    const miss = TEXT_KEYS.filter(k => !document.getElementById('thTxt_' + k)); if (!miss.length) return;
-    const box = document.createElement('details'); box.style.cssText = 'margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px;';
-    const sum = document.createElement('summary'); sum.textContent = '📝 Semua teks lain (' + miss.length + ')'; box.appendChild(sum);
-    miss.forEach(k => { const g = document.createElement('div'); g.className = 'form-group';
-        const l = document.createElement('label'); l.textContent = DEFAULT_THEME.text[k] || k;
-        const i = document.createElement('input'); i.type = 'text'; i.id = 'thTxt_' + k; i.className = 'txt-input';
-        g.appendChild(l); g.appendChild(i); box.appendChild(g); });
-    tab.appendChild(box);
-}
 
 /* ============ STATE ============ */
 let internalApksData = [], apksHistory = [], currentHistoryIndex = -1, pendingCloneRemovals = [];
@@ -733,7 +610,7 @@ function pushHistoryState() { if (currentHistoryIndex < apksHistory.length - 1) 
 function undoDeveloperAction() { if (currentHistoryIndex > 0) { currentHistoryIndex--; internalApksData = JSON.parse(JSON.stringify(apksHistory[currentHistoryIndex])); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); renderGridCards(); } }
 function redoDeveloperAction() { if (currentHistoryIndex < apksHistory.length - 1) { currentHistoryIndex++; internalApksData = JSON.parse(JSON.stringify(apksHistory[currentHistoryIndex])); localStorage.setItem('mmk_local_apks', JSON.stringify(internalApksData)); renderGridCards(); } }
 
-function mergeTheme(custom) { const merged = JSON.parse(JSON.stringify(DEFAULT_THEME)); Object.keys(custom).forEach(k => { if (k === 'text' && typeof custom.text === 'object') { Object.keys(custom.text).forEach(tk => { if (custom.text[tk] !== '' && custom.text[tk] != null) merged.text[tk] = custom.text[tk]; }); } else if (custom[k] !== undefined) merged[k] = custom[k]; }); return merged; }
+function mergeTheme(custom) { const merged = JSON.parse(JSON.stringify(DEFAULT_THEME)); Object.keys(custom).forEach(k => { if (k === 'text' && typeof custom.text === 'object') { Object.keys(custom.text).forEach(tk => { merged.text[tk] = custom.text[tk]; }); } else if (custom[k] !== undefined) merged[k] = custom[k]; }); return merged; }
 
 function initializeCatalogueEngine() {
     const grid = document.getElementById('apkDisplayGrid'); if (!grid) return;
@@ -856,7 +733,6 @@ function openThemeEditor() {
     setV('thAllowedSha1', sha);
     const sc = document.getElementById('thSignCheckGlobal'); if (sc) sc.checked = t.signCheckGlobal !== false;
 
-    ensureTextInputs();
     TEXT_KEYS.forEach(k => { const el = document.getElementById('thTxt_' + k); if (el) el.value = (t.text && t.text[k] !== undefined) ? t.text[k] : ''; });
     document.getElementById('themeJsonTextarea').value = JSON.stringify(t, null, 4); switchThemeTab('simple'); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('themeEditorModal').classList.add('active'); setTimeout(() => { renderThemePreview(currentPreviewState); }, 80);
 }
