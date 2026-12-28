@@ -459,7 +459,8 @@ const rahasiaHTML = `
   <h3 style="margin-bottom: 15px; color:#fff; font-size: 1.15rem; border-bottom: 1px solid rgba(168,85,247,0.3); padding-bottom: 10px;">👑 Add Executive Member</h3>
   <div class="form-mobile-vertical-stack">
     <div class="form-group"><label>User ID / HWID (8 digit)</label><input type="text" id="execMemberId" placeholder="contoh: 48293716" maxlength="8"><button type="button" class="action-trigger-btn" style="margin-top:6px;padding:6px 10px;font-size:0.75rem;background:rgba(14,165,233,0.15);border-color:#0ea5e9;" onclick="fillMyDeviceId()">🆔 Pakai Device ID Saya</button></div>
-    <div class="form-group"><label>Role</label><select id="execMemberRole"><option value="EXECUTIVE">Executive</option><option value="DEVELOPER">Developer</option></select></div>
+    <div class="form-group"><label>Role</label><select id="execMemberRole"><option value="EXECUTIVE">Executive</option><option value="DEVELOPER">Developer</option><option value="TRIAL">Trial (ada masa berlaku)</option></select></div>
+    <div class="form-group"><label>Lama trial (hari, khusus Trial)</label><input type="number" id="execTrialDays" min="1" max="365" value="3"></div>
   </div>
   <div class="form-btn-row" style="margin-top: 15px;"><button class="download-action-btn" style="background:#334155;" onclick="closeActiveOverlays()">BATAL</button><button class="download-action-btn" style="background:var(--exec-color);" onclick="submitAddExecutiveMember()">TAMBAH</button></div>
 </div>
@@ -1102,8 +1103,8 @@ function deleteApkFromConfig() { const i = parseInt(document.getElementById('dia
 
 /* ============ USER DB & EXECUTIVE ============ */
 function openAddExecutiveMemberModal() { closeActiveOverlays(); document.getElementById('execMemberId').value = ''; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('addExecutiveMemberModal').classList.add('active'); }
-function submitAddExecutiveMember() { const id = document.getElementById('execMemberId').value.trim(); const role = document.getElementById('execMemberRole').value; if (!id) { alert('ID wajib!'); return; } if (!/^\d{8}$/.test(id)) { alert('ID harus 8 digit angka!'); return; } const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); if (users.find(u => u.id === id)) { alert('ID sudah terdaftar!'); return; } users.push({ id, role, date: new Date().toLocaleString('id-ID') }); localStorage.setItem('mmk_users', JSON.stringify(users)); alert('✅ Ditambahkan.'); closeActiveOverlays(); }
-function openListMemberModal() { closeActiveOverlays(); const c = document.getElementById('listMemberContainer'); const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); c.innerHTML = users.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada member.</p>' : ''; users.forEach(u => { const box = document.createElement('div'); box.style.cssText = 'background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.3);border-radius:8px;padding:10px 12px;'; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#fff;font-family:monospace;">${u.id}</strong><span class="apk-badge" style="background:rgba(168,85,247,0.1);border-color:#a855f7;color:#a855f7;">${u.role}</span></div><div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">${u.date}</div><div style="margin-top:6px;text-align:right;"><button class="action-trigger-btn" style="padding:2px 8px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;" onclick="deleteExecutiveMember('${u.id}')">Hapus</button></div>`; c.appendChild(box); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('listMemberModal').classList.add('active'); }
+function submitAddExecutiveMember() { const id = document.getElementById('execMemberId').value.trim(); const role = document.getElementById('execMemberRole').value; if (!id) { alert('ID wajib!'); return; } if (!/^\d{8}$/.test(id)) { alert('ID harus 8 digit angka!'); return; } const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); if (users.find(u => u.id === id)) { alert('ID sudah terdaftar!'); return; } const item = { id, role, date: new Date().toLocaleString('id-ID') }; if (role === 'TRIAL') { const days = parseInt(document.getElementById('execTrialDays').value, 10); if (!(days >= 1 && days <= 365)) { alert('Lama trial harus 1-365 hari!'); return; } item.exp = Date.now() + days * 86400000; } users.push(item); localStorage.setItem('mmk_users', JSON.stringify(users)); alert('✅ Ditambahkan.'); closeActiveOverlays(); }
+function openListMemberModal() { closeActiveOverlays(); const c = document.getElementById('listMemberContainer'); const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); c.innerHTML = users.length === 0 ? '<p style="text-align:center;color:var(--text-muted);padding:20px;">Belum ada member.</p>' : ''; users.forEach(u => { const box = document.createElement('div'); box.style.cssText = 'background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.3);border-radius:8px;padding:10px 12px;'; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#fff;font-family:monospace;">${u.id}</strong><span class="apk-badge" style="background:rgba(168,85,247,0.1);border-color:#a855f7;color:#a855f7;">${u.role}</span></div><div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">${u.date}${u.exp ? '<br>' + (Date.now() < u.exp ? 'Berlaku sampai ' : 'HABIS sejak ') + new Date(u.exp).toLocaleString('id-ID') : ''}</div><div style="margin-top:6px;text-align:right;"><button class="action-trigger-btn" style="padding:2px 8px;font-size:0.7rem;background:rgba(239,68,68,0.15);border-color:#ef4444;" onclick="deleteExecutiveMember('${u.id}')">Hapus</button></div>`; c.appendChild(box); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('listMemberModal').classList.add('active'); }
 function deleteExecutiveMember(id) { let users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); users = users.filter(u => u.id !== id); localStorage.setItem('mmk_users', JSON.stringify(users)); openListMemberModal(); }
 function exportUserDB() { closeActiveOverlays(); const tc = document.getElementById('exportTextareaContainer'); const mt = document.getElementById('exportModalMainTitle'); const users = JSON.parse(localStorage.getItem('mmk_users') || '[]'); mt.textContent = '👑 SALIN DB USER'; tc.value = 'const premiumUsers = ' + JSON.stringify(users, null, 4) + ';'; document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devDatabaseExportModal').classList.add('active'); }
 function importUserDB(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { var fn = new Function(e.target.result + '\nreturn (typeof premiumUsers !== "undefined" ? premiumUsers : null);'); var result = fn(); if (Array.isArray(result)) { localStorage.setItem('mmk_users', JSON.stringify(result)); alert('✅ DB User diimpor: ' + result.length); closeActiveOverlays(); } else alert('❌ Tidak valid.'); } catch(err) { alert('❌ Gagal: ' + err.message); } input.value = ''; }; reader.readAsText(file); }
@@ -1583,24 +1584,47 @@ function adjustDevVisits(change) {
     const m = w.EK_MAP.find(x => x.k === pilih);
     if (m) d.querySelectorAll(m.s).forEach(el => { el.style.outline = '2px dashed #fbbf24'; el.dataset.pilih = 1; });
   }
-  function gambarIqo() {
-    const c = k => iqo[k] || WARNA[k][1];
-    const tombol = (bg, tx, n) => `<div data-w="${bg}" style="flex:1;text-align:center;padding:12px;border-radius:16px;background:${c(bg)};border:1px solid ${c('BOX_STROKE')};"><span data-w="${tx}" style="color:${c(tx)};font-weight:700;">${n}</span></div>`;
-    $('pvIqo').innerHTML = `<div data-w="CARD_BG" style="background:${c('CARD_BG')};border:1px solid ${c('BOX_STROKE')};border-radius:30px;padding:18px;cursor:pointer;">
-      <div data-w="TEXT_PRIMARY" style="color:${c('TEXT_PRIMARY')};font-weight:800;">Mengunduh pembaruan</div>
-      <div data-w="TEXT_SECOND" style="color:${c('TEXT_SECOND')};font-size:.8rem;">RcTest1 2.0</div>
-      <div data-w="BOX_BG" style="background:${c('BOX_BG')};border:1px solid ${c('BOX_STROKE')};border-radius:16px;padding:12px;margin:12px 0;">
-        <div data-w="RED" style="height:10px;border-radius:9px;width:60%;background:linear-gradient(90deg,${c('RED')},${c('BLUE')});"></div>
-        <div data-w="TEXT_DIM" style="color:${c('TEXT_DIM')};font-size:.75rem;margin-top:8px;">60% • 2,1 MB/s</div>
-        <div data-w="SUCCESS" style="color:${c('SUCCESS')};font-size:.75rem;">Server aktif</div></div>
-      <div style="display:flex;gap:8px;">${tombol('BTN_DARK_BG','BTN_DARK_TXT','Batal')}${tombol('BTN_PRIMARY_BG','BTN_PRIMARY_TXT','Jeda')}</div></div>
-      <div id="pvWarna" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">${Object.keys(WARNA).map(k => `<label style="font-size:.7rem;color:#94a3b8;display:flex;align-items:center;gap:6px;"><input type="color" data-k="${k}" value="${c(k)}">${WARNA[k][0]}</label>`).join('')}</div>`;
-    $('pvIqo').querySelectorAll('input').forEach(i => { i.onchange = () => { iqo[i.dataset.k] = i.value; gambarIqo(); }; });
+  /* Dialog unduhan iqo: kunci warna HURUF_BESAR dibaca juga oleh WebTema; kunci baru sengaja camelCase. */
+  const IQO_WARNA = Object.assign({ titleColor: ['Judul', '#ffc52e'] }, WARNA);
+  const IQO_TEKS = { title:['Judul','Mengunduh'], btnPause:['Tombol pause','PAUSE'], btnResume:['Tombol resume','RESUME'], btnCancel:['Tombol cancel','CANCEL'], btnBackground:['Tombol background','DOWNLOAD IN BACKGROUND'], btnRetry:['Tombol retry','RETRY'], btnBrowser:['Tombol browser','BROWSER'], btnClose:['Tombol close','CLOSE'], settingsTitle:['Judul pengaturan','Pengaturan'], folderText:['Label folder','Folder simpan'], pickFolder:['Tombol folder','PILIH FOLDER'], threadText:['Label thread','Thread'], saveText:['Tombol simpan','SAVE'], closeText:['Tombol batal','BATAL'], iconUrl:['URL ikon (https)',''], layout:['Urutan layout (hapus = sembunyi)','head,threads,progress,buttons,status'] };
+  const IQO_UKURAN = { cardWidth:['Lebar kartu',280,420,370], cardRadius:['Sudut kartu',0,40,17], btnRadius:['Sudut tombol',0,20,10], barHeight:['Tebal progres',3,16,7], titleSize:['Ukuran judul',11,22,15], iconSize:['Ukuran ikon',24,56,38] };
+  let iqoSiap = false;
+  function kirimIqo() {
+    const f = $('iqoFrame');
+    if (f && f.contentWindow) f.contentWindow.postMessage({ iqoTheme: iqo }, '*');
   }
-  $('pvIqo') && $('pvIqo').addEventListener('click', e => {
-    const el = e.target.closest('[data-w]');
-    if (el) $('pvIqo').querySelector(`input[data-k="${el.dataset.w}"]`).click();
+  window.addEventListener('message', e => {
+    const f = $('iqoFrame');
+    if (f && e.source === f.contentWindow && e.data === 'iqo-ready') kirimIqo();
   });
+  function ubahIqo(k, v) {
+    // "}" dan tanda kutip memotong pembacaan blok iqo di aplikasi
+    v = String(v).replace(/[{}"\\]/g, '');
+    if (v) iqo[k] = v; else delete iqo[k];
+    kirimIqo();
+  }
+  function gambarIqo() {
+    if (!iqoSiap) {
+      iqoSiap = true;
+      $('pvIqo').innerHTML = '<iframe id="iqoFrame" src="iqo_dialog.html" style="width:100%;height:500px;border:0;border-radius:10px;background:#222;"></iframe><div id="iqoForm" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:.7rem;color:#94a3b8;"></div>';
+    }
+    const form = $('iqoForm');
+    form.innerHTML = '';
+    const tambah = (k, label, attr) => {
+      const l = document.createElement('label'); l.textContent = label;
+      const i = document.createElement('input'); Object.assign(i, attr);
+      i.style.cssText = 'display:block;width:100%;';
+      i.oninput = () => ubahIqo(k, i.value);
+      l.appendChild(i); form.appendChild(l);
+    };
+    Object.keys(IQO_WARNA).forEach(k => tambah(k, IQO_WARNA[k][0], { type: 'color', value: iqo[k] || IQO_WARNA[k][1] }));
+    Object.keys(IQO_TEKS).forEach(k => tambah(k, IQO_TEKS[k][0], { type: 'text', value: iqo[k] || '', placeholder: IQO_TEKS[k][1] }));
+    Object.keys(IQO_UKURAN).forEach(k => { const u = IQO_UKURAN[k]; tambah(k, u[0] + ' (px)', { type: 'range', min: u[1], max: u[2], value: parseFloat(iqo[k]) || u[3] }); });
+    const r = document.createElement('button'); r.type = 'button'; r.textContent = '\u21ba Reset dialog unduhan';
+    r.onclick = () => { iqo = {}; gambarIqo(); };
+    form.appendChild(r);
+    kirimIqo();
+  }
 
   /* ---------- sambungkan ke fungsi lama ---------- */
   renderThemePreview = function (state) {
