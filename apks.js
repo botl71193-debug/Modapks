@@ -163,7 +163,7 @@ const apks = [
         "versionCode": 689,
         "packageName": "ar.drawing.sketch.paint.trace.draw.picture.paper",
         "category": "Aplikasi Mod",
-        "size": "6",
+        "size": "157,09M",
         "android": "Android 5+",
         "description": "",
         "imageUrl": "*",
