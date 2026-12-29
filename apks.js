@@ -153,7 +153,8 @@ const apks = [
             "crashLog": false,
             "forceCloseOnUpdate": true,
             "hideDialog": false
-        }
+        },
+        "changelog": []
     },
     {
         "name": "KucingPremium",
