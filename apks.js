@@ -136,6 +136,19 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "MoraNime",
+        "version": "1.0.21",
+        "versionName": "1.0.21",
+        "versionCode": 143,
+        "packageName": "com.moraxstore.moranime",
+        "category": "Streaming",
+        "size": "13,15M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*"
+    },
+    {
         "name": "Ar Drawing",
         "version": "5.2.2",
         "versionName": "5.2.2",
@@ -154,7 +167,10 @@ const apks = [
             "forceCloseOnUpdate": true,
             "hideDialog": false
         },
-        "changelog": []
+        "changelog": [
+            "Premium UNLOCKED",
+            "Unlock all features"
+        ]
     },
     {
         "name": "KucingPremium",
