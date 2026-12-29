@@ -142,11 +142,19 @@ const apks = [
         "versionCode": 143,
         "packageName": "com.moraxstore.moranime",
         "category": "Streaming",
-        "size": "13,15M",
+        "size": "19,31M",
         "android": "Android 5+",
         "description": "",
         "imageUrl": "*",
-        "downloadUrl": "*"
+        "downloadUrl": "*",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
     },
     {
         "name": "Ar Drawing",
