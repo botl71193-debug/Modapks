@@ -136,6 +136,26 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Ar Drawing",
+        "version": "5.2.2",
+        "versionName": "5.2.2",
+        "versionCode": 689,
+        "packageName": "ar.drawing.sketch.paint.trace.draw.picture.paper",
+        "category": "Aplikasi Mod",
+        "size": "6",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*",
+        "dialogConfig": {
+            "signCheck": false,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
+    },
+    {
         "name": "KucingPremium",
         "version": "2.5.3-build01",
         "versionName": "2.5.3-build01",
