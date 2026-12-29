@@ -169,7 +169,7 @@ const apks = [
         "imageUrl": "*",
         "downloadUrl": "*",
         "dialogConfig": {
-            "signCheck": false,
+            "signCheck": true,
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true,
