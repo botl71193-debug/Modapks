@@ -142,19 +142,25 @@ const apks = [
         "versionCode": 143,
         "packageName": "com.moraxstore.moranime",
         "category": "Streaming",
-        "size": "19,31M",
+        "size": "17,82M",
         "android": "Android 5+",
         "description": "MoraNime adalah aplikasi hiburan all-in-one untuk Android yang menyatukan streaming anime, bacaan manhwa, manga, dan manhua, serta pemutar musik dalam satu platform. Pengguna dapat menikmati berbagai konten favorit tanpa berpindah aplikasi.",
         "imageUrl": "https://i.ibb.co.com/MyDVfcwM/Screenshot-2026-1229-215912.webp",
-        "downloadUrl": "https://move2link.co/d515cee",
-        "changelog": [],
+        "downloadUrl": "https://move2link.co/f0f3e0f",
+        "changelog": [
+            "Perbaikan bug fc"
+        ],
         "dialogConfig": {
             "signCheck": true,
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true,
             "hideDialog": false
-        }
+        },
+        "links": {
+            "Arm64": "https://www.mediafire.com/file/ii0whepq47zk33x/MoraNime_1.0.21_.apk/file"
+        },
+        "multiDownload": true
     },
     {
         "name": "Ar Drawing",
