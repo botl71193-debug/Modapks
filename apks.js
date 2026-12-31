@@ -1385,8 +1385,10 @@ const apks = [
             "btnMode": true,
             "crashLog": true,
             "forceCloseOnUpdate": true,
-            "hideDialog": false
-        }
+            "hideDialog": false,
+            "spEditor": true
+        },
+        "changelog": []
     },
     {
         "name": "KomikBahagia",
