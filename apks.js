@@ -1460,7 +1460,16 @@ const apks = [
         "android": "Android 5+",
         "description": "",
         "imageUrl": "1",
-        "downloadUrl": "1"
+        "downloadUrl": "1",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false,
+            "spEditor": true
+        }
     },
     {
         "name": "RcTest1",
