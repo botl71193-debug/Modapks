@@ -358,6 +358,7 @@ const rahasiaHTML = `
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">BTN Mode</div><div class="modal-toggle-desc">Tester bar debug</div></div><div class="toggle-pair" data-fkey="btnMode"><button type="button" class="toggle-btn" onclick="setFormToggle('btnMode', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('btnMode', true, this)">✓</button></div></div>
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Crash Log</div><div class="modal-toggle-desc">Tombol crash viewer</div></div><div class="toggle-pair" data-fkey="crashLog"><button type="button" class="toggle-btn" onclick="setFormToggle('crashLog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('crashLog', true, this)">✓</button></div></div>
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Force Close on Update</div><div class="modal-toggle-desc">Tutup(FC) vs Tutup biasa</div></div><div class="toggle-pair" data-fkey="forceCloseOnUpdate"><button type="button" class="toggle-btn" onclick="setFormToggle('forceCloseOnUpdate', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('forceCloseOnUpdate', true, this)">✓</button></div></div><div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Hide Dialog</div><div class="modal-toggle-desc">Izinkan dialog disembunyikan user saat sudah versi terbaru</div></div><div class="toggle-pair" data-fkey="hideDialog"><button type="button" class="toggle-btn" onclick="setFormToggle('hideDialog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('hideDialog', true, this)">✓</button></div></div>
+<div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">SP Editor</div><div class="modal-toggle-desc">Tampilkan FAB SP Editor di APK ini</div></div><div class="toggle-pair" data-fkey="spEditor"><button type="button" class="toggle-btn" onclick="setFormToggle('spEditor', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('spEditor', true, this)">✓</button></div></div>
     </div></details>
     <details class="acc"><summary>⚡ Hook System</summary><div class="acc-body">
     <div class="form-group" style="">
@@ -366,7 +367,6 @@ const rahasiaHTML = `
         <span id="hookStatusBadge" style="font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: rgba(100,116,139,0.2); color: #64748b; border: 1px solid rgba(100,116,139,0.4);">NONAKTIF</span>
       </label>
     </div>
-    <button type="button" class="action-trigger-btn" style="width:100%;margin-bottom:10px;padding:8px;font-size:0.78rem;background:rgba(59,130,246,0.15);border-color:#3b82f6;" onclick="openHookIO('')">⇅ IMPOR / EKSPOR HOOK</button>
     <div id="hookBuilderSection" style="display: none;">
       <div class="form-group">
         <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px;"><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="addHookRow()">+ TAMBAH HOOK</button><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(34,197,94,0.15); border-color: #22c55e;" onclick="addHookGroupRow()">+ ADD HOOK GROUP</button></div>
@@ -433,6 +433,8 @@ const rahasiaHTML = `
   <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Crash Log</div><div class="modal-toggle-desc">Tombol crash viewer</div></div><div class="toggle-pair" data-key="crashLog"><button type="button" class="toggle-btn" onclick="setToggle('crashLog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('crashLog', true, this)">✓</button></div></div>
   <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Force Close on Update</div><div class="modal-toggle-desc">Tutup(FC) vs Tutup biasa</div></div><div class="toggle-pair" data-key="forceCloseOnUpdate"><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', true, this)">✓</button></div></div><div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Hide Dialog</div><div class="modal-toggle-desc">Izinkan dialog disembunyikan user saat sudah versi terbaru</div></div><div class="toggle-pair" data-key="hideDialog"><button type="button" class="toggle-btn" onclick="setToggle('hideDialog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('hideDialog', true, this)">✓</button></div></div>
 
+  <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">SP Editor</div><div class="modal-toggle-desc">Tampilkan FAB SP Editor di APK ini</div></div><div class="toggle-pair" data-key="spEditor"><button type="button" class="toggle-btn" onclick="setToggle('spEditor', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('spEditor', true, this)">✓</button></div></div>
+
   <!-- MENU HOOK BARU DI SINI -->
   </div></details>
   <details class="acc"><summary>⚡ Hook System</summary><div class="acc-body">
@@ -440,7 +442,6 @@ const rahasiaHTML = `
     <div class="modal-toggle-label"><div class="modal-toggle-title" style="color:#a855f7;">Aktifkan Hook</div><div class="modal-toggle-desc">Sistem modifikasi runtime</div></div>
     <div style="flex-shrink:0;"><input type="checkbox" id="dcHookEnabled" onchange="onDcHookToggleChange()" style="width: 22px; height: 22px; cursor: pointer; accent-color: #a855f7;"></div>
   </div>
-  <button type="button" class="action-trigger-btn" style="width:100%;margin-bottom:10px;padding:8px;font-size:0.78rem;background:rgba(59,130,246,0.15);border-color:#3b82f6;" onclick="openHookIO('Dc')">⇅ IMPOR / EKSPOR HOOK</button>
   <div id="dcHookBuilderSection" style="display: none; margin-bottom: 15px;">
     <div class="form-group">
       <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px;"><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(168,85,247,0.15); border-color: #a855f7;" onclick="addDcHookRow()">+ TAMBAH HOOK</button><button type="button" class="action-trigger-btn" style="padding: 4px 10px; font-size: 0.72rem; background: rgba(34,197,94,0.15); border-color: #22c55e;" onclick="addDcHookGroupRow()">+ ADD HOOK GROUP</button></div>
@@ -597,8 +598,8 @@ let dcHookGroupRowsData = [];
 let dcHookRowsData = [];
 let currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME));
 let currentPreviewState = 'mode2';
-const HOOK_TYPES = [{v:'Z',label:'Z'},{v:'B',label:'B'},{v:'S',label:'S'},{v:'C',label:'C'},{v:'I',label:'I'},{v:'J',label:'J'},{v:'F',label:'F'},{v:'D',label:'D'},{v:'Ljava/lang/String;',label:'String'}];
-const DEFAULT_DIALOG_CONFIG = { signCheck: true, btnMode: false, crashLog: false, forceCloseOnUpdate: true, hideDialog: false };
+const HOOK_TYPES = [{v:'Z',label:'Z'},{v:'B',label:'B'},{v:'S',label:'S'},{v:'I',label:'I'},{v:'J',label:'J'},{v:'F',label:'F'},{v:'D',label:'D'},{v:'Ljava/lang/String;',label:'String'}];
+const DEFAULT_DIALOG_CONFIG = { signCheck: true, btnMode: false, crashLog: false, forceCloseOnUpdate: true, hideDialog: false, spEditor: false };
 
 /* ============ FUNCTIONS ============ */
 function ensureDeviceId() { let id = localStorage.getItem(DEVICE_ID_KEY); if (!id || id.length !== 8 || !/^\d{8}$/.test(id)) { id = String(Math.floor(10000000 + Math.random() * 90000000)); localStorage.setItem(DEVICE_ID_KEY, id); } return id; }
@@ -938,7 +939,7 @@ function openCardConfig(idx) { closeActiveOverlays(); document.getElementById('g
 function changePage(p) { currentPage = p; renderGridCards(); document.getElementById('mainContainer').scrollIntoView({behavior:'smooth'}); }
 
 /* ============ DIALOG CONFIG & HOOK ============ */
-function getDialogConfig(item) { if (!item || !item.dialogConfig) return {...DEFAULT_DIALOG_CONFIG}; return { signCheck: item.dialogConfig.signCheck !== false, btnMode: item.dialogConfig.btnMode === true, crashLog: item.dialogConfig.crashLog === true, forceCloseOnUpdate: item.dialogConfig.forceCloseOnUpdate !== false, hideDialog: item.dialogConfig.hideDialog === true }; }
+function getDialogConfig(item) { if (!item || !item.dialogConfig) return {...DEFAULT_DIALOG_CONFIG}; return { signCheck: item.dialogConfig.signCheck !== false, btnMode: item.dialogConfig.btnMode === true, crashLog: item.dialogConfig.crashLog === true, forceCloseOnUpdate: item.dialogConfig.forceCloseOnUpdate !== false, hideDialog: item.dialogConfig.hideDialog === true, spEditor: item.dialogConfig.spEditor === true }; }
 function openDialogConfigPanel() { closeActiveOverlays(); document.getElementById('dialogConfigSearch').value = ''; renderDialogConfigList(); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('dialogConfigPanelModal').classList.add('active'); }
 function renderDialogConfigList() {
     const container = document.getElementById('dialogConfigList'); if (!container) return;
@@ -1006,7 +1007,7 @@ function openDialogConfigEdit(index) {
     document.getElementById('dcName').value = item.name || ''; document.getElementById('dcPkg').value = item.packageName || ''; document.getElementById('dcVersion').value = item.version || ''; document.getElementById('dcVersionCode').value = item.versionCode != null ? item.versionCode : ''; document.getElementById('dcCategory').value = item.category || 'Aplikasi Mod'; document.getElementById('dcSize').value = item.size || ''; document.getElementById('dcAndroid').value = item.android || 'Android 5+'; document.getElementById('dcDesc').value = item.description || ''; document.getElementById('dcImage').value = item.imageUrl || ''; document.getElementById('dcShortUrl').value = item.downloadUrl || '';
     const links = item.links || {}; document.getElementById('dcArm64').value = links.Arm64 || links.arm64 || ''; document.getElementById('dcArm32').value = links.Arm32 || links.arm32 || '';
     const cl = item.changelog; document.getElementById('dcChangelog').value = Array.isArray(cl) ? cl.join('\n') : (cl || '');
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog'].forEach(key => { const pair = document.querySelector('.toggle-pair[data-key="'+key+'"]'); if (!pair) return; setToggle(key, !!cfg[key], pair.querySelector('.toggle-btn')); });
+    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(key => { const pair = document.querySelector('.toggle-pair[data-key="'+key+'"]'); if (!pair) return; setToggle(key, !!cfg[key], pair.querySelector('.toggle-btn')); });
     
     // Setup Hook in Config
     document.getElementById('dcHookEnabled').checked = !!item.hookEnabled;
@@ -1053,7 +1054,7 @@ function saveDialogConfigSettings() {
     item.changelog = clRaw ? clRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
     
     const cfg = {}; 
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog'].forEach(key => { 
+    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(key => { 
         const pair = document.querySelector(`.toggle-pair[data-key="${key}"]`); 
         cfg[key] = pair && pair.getAttribute('data-value') === 'true'; 
     }); 
@@ -1114,8 +1115,8 @@ function importUserDB(input) { const file = input.files[0]; if (!file) return; c
 /* ============ APK FORM & BULK IMPORT ============ */
 let formTogglesTouched = false;
 function setFormToggle(key, value, btnEl) { setToggle(key, value, btnEl); formTogglesTouched = true; }
-function loadFormToggles(item) { const cfg = getDialogConfig(item || null); ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); if (!pair) return; setToggle(k, !!cfg[k], pair.querySelector('.toggle-btn')); }); formTogglesTouched = false; }
-function readFormToggles() { const cfg = {}; ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); cfg[k] = !!pair && pair.getAttribute('data-value') === 'true'; }); return cfg; }
+function loadFormToggles(item) { const cfg = getDialogConfig(item || null); ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); if (!pair) return; setToggle(k, !!cfg[k], pair.querySelector('.toggle-btn')); }); formTogglesTouched = false; }
+function readFormToggles() { const cfg = {}; ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); cfg[k] = !!pair && pair.getAttribute('data-value') === 'true'; }); return cfg; }
 function openAddApkFormModal() { closeActiveOverlays(); loadFormToggles(null); document.getElementById('formModalTitle').textContent = 'Format Edit/Tambah App'; document.getElementById('formEditIndex').value = ''; ['formApkName','formApkVersion','formApkVersionName','formApkVersionCode','formApkPackageName','formApkChangelog','formApkSize','formApkDesc','formApkImg','formApkLink','formApkLinkArm64','formApkLinkArm32','formApkPremiumKey'].forEach(id => document.getElementById(id).value = ''); loadHooksIntoForm([], false); const row = document.getElementById('existingApkSelectorRow'), sel = document.getElementById('formExistingApkSelect'); row.style.setProperty('display','flex','important'); sel.innerHTML = '<option value="">-- Buat Baru Dari Awal --</option>'; internalApksData.forEach((item, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${item.name} (${item.version})`; sel.appendChild(o); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
 function handleLoadExistingApkData() { const si = document.getElementById('formExistingApkSelect').value; if (si === '') return; const t = internalApksData[parseInt(si)]; if (!t) return; loadFormToggles(t); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); }
 function openEditApkFormModal(index) { closeActiveOverlays(); const t = internalApksData[index]; if (!t) return; loadFormToggles(t); document.getElementById('formModalTitle').textContent = '✏️ SUNTING DATA APK'; document.getElementById('formEditIndex').value = index; document.getElementById('existingApkSelectorRow').style.setProperty('display','none','important'); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
@@ -1677,255 +1678,3 @@ function adjustDevVisits(change) {
   const reset = resetThemeDefaults;
   resetThemeDefaults = function () { const lama = currentTheme; reset(); if (currentTheme !== lama) { draf = {}; iqo = {}; } };
 })();
-
-// ===== Upload foto ke repo GitHub (folder images/) =====
-(function () {
-    const FIELDS = ['thLogoUrl', 'formApkImg', 'dcImage'];
-    let memToken = '';
-
-    function ask(label) {
-        return new Promise(res => {
-            const o = document.createElement('div');
-            o.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
-            o.innerHTML = '<div style="background:#0b1020;border:1px solid #3b82f6;border-radius:14px;padding:16px;width:100%;max-width:340px;color:#fff">' +
-                '<div class="lbl" style="margin-bottom:8px;font-size:13px"></div>' +
-                '<input type="password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#020205;color:#fff">' +
-                '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" style="flex:1;padding:10px;border-radius:8px">Batal</button><button type="button" style="flex:1;padding:10px;border-radius:8px">OK</button></div></div>';
-            o.querySelector('.lbl').textContent = label;
-            const inp = o.querySelector('input'), b = o.querySelectorAll('button');
-            b[0].onclick = () => { o.remove(); res(''); };
-            b[1].onclick = () => { const v = inp.value.trim(); o.remove(); res(v); };
-            document.body.appendChild(o); inp.focus();
-        });
-    }
-
-    async function getToken() {
-        if (memToken) return memToken;
-        if (ghStoredInfo()) {
-            const pin = await ask('PIN untuk membuka token GitHub');
-            if (!pin) return '';
-            const t = await ghLoadToken(pin);
-            if (!t) {
-                const fails = (parseInt(localStorage.getItem(GH_FAIL_KEY) || '0', 10) || 0) + 1;
-                if (fails >= 5) { localStorage.removeItem(GH_TOK_KEY); localStorage.removeItem(GH_FAIL_KEY); throw new Error('PIN salah 5 kali, token tersimpan dihapus.'); }
-                localStorage.setItem(GH_FAIL_KEY, String(fails));
-                throw new Error('PIN salah (' + fails + '/5).');
-            }
-            localStorage.removeItem(GH_FAIL_KEY);
-            return (memToken = t);
-        }
-        return (memToken = await ask('Token GitHub (tidak disimpan)'));
-    }
-
-    // kecilkan jadi maksimal 512px, format webp
-    function shrink(file) {
-        return new Promise((res, rej) => {
-            const url = URL.createObjectURL(file), img = new Image();
-            img.onload = () => {
-                const s = Math.min(1, 512 / Math.max(img.width, img.height));
-                const c = document.createElement('canvas');
-                c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
-                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                URL.revokeObjectURL(url);
-                res(c.toDataURL('image/webp', 0.9));
-            };
-            img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('File bukan gambar yang bisa dibaca.')); };
-            img.src = url;
-        });
-    }
-
-    async function upload(file) {
-        let cfg = {};
-        try { cfg = JSON.parse(localStorage.getItem('mmk_gh_repo') || '{}') || {}; } catch (e) { }
-        if (!cfg.owner || !cfg.repo) throw new Error('Push apks.js ke GitHub sekali dulu supaya repo-nya tersimpan.');
-        const data = await shrink(file);
-        const token = await getToken();
-        if (!token) return '';
-        const ext = data.slice(11, data.indexOf(';'));
-        const path = 'images/' + Date.now() + '.' + ext, branch = cfg.branch || 'main';
-        const repo = encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo);
-        const r = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
-            method: 'PUT',
-            headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: 'Upload foto ' + path, content: data.split(',')[1], branch: branch })
-        });
-        if (!r.ok) { if (r.status === 401) memToken = ''; throw new Error(ghErrorText(r.status)); }
-        return 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(branch) + '/' + path;
-    }
-
-    function addButton(input) {
-        input.dataset.upload = '1';
-        // input file asli ditaruh transparan di atas tombol, jadi tidak bergantung pada click() dari JS
-        const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*';
-        file.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px';
-        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '📷 Upload foto';
-        btn.style.cssText = 'display:block;width:100%;padding:8px 12px;border-radius:8px;border:1px solid #3b82f6;background:#0a0f1a;color:#f1f5f9;cursor:pointer';
-        const box = document.createElement('div'); box.style.cssText = 'position:relative;overflow:hidden;margin-top:6px;flex:1 0 100%';
-        box.append(btn, file);
-        file.onchange = async () => {
-            const f = file.files[0]; file.value = '';
-            if (!f) return;
-            file.disabled = true; btn.textContent = 'Mengupload...';
-            try {
-                const url = await upload(f);
-                if (url) { input.value = url; input.dispatchEvent(new Event('input', { bubbles: true })); }
-            } catch (e) { alert('Upload gagal: ' + e.message); }
-            file.disabled = false; btn.textContent = '📷 Upload foto';
-        };
-        // baris: [ link gambar ] [ preview ]  lalu tombol upload di bawahnya
-        const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:stretch;flex:1 0 100%;min-width:0';
-        const pv = document.createElement('button'); pv.type = 'button'; pv.title = 'Preview foto';
-        pv.style.cssText = 'flex:0 0 48px;height:48px;padding:0;overflow:hidden;border-radius:8px;border:1px solid #3b82f6;background:#0a0f1a;color:#94a3b8;font-size:9px;cursor:pointer';
-        const img = document.createElement('img'); img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:none';
-        const none = document.createElement('span'); none.textContent = 'Preview';
-        pv.append(img, none);
-        img.onload = () => { img.style.display = 'block'; none.style.display = 'none'; };
-        img.onerror = () => { img.style.display = 'none'; none.style.display = ''; none.textContent = img.getAttribute('src') ? 'Gagal' : 'Preview'; };
-        let last = null;
-        const sync = () => {
-            const v = input.value.trim(); if (v === last) return; last = v;
-            img.style.display = 'none'; none.style.display = ''; none.textContent = 'Preview';
-            if (v) img.src = v; else img.removeAttribute('src');
-        };
-        input.addEventListener('input', sync); setInterval(sync, 700);
-        pv.onclick = () => {
-            if (img.style.display === 'none') return;
-            const o = document.createElement('div');
-            o.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px';
-            const big = document.createElement('img'); big.src = img.src; big.style.cssText = 'width:100%;height:100%;object-fit:contain';
-            o.append(big); o.onclick = () => o.remove(); document.body.appendChild(o);
-        };
-        input.before(row); input.style.flex = '1'; input.style.minWidth = '0'; row.append(input, pv);
-        row.after(box);
-        if (row.parentElement.classList.contains('pena-upload-wrapper')) row.parentElement.style.flexWrap = 'wrap';
-        sync();
-    }
-
-    function scan() { FIELDS.forEach(id => { const el = document.getElementById(id); if (el && !el.dataset.upload) addButton(el); }); }
-    new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
-    scan();
-})();
-
-/* ============ IMPOR / EKSPOR HOOK PER APK ============ */
-function hookIoCtx(P) {
-    const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    if (P === 'Dc') {
-        const it = internalApksData[parseInt(val('dialogConfigEditIndex'), 10)] || {};
-        return { name: it.name || '', pkg: it.packageName || '', enabled: document.getElementById('dcHookEnabled').checked, hooks: dcHookRowsData, groups: dcHookGroupRowsData };
-    }
-    return { name: val('formApkName'), pkg: val('formApkPackageName'), enabled: document.getElementById('formApkHookEnabled').checked, hooks: hookRowsData, groups: hookGroupRowsData };
-}
-function hookIoType(t) {
-    t = String(t || 'Z').trim();
-    if (/^(string|java\.lang\.string)$/i.test(t)) return 'Ljava/lang/String;';
-    return HOOK_TYPES.some(x => x.v === t) ? t : null;
-}
-function hookIoRow(h) {
-    return { fitur: String(h.fitur || '').trim(), className: String(h.className || '').trim(), methodName: String(h.methodName || '').trim(), type: hookIoType(h.type), kind: (h.kind === 'field' || h.kind === 'invoke') ? h.kind : 'method', defaultValue: h.defaultValue != null ? String(h.defaultValue) : '' };
-}
-function hookIoExport(P) {
-    const c = hookIoCtx(P);
-    return JSON.stringify({ format: 'mmk-hooks', version: 1, name: c.name, packageName: c.pkg, hookEnabled: c.enabled,
-        hooks: c.hooks.map(hookIoRow).filter(h => h.className && h.methodName), hookGroups: cleanHookGroups(c.groups) }, null, 2);
-}
-/* Menerima hasil ekspor, {hooks, hookGroups}, entri apks.js, atau array hook. */
-function hookIoParse(text) {
-    let d;
-    try { d = JSON.parse(String(text).trim()); } catch (e) { throw new Error('JSON tidak valid: ' + e.message); }
-    if (Array.isArray(d)) d = { hooks: d };
-    if (!d || typeof d !== 'object') throw new Error('Format tidak dikenali.');
-    const hooks = (Array.isArray(d.hooks) ? d.hooks : []).map((h, i) => {
-        const r = hookIoRow(h || {});
-        if (!r.className || !r.methodName) throw new Error('Hook #' + (i + 1) + ': className / methodName kosong.');
-        if (!r.type) throw new Error('Hook #' + (i + 1) + ': type "' + h.type + '" tidak dikenal.');
-        if (!r.fitur) r.fitur = r.methodName;
-        return r;
-    });
-    const groups = (Array.isArray(d.hookGroups) ? d.hookGroups : []).map((g, i) => {
-        const type = hookIoType(g && g.type);
-        if (!type) throw new Error('Group #' + (i + 1) + ': type tidak dikenal.');
-        const n = newHookGroup(Object.assign({}, g, { type }));
-        if (!cleanHookGroups([Object.assign({ fitur: 'x' }, n, { fitur: n.fitur || 'x' })]).length) throw new Error('Group #' + (i + 1) + ': tidak ada target.');
-        if (!n.fitur) n.fitur = 'Group ' + (i + 1);
-        return n;
-    });
-    if (!hooks.length && !groups.length) throw new Error('Tidak ada hook di data ini.');
-    return { hooks, groups, pkg: String(d.packageName || ''), enabled: d.hookEnabled !== false };
-}
-function hookIoApply(P, text, replace) {
-    const d = hookIoParse(text), c = hookIoCtx(P);
-    if (d.pkg && c.pkg && d.pkg !== c.pkg && !confirm('Hook ini milik ' + d.pkg + ', bukan ' + c.pkg + '. Tetap impor?')) return null;
-    const key = h => h.className + '::' + h.methodName;
-    let hooks = d.hooks, groups = d.groups;
-    if (!replace) {
-        /* gabung: class::method yang sama ditimpa data impor */
-        const ada = new Set(d.hooks.map(key)), nama = new Set(d.groups.map(g => g.fitur));
-        hooks = c.hooks.filter(h => !ada.has(key(h))).concat(d.hooks);
-        groups = c.groups.filter(g => !nama.has(g.fitur)).concat(d.groups);
-    }
-    if (P === 'Dc') {
-        dcHookRowsData = hooks; dcHookGroupRowsData = groups;
-        document.getElementById('dcHookEnabled').checked = d.enabled;
-        onDcHookToggleChange(); renderDcHookRows(); renderDcHookGroupRows();
-    } else {
-        hookRowsData = hooks; hookGroupRowsData = groups;
-        renderHookRows(); renderHookGroupRows(); setHookEnabled(d.enabled);
-    }
-    return d;
-}
-function openHookIO(P) {
-    const old = document.getElementById('hookIoModal'); if (old) old.remove();
-    const c = hookIoCtx(P);
-    const m = document.createElement('div');
-    m.id = 'hookIoModal';
-    m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;padding:14px;';
-    const btn = 'class="action-trigger-btn" type="button" style="flex:1;min-width:120px;padding:9px;font-size:0.78rem;"';
-    m.innerHTML = `<div style="width:100%;max-width:520px;max-height:100%;overflow:auto;background:#0b0f19;border:1px solid rgba(168,85,247,0.5);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
-        <strong style="color:#a855f7;">⇅ Impor / Ekspor Hook</strong>
-        <div id="hookIoInfo" style="font-size:0.75rem;color:#94a3b8;word-break:break-all;"></div>
-        <textarea id="hookIoText" spellcheck="false" placeholder="Tempel JSON hook di sini" style="width:100%;height:38vh;background:#020205;border:1px solid rgba(168,85,247,0.3);border-radius:8px;padding:8px;color:#e2e8f0;font-family:monospace;font-size:0.72rem;"></textarea>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;"><button ${btn} data-a="export">Ekspor</button><button ${btn} data-a="copy">Salin</button><button ${btn} data-a="download">Unduh .json</button><button ${btn} data-a="file">Pilih file</button></div>
-        <label style="font-size:0.76rem;color:#cbd5e1;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="hookIoReplace"> Ganti semua hook lama (kalau tidak dicentang: digabung)</label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;"><button ${btn} data-a="import">Impor</button><button ${btn} data-a="close">Tutup</button></div>
-        <div id="hookIoMsg" style="font-size:0.76rem;color:#94a3b8;"></div>
-        <input type="file" id="hookIoFile" accept=".json,application/json,text/plain" style="display:none;">
-    </div>`;
-    document.body.appendChild(m);
-    const $ = id => m.querySelector('#' + id);
-    const say = (t, bad) => { $('hookIoMsg').textContent = t; $('hookIoMsg').style.color = bad ? '#f87171' : '#4ade80'; };
-    $('hookIoInfo').textContent = (c.name || '(tanpa nama)') + (c.pkg ? ' • ' + c.pkg : '');
-    $('hookIoFile').onchange = function () {
-        const f = this.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = () => { $('hookIoText').value = r.result; say('File dimuat. Tekan Impor.'); };
-        r.readAsText(f); this.value = '';
-    };
-    m.onclick = e => {
-        if (e.target === m) return m.remove();
-        const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-        const t = $('hookIoText');
-        if (a === 'close') return m.remove();
-        if (a === 'file') return $('hookIoFile').click();
-        if (a === 'export') { t.value = hookIoExport(P); return say('Hook apk ini ditampilkan di atas.'); }
-        if (a === 'copy') {
-            if (!t.value) t.value = hookIoExport(P);
-            const gagal = () => { t.select(); say('Tidak bisa menyalin otomatis, salin manual.', true); };
-            if (!navigator.clipboard) return gagal();
-            return navigator.clipboard.writeText(t.value).then(() => say('Tersalin.'), gagal);
-        }
-        if (a === 'download') {
-            const u = URL.createObjectURL(new Blob([hookIoExport(P)], { type: 'application/json' }));
-            const l = document.createElement('a');
-            l.href = u; l.download = 'hooks_' + (hookIoCtx(P).pkg || 'apk').replace(/[^\w.-]/g, '_') + '.json';
-            document.body.appendChild(l); l.click(); l.remove();
-            setTimeout(() => URL.revokeObjectURL(u), 1000);
-            return say('File diunduh.');
-        }
-        if (a === 'import') {
-            try {
-                const d = hookIoApply(P, t.value, $('hookIoReplace').checked);
-                if (d) say('Masuk: ' + d.hooks.length + ' hook, ' + d.groups.length + ' group. Tekan Simpan pada form apk agar tersimpan.');
-            } catch (err) { say(err.message, true); }
-        }
-    };
-}
