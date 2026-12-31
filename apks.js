@@ -155,7 +155,8 @@ const apks = [
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true,
-            "hideDialog": false
+            "hideDialog": false,
+            "spEditor": true
         },
         "links": {
             "Arm64": "https://www.mediafire.com/file/ii0whepq47zk33x/MoraNime_1.0.21_.apk/file"
