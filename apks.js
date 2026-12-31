@@ -1368,6 +1368,26 @@ const apks = [
         "description": "Kustomisasi tema super dark AMOLED dengan paket ikon premium aesthetic."
     },
     {
+        "name": "Anime lovers",
+        "version": "1.3.6",
+        "versionName": "1.3.6",
+        "versionCode": 67,
+        "packageName": "com.aniverseid.animelovers",
+        "category": "Aplikasi Mod",
+        "size": "41,22M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "*",
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": true,
+            "crashLog": true,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false
+        }
+    },
+    {
         "name": "KomikBahagia",
         "version": "v1.0",
         "category": "Aplikasi Mod",
