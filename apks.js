@@ -1450,6 +1450,19 @@ const apks = [
         "downloadUrl": "*"
     },
     {
+        "name": "Pou",
+        "version": "1.4.141",
+        "versionName": "1.4.141",
+        "versionCode": 290,
+        "packageName": "me.pou.app",
+        "category": "Aplikasi Mod",
+        "size": "89,95M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "1",
+        "downloadUrl": "1"
+    },
+    {
         "name": "RcTest1",
         "version": "2.1",
         "versionName": "2.1",
