@@ -1472,6 +1472,27 @@ const apks = [
         }
     },
     {
+        "name": "Wibu Time",
+        "version": "1.6.18",
+        "versionName": "1.6.18",
+        "versionCode": 28,
+        "packageName": "com.wibutime.app",
+        "category": "Aplikasi Mod",
+        "size": "25,67M",
+        "android": "Android 5+",
+        "description": "",
+        "imageUrl": "*",
+        "downloadUrl": "1",
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false,
+            "spEditor": true
+        }
+    },
+    {
         "name": "RcTest1",
         "version": "2.1",
         "versionName": "2.1",
