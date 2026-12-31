@@ -160,7 +160,138 @@ const apks = [
         "links": {
             "Arm64": "https://www.mediafire.com/file/ii0whepq47zk33x/MoraNime_1.0.21_.apk/file"
         },
-        "multiDownload": true
+        "multiDownload": true,
+        "hookEnabled": true,
+        "hooks": [
+            {
+                "fitur": "getUserAvatarUrl",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserAvatarUrl",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "getUserDisplayName",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserDisplayName",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "getUserEmail",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserEmail",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "getUserExp",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserExp",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getUserExpCurrLevel",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserExpCurrLevel",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getUserExpNextLevel",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserExpNextLevel",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getUserLevel",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserLevel",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getUserRank",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getUserRank",
+                "type": "Ljava/lang/String;",
+                "kind": "method",
+                "defaultValue": ""
+            },
+            {
+                "fitur": "getVipDaysLeft",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getVipDaysLeft",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getVipExpiresAt",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getVipExpiresAt",
+                "type": "J",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "getWatchSlots",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "getWatchSlots",
+                "type": "I",
+                "kind": "method",
+                "defaultValue": "0"
+            },
+            {
+                "fitur": "isBannerOwned",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "isBannerOwned",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "isEpisodeUnlocked",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "isEpisodeUnlocked",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "isLoggedIn",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "isLoggedIn",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "isOwner",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "isOwner",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "false"
+            },
+            {
+                "fitur": "isVipActive",
+                "className": "com.moraxstore.moranime.LocalStore",
+                "methodName": "isVipActive",
+                "type": "Z",
+                "kind": "method",
+                "defaultValue": "false"
+            }
+        ]
     },
     {
         "name": "Ar Drawing",
