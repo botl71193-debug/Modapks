@@ -359,6 +359,7 @@ const rahasiaHTML = `
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Crash Log</div><div class="modal-toggle-desc">Tombol crash viewer</div></div><div class="toggle-pair" data-fkey="crashLog"><button type="button" class="toggle-btn" onclick="setFormToggle('crashLog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('crashLog', true, this)">✓</button></div></div>
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Force Close on Update</div><div class="modal-toggle-desc">Tutup(FC) vs Tutup biasa</div></div><div class="toggle-pair" data-fkey="forceCloseOnUpdate"><button type="button" class="toggle-btn" onclick="setFormToggle('forceCloseOnUpdate', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('forceCloseOnUpdate', true, this)">✓</button></div></div><div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Hide Dialog</div><div class="modal-toggle-desc">Izinkan dialog disembunyikan user saat sudah versi terbaru</div></div><div class="toggle-pair" data-fkey="hideDialog"><button type="button" class="toggle-btn" onclick="setFormToggle('hideDialog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('hideDialog', true, this)">✓</button></div></div>
 <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">SP Editor</div><div class="modal-toggle-desc">Tampilkan FAB SP Editor di APK ini</div></div><div class="toggle-pair" data-fkey="spEditor"><button type="button" class="toggle-btn" onclick="setFormToggle('spEditor', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('spEditor', true, this)">✓</button></div></div>
+<div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">GG Mode</div><div class="modal-toggle-desc">Pemindai memori (app uji)</div></div><div class="toggle-pair" data-fkey="ggMode"><button type="button" class="toggle-btn" onclick="setFormToggle('ggMode', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setFormToggle('ggMode', true, this)">✓</button></div></div>
     </div></details>
     <details class="acc"><summary>⚡ Hook System</summary><div class="acc-body">
     <div class="form-group" style="">
@@ -434,6 +435,7 @@ const rahasiaHTML = `
   <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Force Close on Update</div><div class="modal-toggle-desc">Tutup(FC) vs Tutup biasa</div></div><div class="toggle-pair" data-key="forceCloseOnUpdate"><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('forceCloseOnUpdate', true, this)">✓</button></div></div><div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">Hide Dialog</div><div class="modal-toggle-desc">Izinkan dialog disembunyikan user saat sudah versi terbaru</div></div><div class="toggle-pair" data-key="hideDialog"><button type="button" class="toggle-btn" onclick="setToggle('hideDialog', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('hideDialog', true, this)">✓</button></div></div>
 
   <div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">SP Editor</div><div class="modal-toggle-desc">Tampilkan FAB SP Editor di APK ini</div></div><div class="toggle-pair" data-key="spEditor"><button type="button" class="toggle-btn" onclick="setToggle('spEditor', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('spEditor', true, this)">✓</button></div></div>
+<div class="modal-toggle-row"><div class="modal-toggle-label"><div class="modal-toggle-title">GG Mode</div><div class="modal-toggle-desc">Pemindai memori (app uji)</div></div><div class="toggle-pair" data-key="ggMode"><button type="button" class="toggle-btn" onclick="setToggle('ggMode', false, this)">✗</button><button type="button" class="toggle-btn" onclick="setToggle('ggMode', true, this)">✓</button></div></div>
 
   <!-- MENU HOOK BARU DI SINI -->
   </div></details>
@@ -599,7 +601,7 @@ let dcHookRowsData = [];
 let currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME));
 let currentPreviewState = 'mode2';
 const HOOK_TYPES = [{v:'Z',label:'Z'},{v:'B',label:'B'},{v:'S',label:'S'},{v:'I',label:'I'},{v:'J',label:'J'},{v:'F',label:'F'},{v:'D',label:'D'},{v:'Ljava/lang/String;',label:'String'}];
-const DEFAULT_DIALOG_CONFIG = { signCheck: true, btnMode: false, crashLog: false, forceCloseOnUpdate: true, hideDialog: false, spEditor: false };
+const DEFAULT_DIALOG_CONFIG = { signCheck: true, btnMode: false, crashLog: false, forceCloseOnUpdate: true, hideDialog: false, spEditor: false, ggMode: false };
 
 /* ============ FUNCTIONS ============ */
 function ensureDeviceId() { let id = localStorage.getItem(DEVICE_ID_KEY); if (!id || id.length !== 8 || !/^\d{8}$/.test(id)) { id = String(Math.floor(10000000 + Math.random() * 90000000)); localStorage.setItem(DEVICE_ID_KEY, id); } return id; }
@@ -939,7 +941,7 @@ function openCardConfig(idx) { closeActiveOverlays(); document.getElementById('g
 function changePage(p) { currentPage = p; renderGridCards(); document.getElementById('mainContainer').scrollIntoView({behavior:'smooth'}); }
 
 /* ============ DIALOG CONFIG & HOOK ============ */
-function getDialogConfig(item) { if (!item || !item.dialogConfig) return {...DEFAULT_DIALOG_CONFIG}; return { signCheck: item.dialogConfig.signCheck !== false, btnMode: item.dialogConfig.btnMode === true, crashLog: item.dialogConfig.crashLog === true, forceCloseOnUpdate: item.dialogConfig.forceCloseOnUpdate !== false, hideDialog: item.dialogConfig.hideDialog === true, spEditor: item.dialogConfig.spEditor === true }; }
+function getDialogConfig(item) { if (!item || !item.dialogConfig) return {...DEFAULT_DIALOG_CONFIG}; return { signCheck: item.dialogConfig.signCheck !== false, btnMode: item.dialogConfig.btnMode === true, crashLog: item.dialogConfig.crashLog === true, forceCloseOnUpdate: item.dialogConfig.forceCloseOnUpdate !== false, hideDialog: item.dialogConfig.hideDialog === true, spEditor: item.dialogConfig.spEditor === true, ggMode: item.dialogConfig.ggMode === true }; }
 function openDialogConfigPanel() { closeActiveOverlays(); document.getElementById('dialogConfigSearch').value = ''; renderDialogConfigList(); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('dialogConfigPanelModal').classList.add('active'); }
 function renderDialogConfigList() {
     const container = document.getElementById('dialogConfigList'); if (!container) return;
@@ -1007,11 +1009,12 @@ function openDialogConfigEdit(index) {
     document.getElementById('dcName').value = item.name || ''; document.getElementById('dcPkg').value = item.packageName || ''; document.getElementById('dcVersion').value = item.version || ''; document.getElementById('dcVersionCode').value = item.versionCode != null ? item.versionCode : ''; document.getElementById('dcCategory').value = item.category || 'Aplikasi Mod'; document.getElementById('dcSize').value = item.size || ''; document.getElementById('dcAndroid').value = item.android || 'Android 5+'; document.getElementById('dcDesc').value = item.description || ''; document.getElementById('dcImage').value = item.imageUrl || ''; document.getElementById('dcShortUrl').value = item.downloadUrl || '';
     const links = item.links || {}; document.getElementById('dcArm64').value = links.Arm64 || links.arm64 || ''; document.getElementById('dcArm32').value = links.Arm32 || links.arm32 || '';
     const cl = item.changelog; document.getElementById('dcChangelog').value = Array.isArray(cl) ? cl.join('\n') : (cl || '');
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(key => { const pair = document.querySelector('.toggle-pair[data-key="'+key+'"]'); if (!pair) return; setToggle(key, !!cfg[key], pair.querySelector('.toggle-btn')); });
+    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor','ggMode'].forEach(key => { const pair = document.querySelector('.toggle-pair[data-key="'+key+'"]'); if (!pair) return; setToggle(key, !!cfg[key], pair.querySelector('.toggle-btn')); });
     
     // Setup Hook in Config
     document.getElementById('dcHookEnabled').checked = !!item.hookEnabled;
     dcHookRowsData = item.hooks ? JSON.parse(JSON.stringify(item.hooks)) : [];
+    ['dcClassSmali', 'dcClassInfo'].forEach(id => { const e = document.getElementById(id); if (e) { e.value = ''; if (id === 'dcClassInfo') e.textContent = ''; } });
     dcHookGroupRowsData = Array.isArray(item.hookGroups) ? item.hookGroups.map(x => newHookGroup(x)) : [];
     renderDcHookGroupRows();
     onDcHookToggleChange();
@@ -1054,7 +1057,7 @@ function saveDialogConfigSettings() {
     item.changelog = clRaw ? clRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
     
     const cfg = {}; 
-    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(key => { 
+    ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor','ggMode'].forEach(key => { 
         const pair = document.querySelector(`.toggle-pair[data-key="${key}"]`); 
         cfg[key] = pair && pair.getAttribute('data-value') === 'true'; 
     }); 
@@ -1115,8 +1118,8 @@ function importUserDB(input) { const file = input.files[0]; if (!file) return; c
 /* ============ APK FORM & BULK IMPORT ============ */
 let formTogglesTouched = false;
 function setFormToggle(key, value, btnEl) { setToggle(key, value, btnEl); formTogglesTouched = true; }
-function loadFormToggles(item) { const cfg = getDialogConfig(item || null); ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); if (!pair) return; setToggle(k, !!cfg[k], pair.querySelector('.toggle-btn')); }); formTogglesTouched = false; }
-function readFormToggles() { const cfg = {}; ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); cfg[k] = !!pair && pair.getAttribute('data-value') === 'true'; }); return cfg; }
+function loadFormToggles(item) { const cfg = getDialogConfig(item || null); ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor','ggMode'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); if (!pair) return; setToggle(k, !!cfg[k], pair.querySelector('.toggle-btn')); }); formTogglesTouched = false; }
+function readFormToggles() { const cfg = {}; ['signCheck','btnMode','crashLog','forceCloseOnUpdate','hideDialog','spEditor','ggMode'].forEach(function (k) { const pair = document.querySelector('.toggle-pair[data-fkey="' + k + '"]'); cfg[k] = !!pair && pair.getAttribute('data-value') === 'true'; }); return cfg; }
 function openAddApkFormModal() { closeActiveOverlays(); loadFormToggles(null); document.getElementById('formModalTitle').textContent = 'Format Edit/Tambah App'; document.getElementById('formEditIndex').value = ''; ['formApkName','formApkVersion','formApkVersionName','formApkVersionCode','formApkPackageName','formApkChangelog','formApkSize','formApkDesc','formApkImg','formApkLink','formApkLinkArm64','formApkLinkArm32','formApkPremiumKey'].forEach(id => document.getElementById(id).value = ''); loadHooksIntoForm([], false); const row = document.getElementById('existingApkSelectorRow'), sel = document.getElementById('formExistingApkSelect'); row.style.setProperty('display','flex','important'); sel.innerHTML = '<option value="">-- Buat Baru Dari Awal --</option>'; internalApksData.forEach((item, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${item.name} (${item.version})`; sel.appendChild(o); }); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
 function handleLoadExistingApkData() { const si = document.getElementById('formExistingApkSelect').value; if (si === '') return; const t = internalApksData[parseInt(si)]; if (!t) return; loadFormToggles(t); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); }
 function openEditApkFormModal(index) { closeActiveOverlays(); const t = internalApksData[index]; if (!t) return; loadFormToggles(t); document.getElementById('formModalTitle').textContent = '✏️ SUNTING DATA APK'; document.getElementById('formEditIndex').value = index; document.getElementById('existingApkSelectorRow').style.setProperty('display','none','important'); document.getElementById('formApkName').value = t.name||''; document.getElementById('formApkVersion').value = t.version||''; document.getElementById('formApkVersionName').value = t.versionName||t.version||''; document.getElementById('formApkVersionCode').value = t.versionCode!=null?t.versionCode:''; document.getElementById('formApkPackageName').value = t.packageName||''; document.getElementById('formApkChangelog').value = Array.isArray(t.changelog)?t.changelog.join('\n'):(t.changelog||''); document.getElementById('formApkCategory').value = t.category||'Aplikasi Mod'; document.getElementById('formApkSize').value = t.size||''; document.getElementById('formApkAndroid').value = t.android||'Android 5+'; document.getElementById('formApkDesc').value = t.description||''; document.getElementById('formApkImg').value = t.imageUrl||''; document.getElementById('formApkLink').value = t.downloadUrl||''; const links = t.links||{}; document.getElementById('formApkLinkArm64').value = links.Arm64||links.arm64||''; document.getElementById('formApkLinkArm32').value = links.Arm32||links.arm32||''; document.getElementById('formApkPremiumKey').value = t.premiumKey||''; loadHooksIntoForm(t.hooks||[], ((t.hooks && t.hooks.length) || (t.hookGroups && t.hookGroups.length)) && t.hookEnabled !== false, t.hookGroups); document.getElementById('globalOverlay').classList.add('active'); document.getElementById('devApkFormModal').classList.add('active'); }
@@ -1678,3 +1681,46 @@ function adjustDevVisits(change) {
   const reset = resetThemeDefaults;
   resetThemeDefaults = function () { const lama = currentTheme; reset(); if (currentTheme !== lama) { draf = {}; iqo = {}; } };
 })();
+
+/* ============ HOOK 1 CLASS: tempel smali satu class, semua method yang bisa di-hook diproses ============ */
+function hookWholeClass(smali) {
+    const AS = { Z:['Boolean','Z','move-result v0','return v0'], B:['Byte','B','move-result v0','return v0'], S:['Short','S','move-result v0','return v0'], I:['Int','I','move-result v0','return v0'], J:['Long','J','move-result-wide v0','return-wide v0'], F:['Float','F','move-result v0','return v0'], D:['Double','D','move-result-wide v0','return-wide v0'], 'Ljava/lang/String;':['','Ljava/lang/String;','move-result-object v0','return-object v0'] };
+    const head = smali.match(/^\.class[^\n]*?L([^;\s]+);/m);
+    if (!head) return null;
+    const cls = head[1].replace(/\//g, '.'), short = cls.split('.').pop();
+    const re = /^(\.method ([^\n]*?)([^\s(]+)\(([^)]*)\)(\S+))[ \t]*\n([\s\S]*?)^\.end method/gm;
+    const names = {}; let m;
+    while ((m = re.exec(smali)) !== null) names[m[3]] = (names[m[3]] || 0) + 1;
+    const hooks = [], skipped = [];
+    const out = smali.replace(re, function (all, first, flags, name, args, ret, body) {
+        if (/(^| )(abstract|native|constructor|synthetic|bridge) /.test(flags) || !AS[ret]) return all;
+        const id = names[name] > 1 ? name + '(' + args + ')' + ret : name;
+        if (body.indexOf('Lcom/Cd/a4;->isHookActive') >= 0) { skipped.push(id + ' (sudah di-hook)'); return all; }
+        const params = (args.match(/\[*(L[^;]+;|[ZBSCIJFD])/g) || []).reduce((n, t) => n + (t === 'J' || t === 'D' ? 2 : 1), /(^| )static /.test(flags) ? 0 : 1);
+        const reg = body.match(/^([ \t]*)\.(locals|registers) (\d+)[ \t]*$/m);
+        if (!reg) return all;
+        const isLocals = reg[2] === 'locals';
+        const locals = Math.max(2, isLocals ? +reg[3] : +reg[3] - params);
+        const oldLocals = isLocals ? +reg[3] : +reg[3] - params;
+        // register di atas v15 tidak bisa dipakai instruksi biasa
+        if (locals !== oldLocals && locals + params > 16) { skipped.push(id + ' (parameter terlalu banyak)'); return all; }
+        const t = AS[ret], key = '    const-string v0, "' + cls + '"\n    const-string v1, "' + id + '"\n';
+        const getter = 'getHookValue' + (t[0] ? 'As' + t[0] : '');
+        const code = key + '    invoke-static {v0, v1}, Lcom/Cd/a4;->isHookActive(Ljava/lang/String;Ljava/lang/String;)Z\n    move-result v0\n    if-eqz v0, :hk_asli\n'
+            + key + '    invoke-static {v0, v1}, Lcom/Cd/a4;->' + getter + '(Ljava/lang/String;Ljava/lang/String;)' + t[1] + '\n    ' + t[2] + '\n    ' + t[3] + '\n    :hk_asli';
+        const line = reg[1] + '.' + reg[2] + ' ' + (isLocals ? locals : locals + params);
+        hooks.push({ fitur: short + '.' + id, className: cls, methodName: id, type: ret, kind: 'method', defaultValue: '' });
+        return first + '\n' + body.replace(reg[0], () => line + '\n\n' + code + '\n') + '.end method';
+    });
+    return { smali: out, hooks: hooks, skipped: skipped };
+}
+function runHookWholeClass() {
+    const box = document.getElementById('dcClassSmali'), info = document.getElementById('dcClassInfo');
+    const r = hookWholeClass(box.value.replace(/\r/g, ''));
+    if (!r) { info.textContent = '❌ Tempel isi file smali lengkap (ada baris .class).'; return; }
+    r.hooks.forEach(h => { if (!dcHookRowsData.some(x => x.className === h.className && x.methodName === h.methodName)) dcHookRowsData.push(h); });
+    renderDcHookRows();
+    box.value = r.smali;
+    info.textContent = '✅ ' + r.hooks.length + ' method di-hook.' + (r.skipped.length ? ' Dilewati: ' + r.skipped.join(', ') : '') + ' Salin smali ini, lalu SIMPAN SEMUA.';
+}
+document.getElementById('dcHookRowsContainer').insertAdjacentHTML('beforebegin', '<div style="margin-bottom:8px;"><textarea id="dcClassSmali" rows="5" placeholder="Tempel smali 1 class di sini" style="width:100%;background:#020205;border:1px solid rgba(168,85,247,0.4);border-radius:8px;color:#fff;padding:8px;font-family:monospace;font-size:0.72rem;"></textarea><div style="display:flex;gap:6px;margin-top:4px;"><button type="button" class="action-trigger-btn" style="flex:1;" onclick="runHookWholeClass()">⚡ HOOK 1 CLASS</button><button type="button" class="action-trigger-btn" style="flex:1;" onclick="copyFieldValue(\'dcClassSmali\')">📄 SALIN</button></div><div id="dcClassInfo" style="font-size:0.72rem;color:#94a3b8;margin-top:4px;"></div></div>');
