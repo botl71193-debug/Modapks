@@ -1476,7 +1476,7 @@ const apks = [
         "version": "1.6.18",
         "versionName": "1.6.18",
         "versionCode": 28,
-        "packageName": "com.wibutime.app",
+        "packageName": "me.pou.app",
         "category": "Aplikasi Mod",
         "size": "25,67M",
         "android": "Android 5+",
@@ -1484,13 +1484,15 @@ const apks = [
         "imageUrl": "*",
         "downloadUrl": "1",
         "dialogConfig": {
-            "signCheck": true,
+            "signCheck": false,
             "btnMode": false,
             "crashLog": false,
             "forceCloseOnUpdate": true,
             "hideDialog": false,
-            "spEditor": true
-        }
+            "spEditor": true,
+            "ggMode": true
+        },
+        "changelog": []
     },
     {
         "name": "RcTest1",
