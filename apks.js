@@ -1583,7 +1583,8 @@ const apks = [
             "crashLog": true,
             "forceCloseOnUpdate": true,
             "hideDialog": true,
-            "spEditor": true
+            "spEditor": true,
+            "ggMode": true
         }
     }
 ];
