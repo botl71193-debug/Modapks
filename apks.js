@@ -136,6 +136,29 @@ const premiumUsers = [
 
 const apks = [
     {
+        "name": "Anime lovers",
+        "version": "1.3.6",
+        "versionName": "1.3.6",
+        "versionCode": 67,
+        "packageName": "com.aniverseid.animelovers",
+        "category": "Aplikasi Mod",
+        "size": "42,82M",
+        "android": "Android 5+",
+        "description": "Aplikasi streaming anime subtitle Indonesia dari AniVerseID yang menyediakan ribuan judul anime gratis tanpa iklan. Dilengkapi riwayat tontonan, unduhan offline, bookmark dan playlist, pengaturan kecepatan tonton, pilihan resolusi hingga 4K, mode pemutar sinematik, serta fitur suka, tidak suka, dan komentar.",
+        "imageUrl": "https://i.ibb.co.com/HTbqf44q/Screenshot-2027-0102-141238.webp",
+        "downloadUrl": "https://move2link.co/9c2682b",
+        "changelog": [],
+        "dialogConfig": {
+            "signCheck": true,
+            "btnMode": false,
+            "crashLog": false,
+            "forceCloseOnUpdate": true,
+            "hideDialog": false,
+            "spEditor": false,
+            "ggMode": false
+        }
+    },
+    {
         "name": "MoraNime",
         "version": "1.0.21",
         "versionName": "1.0.21",
@@ -1367,29 +1390,6 @@ const apks = [
         "imageUrl": "https://clever-aquamarine-zdzgpsly.edgeone.app/DarkAura.png",
         "downloadUrl": "https://link.adsafelink.com/SYnCOLUp",
         "description": "Kustomisasi tema super dark AMOLED dengan paket ikon premium aesthetic."
-    },
-    {
-        "name": "Anime lovers",
-        "version": "1.3.6",
-        "versionName": "1.3.6",
-        "versionCode": 67,
-        "packageName": "com.aniverseid.animelovers",
-        "category": "Aplikasi Mod",
-        "size": "42,82M",
-        "android": "Android 5+",
-        "description": "",
-        "imageUrl": "*",
-        "downloadUrl": "",
-        "dialogConfig": {
-            "signCheck": true,
-            "btnMode": true,
-            "crashLog": true,
-            "forceCloseOnUpdate": true,
-            "hideDialog": false,
-            "spEditor": true,
-            "ggMode": false
-        },
-        "changelog": []
     },
     {
         "name": "KomikBahagia",
