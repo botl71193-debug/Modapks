@@ -1375,18 +1375,19 @@ const apks = [
         "versionCode": 67,
         "packageName": "com.aniverseid.animelovers",
         "category": "Aplikasi Mod",
-        "size": "41,22M",
+        "size": "42,82M",
         "android": "Android 5+",
         "description": "",
         "imageUrl": "*",
-        "downloadUrl": "*",
+        "downloadUrl": "",
         "dialogConfig": {
             "signCheck": true,
             "btnMode": true,
             "crashLog": true,
             "forceCloseOnUpdate": true,
             "hideDialog": false,
-            "spEditor": true
+            "spEditor": true,
+            "ggMode": false
         },
         "changelog": []
     },
