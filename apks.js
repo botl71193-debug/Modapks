@@ -1485,7 +1485,7 @@ const apks = [
         "downloadUrl": "1",
         "dialogConfig": {
             "signCheck": false,
-            "btnMode": false,
+            "btnMode": true,
             "crashLog": false,
             "forceCloseOnUpdate": true,
             "hideDialog": false,
