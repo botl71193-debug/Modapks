@@ -1476,7 +1476,7 @@ const apks = [
         "version": "1.6.18",
         "versionName": "1.6.18",
         "versionCode": 28,
-        "packageName": "kim.uno.s8",
+        "packageName": "com.game.play",
         "category": "Aplikasi Mod",
         "size": "25,67M",
         "android": "Android 5+",
