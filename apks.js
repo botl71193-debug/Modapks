@@ -1487,7 +1487,7 @@ const apks = [
             "signCheck": false,
             "btnMode": true,
             "crashLog": false,
-            "forceCloseOnUpdate": true,
+            "forceCloseOnUpdate": false,
             "hideDialog": false,
             "spEditor": true,
             "ggMode": true
